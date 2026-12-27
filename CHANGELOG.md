@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Changed
+- The website says that the Chrome Web Store now has 2.3.0.
+
 ### Fixed
 - Tests: `blanktab` could blank the claim tab after the claim had begun, and then failed on slow machines.
 
