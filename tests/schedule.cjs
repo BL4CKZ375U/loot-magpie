@@ -41,11 +41,13 @@ const assert = require('node:assert/strict');
   assert.equal(unlockTime([{ status: 'upcoming' }, { status: 'upcoming', startDate: 'soon' }], { ...noon, missed: true }), 0, 'no date');
   assert.equal(unlockTime([soon], { ...noon, planned: at(25, 16, 7) }), at(25, 16, 7), 'kept');
   assert.equal(unlockTime([later], { ...noon, planned: at(25, 16, 7), random: () => 0 }), at(26, 16, 2), 'moved with the list');
-  // The store is late: one more look, but not forever.
+  // The store is late, or couldn't be read: looked for again, every hour, until the offer ends.
   assert.equal(unlockTime([soon], { now: at(25, 16, 5), random: () => 0 }), at(25, 16, 7));
-  assert.equal(unlockTime([soon, later], { now: at(25, 16, 11), random: () => 0 }), at(26, 16, 2));
+  assert.equal(unlockTime([soon, later], { now: at(25, 16, 11) }), at(25, 17, 11));
+  assert.equal(unlockTime([soon, later], { now: at(25, 16, 30), planned: at(25, 17, 11) }), at(25, 17, 11), 'kept, not pushed back');
+  assert.equal(unlockTime([soon, later], { now: at(26, 15, 50), random: () => 0 }), at(26, 16, 2), 'the next game comes first');
+  assert.equal(unlockTime([soon, later], { now: at(26, 16, 1), random: () => 0 }), at(26, 16, 3), 'the first one is over');
   // It started while the browser was closed.
-  assert.equal(unlockTime([soon], { now: at(25, 20), random: () => 0 }), 0);
   assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, random: () => 0 }), at(25, 20) + 2 * min);
   assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, planned: at(25, 20, 9) }), at(25, 20, 9), 'a postponed check is kept');
   assert.equal(unlockTime([soon], { now: at(26, 20), missed: true }), 0, 'over');

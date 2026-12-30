@@ -25,22 +25,28 @@ export function missedCheck(settings, lastFull, now = Date.now()) {
 
 // How long after an announced start to look: not everybody in the same second.
 const UNLOCK_DELAY_MS = [2 * 60_000, 10 * 60_000];
+// Epic couldn't be read, or gives the game late: look again this much later.
+const UNLOCK_RETRY_MS = 60 * 60_000;
 
 /**
- * When to look for the next announced free game: shortly after the earliest start in
- * `items`, or 0 for never. `planned` is the time already set, kept while it still fits.
- * A start that has passed counts for a few minutes only (the store can be late), or with
- * `missed` (the browser was closed) until the game's offer ends.
+ * When to look for the next announced free game, or 0 for never: shortly after its start.
+ * A game that should have started and is still "upcoming" in our list is looked for every
+ * hour until its offer ends, or shortly with `missed` (the browser was closed).
+ * `planned` is the time already set, kept while it still fits.
  */
 export function unlockTime(items, { planned = 0, missed = false, now = Date.now(), random = Math.random } = {}) {
   const [min, max] = UNLOCK_DELAY_MS;
-  const starts = items
-    .filter((i) => i.status === 'upcoming' && !i.regionLocked)
-    .filter((i) => Date.parse(i.startDate) + max > now || (missed && Date.parse(i.startDate) <= now && Date.parse(i.endDate) > now))
-    .map((i) => Date.parse(i.startDate));
-  if (!starts.length) return 0;
-  const first = Math.min(...starts);
-  const from = Math.max(first, now);
-  if (planned >= first + min && planned <= from + max) return planned;
-  return from + min + Math.floor(random() * (max - min));
+  const times = [];
+  for (const i of items) {
+    if (i.status !== 'upcoming' || i.regionLocked) continue;
+    const start = Date.parse(i.startDate);
+    const fresh = start + max > now;
+    if (!fresh && !(start <= now && Date.parse(i.endDate) > now)) continue; // over, or no date
+    const retry = !fresh && !missed;
+    const from = Math.max(start, now);
+    const latest = from + (retry ? UNLOCK_RETRY_MS : max);
+    if (planned >= start + min && planned <= latest) times.push(planned);
+    else times.push(retry ? latest : from + min + Math.floor(random() * (max - min)));
+  }
+  return times.length ? Math.min(...times) : 0;
 }

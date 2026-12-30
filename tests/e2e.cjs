@@ -320,6 +320,18 @@ const scenarios = {
       r.epicOnly = after[0] === before[0] + 1 && after[1] === before[1];
       r.plannedAgain = inTime(await alarm('fgc-unlock'));
 
+      // Epic can't be read when the game starts: looked for again in an hour.
+      const { games } = await sw.evaluate(() => chrome.storage.local.get('games'));
+      const started = { ...games, epic: games.epic.map((g) => (g.status === 'upcoming' ? { ...g, startDate: iso(-1 / 24) } : g)) };
+      await sw.evaluate((g) => chrome.storage.local.set({ games: g }), started);
+      await lastRun({ at: Date.now() - 36e5, trigger: 'manual' });
+      st.down = true;
+      await fire('fgc-unlock');
+      st.down = false;
+      const again = (await alarm('fgc-unlock'))?.scheduledTime - Date.now();
+      r.triedAgain = again > 50 * 60_000 && again <= 60 * 60_000;
+      await sw.evaluate((g) => chrome.storage.local.set({ games: g }), games);
+
       // The weekly check comes right after it: later, not next week.
       await clear('fgc-soon');
       await fire('fgc-check');
@@ -333,7 +345,7 @@ const scenarios = {
       r.noneWithoutEpic = !(await alarm('fgc-unlock'));
       console.log('unlock:', JSON.stringify(r));
     },
-    expect: (s, st) => Object.keys(st.r).length === 8 && Object.values(st.r).every(Boolean) &&
+    expect: (s, st) => Object.keys(st.r).length === 9 && Object.values(st.r).every(Boolean) &&
       s.log.some((l) => l.msg === 'Checking Epic: an announced free game has started'),
   },
 
@@ -1170,6 +1182,7 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
     if (u.pathname.includes('freeGamesPromotions')) {
+      if (st.down) return route.fulfill({ status: 503, body: '' });
       return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [{
         title: 'Hollow Lantern', id: 'off1', namespace: 'ns1', description: 'Drowned city.', offerType: 'BASE_GAME',
         price: { totalPrice: { discountPrice: 0, originalPrice: 1999 } },

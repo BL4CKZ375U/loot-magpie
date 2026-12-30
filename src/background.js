@@ -130,7 +130,7 @@ async function checkUnlocked(wait) {
       unlocking = false;
     }
   }
-  if (ran) await setupUnlock(); // also when Epic couldn't be read: the next game still gets its check
+  if (ran) await setupUnlock(); // when Epic couldn't be read, that is another look in an hour
   else await api.alarms.create(ALARM_UNLOCK, { when: Date.now() + (wait || 5 * 60_000) });
 }
 
