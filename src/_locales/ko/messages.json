@@ -557,6 +557,39 @@
   "testBlocked": {
     "message": "알림이 차단되어 있습니다"
   },
+  "filters": {
+    "message": "필터"
+  },
+  "optMinPrice": {
+    "message": "최저 정상가(미국 달러)"
+  },
+  "optMinPriceHint": {
+    "message": "정상가가 이보다 낮은 게임을 건너뜁니다. 0 = 꺼짐. 가격을 알 수 없는 게임은 건너뛰지 않습니다."
+  },
+  "optMinRating": {
+    "message": "최저 평점"
+  },
+  "atLeastRating": {
+    "message": "$1% 이상"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io, Fab에 적용됩니다. 평가가 거의 없는 게임은 건너뛰지 않습니다. Steam 필터는 스토어 목록에 따로 있습니다."
+  },
+  "optSkipRated18": {
+    "message": "18세 이상 게임 건너뛰기"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG, Fab(스토어에 표시된 경우)"
+  },
+  "skipPrice": {
+    "message": "정상가 $1"
+  },
+  "skipRating": {
+    "message": "평점 $1%"
+  },
+  "skipAdultRated": {
+    "message": "18세 이상"
+  },
   "stores": {
     "message": "스토어"
   },

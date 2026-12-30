@@ -39,6 +39,9 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 * **Claim automatically** starts off: checks list the free games, and each has a **Claim now** button. The first check that finds games asks once whether to claim automatically from then on (**Turn on and claim now**, **Not now**, or **Don't ask again**). The switch is in Settings → Schedule.
 
 **Filters**
+* **Minimum normal price** (in US dollars), so games that usually cost next to nothing are skipped. It works for Epic, Steam, GOG, STOVE, Fab and the other stores' list, and for itch.io when the sale is of a single game. Prime Gaming and IndieGala don't give prices.
+* **Minimum rating** (Epic, GOG, itch.io, Fab) and **skip games rated 18+** (Epic, GOG, Fab).
+* These are off at first. A skipped game stays in the list with the reason, and **Claim now** still claims it. A game whose price or rating isn't known is never skipped.
 * Steam: minimum % of positive reviews, minimum number of reviews, skip games with nudity or sexual content, skip games whose developer disclosed **generative AI** use, and include or exclude DLC and soundtracks.
 * Defaults for new installs: Steam skips games with nudity or sexual content and games that use generative AI, and includes DLC and soundtracks. Prime GOG codes are saved for you to redeem with one click.
 * **Ignore** any game so it's never claimed (and unignore it later).

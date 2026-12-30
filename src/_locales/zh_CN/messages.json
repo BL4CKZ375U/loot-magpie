@@ -557,6 +557,39 @@
   "testBlocked": {
     "message": "通知已被阻止"
   },
+  "filters": {
+    "message": "筛选"
+  },
+  "optMinPrice": {
+    "message": "最低原价（美元）"
+  },
+  "optMinPriceHint": {
+    "message": "跳过原价低于此数的游戏。0 = 关闭。价格未知的游戏不会被跳过。"
+  },
+  "optMinRating": {
+    "message": "最低评分"
+  },
+  "atLeastRating": {
+    "message": "至少 $1%"
+  },
+  "optMinRatingHint": {
+    "message": "适用于 Epic、GOG、itch.io 和 Fab。评分极少的游戏不会被跳过。Steam 的筛选在商店列表中单独设置。"
+  },
+  "optSkipRated18": {
+    "message": "跳过 18+ 游戏"
+  },
+  "optSkipRated18Hint": {
+    "message": "适用于 Epic、GOG 和 Fab（商店有标注时）"
+  },
+  "skipPrice": {
+    "message": "原价 $1"
+  },
+  "skipRating": {
+    "message": "评分 $1%"
+  },
+  "skipAdultRated": {
+    "message": "18+ 游戏"
+  },
   "stores": {
     "message": "商店"
   },

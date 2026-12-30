@@ -569,6 +569,39 @@
   "testBlocked": {
     "message": "as notificações estão bloqueadas"
   },
+  "filters": {
+    "message": "Filtros"
+  },
+  "optMinPrice": {
+    "message": "Preço normal mínimo (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Pula jogos que normalmente custam menos. 0 = desativado. Jogos sem preço conhecido não são pulados."
+  },
+  "optMinRating": {
+    "message": "Avaliação mínima"
+  },
+  "atLeastRating": {
+    "message": "Pelo menos $1%"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io e Fab. Jogos com pouquíssimas avaliações não são pulados. A Steam tem seus próprios filtros na lista de lojas."
+  },
+  "optSkipRated18": {
+    "message": "Pular jogos para maiores de 18 anos"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG e Fab, quando a loja informa"
+  },
+  "skipPrice": {
+    "message": "Preço normal: $1"
+  },
+  "skipRating": {
+    "message": "Avaliação: $1%"
+  },
+  "skipAdultRated": {
+    "message": "Para maiores de 18 anos"
+  },
   "stores": {
     "message": "Lojas"
   },

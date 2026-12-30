@@ -12,6 +12,10 @@ import { DEFAULT_SETTINGS } from '../src/shared/constants.js';
 
 const settings = {
   ...DEFAULT_SETTINGS,
+  // On, so that the lookups the filters need are checked too. (Nothing is skipped: only listed.)
+  minPrice: 1,
+  minRating: 5,
+  skipAdult: true,
   stores: Object.fromEntries(Object.keys(DEFAULT_SETTINGS.stores).map((k) => [k, true])),
 };
 

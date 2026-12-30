@@ -2,6 +2,7 @@
 // page (src/content/stove.js). See docs/research/stove.md
 import { fetchJson } from './http.js';
 import { safeImage } from '../shared/constants.js';
+import { worthOf } from '../shared/filters.js';
 
 const STOVE_SEARCH = 'https://api.onstove.com/store/v2.0/products/search';
 
@@ -75,6 +76,7 @@ export function parseStove(json, { now = Date.now(), skipAdult = false } = {}) {
       endDate: new Date(end).toISOString(),
       status: 'available',
       note: '100% off sale',
+      worth: worthOf(p.amount.original_price), // US dollars, as asked for
       saleId: String(p.amount.discount_period.start), // a later sale of the same game is tried again
     });
   }

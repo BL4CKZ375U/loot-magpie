@@ -24,6 +24,7 @@ const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name)
     note: '100% off sale',
     saleId: '9001',
     saleUrl: 'https://itch.io/s/9001/winter-sale',
+    rating: 92,
   });
   assert.deepEqual(parseItchSales('<html>changed</html>'), []);
 
@@ -39,6 +40,9 @@ const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name)
   const during = Date.parse('2027-01-01T00:00:00Z');
   const [item] = items;
   assert.equal(withSale(item, sale, during).endDate, '2027-01-05T18:00:00.000Z');
+  assert.equal(withSale(item, sale, during).worth, 4.99, 'the normal price, from the sale of one game');
+  assert.equal(withSale({ ...item, worth: 3 }, { ...sale, game: null }, during).worth, 3, 'known from the last check');
+  assert.equal(items[1].rating, undefined, 'not rated');
   assert.equal(withSale(item, null, during), item, 'an unreadable sale page changes nothing');
   assert.equal(withSale(item, sale, Date.parse('2027-02-01T00:00:00Z')), null, 'an ended sale is dropped');
   const changed = (from, to) => withSale(item, parseItchSalePage(html.replace(from, to)), during);

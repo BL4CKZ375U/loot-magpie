@@ -1,5 +1,6 @@
 // Steam: free-to-keep games and DLC from the store search, checked against your library.
 import { request, fetchJson, decode, attr } from './http.js';
+import { worthOf } from '../shared/filters.js';
 
 // Content descriptor ids for nudity / sexual content.
 const STEAM_ADULT_DESCRIPTORS = [1, 3, 4];
@@ -87,6 +88,7 @@ function applySteamStoreItem(item, it) {
   // doesn't drop the game (its claim page checks the price anyway); it only gives the end date.
   const offer = it.best_purchase_option;
   if (offer?.is_free_to_keep && offer.free_to_keep_ends > 0) item.endDate = new Date(offer.free_to_keep_ends * 1000).toISOString();
+  item.worth = worthOf(Number(offer?.original_price_in_cents) / 100);
   item.image = steamHeaderImage(it.assets) || item.image;
   item.description = decode(it.basic_info?.short_description || '');
   if (STEAM_APP_TYPES[it.type]) item.type = STEAM_APP_TYPES[it.type];

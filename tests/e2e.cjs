@@ -533,6 +533,40 @@ const scenarios = {
     expect: (s) => s.attempts['epic:hollow-lantern']?.status === 'unavailable' && /base game/.test(s.attempts['epic:hollow-lantern']?.message),
   },
 
+  // The minimum price in Settings.
+  epicfilters: {
+    stores: ['epic'],
+    settings: { minPrice: 25 },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      // Below the minimum price: listed as skipped, with the reason, and no claim tab.
+      st.skipped = await page.locator('.game', { hasText: 'Hollow Lantern' }).textContent();
+      st.opened = st.hits.some((h) => h.includes('/p/hollow-lantern'));
+      st.badge = await sw.evaluate(() => chrome.action.getBadgeText({}));
+      // A lower minimum counts at once.
+      await page.click('.tabs button[data-tab="settings"]');
+      await page.locator('#minPrice').fill('15');
+      await page.locator('#minPrice').blur();
+      await page.waitForTimeout(700);
+      await page.click('.tabs button[data-tab="games"]');
+      st.waiting = await page.locator('.game', { hasText: 'Hollow Lantern' }).textContent();
+      await page.click('#runBtn');
+      await waitIdle();
+    },
+    expect: (s, st) =>
+      /Skipped/.test(st.skipped) && /Normally costs \$19\.99/.test(st.skipped) && !st.opened && st.badge === '' && !/Skipped/.test(st.waiting) &&
+      s.log.some((l) => l.msg === '[epic] 1 skipped by your price and rating filters') &&
+      s.settings.minPrice === 15 && s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // Fab's prices come from a page script.
+  fabfilters: {
+    stores: ['fab'],
+    settings: { fabAcceptEula: true, minPrice: 15 },
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, two: true }); },
+    expect: (s, st) =>
+      s.games.fab.map((g) => g.worth).join() === '9.99,17.49' && s.log.some((l) => /^\[fab\] 1 skipped by your/.test(l.msg)) &&
+      !st.hits.some((h) => h === `GET www.fab.com/listings/${FAB_ID}`) && st.hits.some((h) => h === `GET www.fab.com/listings/${FAB_ID2}`),
+  },
   // Not sold in this country: listed, but no claim tab opens and no attempt is used up.
   // The country Epic answers must not be saved anywhere.
   epicregion: {
@@ -724,9 +758,9 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
     if (u.host === 'www.fab.com' && u.pathname === '/limited-time-free') {
       return route.fulfill(html(`${pre({ ...me, '/i/blades/free_content_blade': { tiles: [{ listing: {
         uid: FAB_ID, title: 'VLGS 2D Sidescroller Framework', thumbnails: [],
-        licenses: [{ name: 'Personal', priceTier: { price: 9.99, discountedPrice: 0, discountEndDate: iso(8) } }] } },
+        licenses: [{ name: 'Personal', priceTier: { currencyCode: 'USD', price: 9.99, discountedPrice: 0, discountEndDate: iso(8) } }] } },
         ...(two ? [{ listing: { uid: FAB_ID2, title: 'Frostscape', thumbnails: [],
-          licenses: [{ name: 'Personal', priceTier: { price: 17.49, discountedPrice: 0, discountEndDate: iso(8) } }] } }] : [])] } })}<h1>Limited-Time Free</h1>`));
+          licenses: [{ name: 'Personal', priceTier: { currencyCode: 'USD', price: 17.49, discountedPrice: 0, discountEndDate: iso(8) } }] } }] : [])] } })}<h1>Limited-Time Free</h1>`));
     }
     if (u.host === 'www.fab.com' && /^\/i\/listings\/[0-9a-f-]{36}\/prices-infos$/.test(u.pathname)) {
       return route.fulfill({ json: { offers: [{ price: 9.99, discountedPrice: pricedData ? 9.99 : 0 }] } });

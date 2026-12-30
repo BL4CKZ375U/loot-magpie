@@ -1,5 +1,6 @@
 // Epic Games Store: the weekly free games, 100%-off sales and the mobile freebies.
 import { fetchJson } from './http.js';
+import { isAdult, ratingOf, worthOf } from '../shared/filters.js';
 
 const EPIC_MOBILE_SLUG = /-(?:android|ios)-[0-9a-f]{6}$/i;
 
@@ -32,7 +33,8 @@ function epicItem(el, slug, extra) {
     image: epicImage(el),
     description: el.description && el.description !== el.title ? el.description : '',
     status: 'available',
-    offer: { namespace: el.namespace, id: el.id }, // for markRegionLocked, which removes it
+    offer: { namespace: el.namespace, id: el.id }, // for the lookups below; removed at the end
+    worth: worthOf(el.price?.totalPrice?.originalPrice / 100), // both lists are asked for US prices
     ...extra,
   };
 }
@@ -231,25 +233,78 @@ async function markRegionLocked(items) {
   } catch (e) {
     problem = e.message; // Not known: the game's page still says so in the claim tab.
   }
-  for (const item of items) delete item.offer;
   return problem;
+}
+
+// Age ratings and players' ratings, in one request; only made while a filter needs them.
+async function addRatings(items) {
+  const namespaces = [...new Set(items.map((i) => i.offer?.namespace).filter(Boolean))];
+  for (let start = 0; start < namespaces.length; start += OFFERS_PER_QUERY) {
+    const batch = namespaces.slice(start, start + OFFERS_PER_QUERY);
+    const json = await fetchJson('https://store.epicgames.com/graphql', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: `query filterDetails(${batch.map((_, i) => `$n${i}: String!`).join(', ')}) { Catalog { ${batch
+          .map((_, i) => `a${i}: catalogNs(namespace: $n${i}) { ageGatings { ageControl ratingSystem } }`)
+          .join(' ')} } RatingsPolls { ${batch
+          .map((_, i) => `r${i}: getProductResult(sandboxId: $n${i}, locale: "en-US") { averageRating }`)
+          .join(' ')} } }`,
+        variables: Object.fromEntries(batch.map((n, i) => [`n${i}`, n])),
+      }),
+    });
+    // A game nobody rated comes back as an error next to the others' answers.
+    if (!json?.data) throw new Error(json?.errors?.[0]?.message || 'unexpected answer');
+    batch.forEach((namespace, i) => {
+      const ages = json.data.Catalog?.[`a${i}`]?.ageGatings;
+      const rating = ratingOf(json.data.RatingsPolls?.[`r${i}`]?.averageRating, 5);
+      for (const item of items) {
+        if (item.offer?.namespace !== namespace) continue;
+        item.rating = rating;
+        item.adult = Array.isArray(ages) && isAdult(ages.map((a) => ({ board: a?.ratingSystem, age: a?.ageControl })));
+      }
+    });
+  }
 }
 
 export async function discoverEpic(settings) {
   const errors = [];
   const items = await epicWeekly();
   const optional = [];
-  if (settings.epicSales) optional.push(['100%-off sales', epicSales()]);
+  // Also asked for the minimum price: it knows what this week's games normally cost.
+  const sales = settings.epicSales || settings.minPrice ? epicSales() : null;
+  if (sales) optional.push(['100%-off sales', sales]);
   if (settings.epicMobileAndroid) optional.push(['Android giveaway', epicMobile('android')]);
   if (settings.epicMobileIos) optional.push(['iOS giveaway', epicMobile('ios')]);
   // allSettled: the lookups run in parallel, and one failing early must not become an
   // unhandled rejection while another is still being awaited.
   const settled = await Promise.allSettled(optional.map(([, promise]) => promise));
   settled.forEach((r, i) => {
-    if (r.status === 'fulfilled') items.push(...r.value);
-    else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
+    if (r.status === 'fulfilled') {
+      for (const found of r.value) {
+        // Epic lists a weekly game with a price of 0 and a namespace of its giveaway's own.
+        const weekly = found.kind === 'sale' && items.find((w) => w.kind === 'weekly' && w.key === found.key);
+        if (weekly) {
+          weekly.worth ||= found.worth;
+          weekly.details = found.offer;
+        } else if (found.kind !== 'sale' || settings.epicSales) items.push(found);
+      }
+    } else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
   });
   const problem = await markRegionLocked(items);
   if (problem) errors.push(`region check skipped: ${problem}`);
+  if (settings.minRating || settings.skipAdult) {
+    // The game's own namespace, where the sale list gave it, has the ratings.
+    for (const item of items) if (item.details) item.offer = item.details;
+    try {
+      await addRatings(items);
+    } catch (e) {
+      errors.push(`ratings lookup: ${e.message} (rating filters not applied)`);
+    }
+  }
+  for (const item of items) {
+    delete item.offer;
+    delete item.details;
+  }
   return { items, errors };
 }

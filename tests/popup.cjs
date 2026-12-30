@@ -62,7 +62,17 @@ const check = (name, ok, detail = '') => {
   check('One box lists all three stores', /GOG, IndieGala and Fab need access/.test(text), text.trim());
   check('Only one "Allow" box in the popup', (await page.locator('button', { hasText: /^Allow( all)?$/ }).count()) === 1);
   const heads = await page.locator('#settingsRoot h2').allTextContents();
-  check('Settings order: Schedule, Notifications, Stores, Data', heads.join() === 'Schedule,Notifications,Stores,Data', heads.join());
+  check('Settings order: Schedule, Notifications, Filters, Stores, Data', heads.join() === 'Schedule,Notifications,Filters,Stores,Data', heads.join());
+  await page.locator('#minPrice').fill('4.99');
+  await page.locator('#minPrice').blur();
+  await page.getByLabel('Minimum rating').fill('70');
+  await page.getByLabel('Skip games rated 18+').check();
+  await page.waitForTimeout(500);
+  const filters = await sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings);
+  check('The filters are saved', filters.minPrice === 4.99 && filters.minRating === 70 && filters.skipAdult === true && filters.steamMinPositive === 0);
+  check('The rating slider says what it is set to', (await page.getByText('At least 70%').count()) === 1);
+  await page.locator('#minPrice').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(WORK, 'popup-filters.png') });
   await page.getByRole('button', { name: 'Send a test' }).click();
   await page.waitForTimeout(500);
   const testNote = (await page.locator('#testNotifyNote').textContent()) || '';

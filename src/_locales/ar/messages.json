@@ -617,6 +617,39 @@
   "testBlocked": {
     "message": "الإشعارات محظورة"
   },
+  "filters": {
+    "message": "عوامل التصفية"
+  },
+  "optMinPrice": {
+    "message": "الحد الأدنى للسعر العادي (بالدولار الأمريكي)"
+  },
+  "optMinPriceHint": {
+    "message": "يتخطى الألعاب التي يقل سعرها العادي عن ذلك. 0 = متوقف. لا يتم تخطي الألعاب التي لا يُعرف سعرها."
+  },
+  "optMinRating": {
+    "message": "الحد الأدنى للتقييم"
+  },
+  "atLeastRating": {
+    "message": "$1% على الأقل"
+  },
+  "optMinRatingHint": {
+    "message": "Epic وGOG وitch.io وFab. لا يتم تخطي الألعاب التي تكاد تخلو من التقييمات. لدى Steam عوامل تصفية خاصة به في قائمة المتاجر."
+  },
+  "optSkipRated18": {
+    "message": "تخطي الألعاب المصنفة 18+"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic وGOG وFab، إذا ذكر المتجر ذلك"
+  },
+  "skipPrice": {
+    "message": "السعر العادي: $1"
+  },
+  "skipRating": {
+    "message": "التقييم: $1%"
+  },
+  "skipAdultRated": {
+    "message": "مصنفة 18+"
+  },
   "stores": {
     "message": "المتاجر"
   },

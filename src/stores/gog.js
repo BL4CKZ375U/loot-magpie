@@ -1,6 +1,7 @@
 // GOG: the homepage giveaway and 100%-off games.
 import { request, fetchJson, fetchText } from './http.js';
 import { isStoreUrl } from '../shared/constants.js';
+import { isAdult, ratingOf, worthOf } from '../shared/filters.js';
 
 // The homepage embeds its sections as JSON; the giveaway section names the product.
 export function parseGogGiveaway(html) {
@@ -52,7 +53,25 @@ export function parseGogGiveaway(html) {
   };
 }
 
-export async function discoverGog() {
+/** What the filters need to know, from a game's catalog entry (asked for in US dollars). */
+export const gogDetails = (p) => ({
+  worth: worthOf(parseFloat(p.price?.baseMoney?.amount)),
+  rating: ratingOf(p.reviewsRating, 50, p.reviewsCount),
+  adult: isAdult((p.ratings || []).map((r) => ({ board: r?.name, age: r?.ageRating }))),
+});
+
+// The giveaway on the homepage comes without a price or ratings: only the catalog has them.
+async function giveawayDetails(giveaway) {
+  const params = new URLSearchParams({
+    limit: '10', query: `like:${giveaway.title}`, page: '1', countryCode: 'US', locale: 'en-US', currencyCode: 'USD',
+  });
+  const json = await fetchJson(`https://catalog.gog.com/v1/catalog?${params}`);
+  const product = (json?.products || []).find((p) => String(p.id) === giveaway.productId);
+  return product ? gogDetails(product) : {};
+}
+
+/** @param {any} [settings] */
+export async function discoverGog(settings = {}) {
   const items = [];
   const errors = [];
   let scan = null;
@@ -70,6 +89,13 @@ export async function discoverGog() {
         });
         if ((await res.json().catch(() => ({})))?.isClaimed === true) giveaway.status = 'owned';
       } catch {}
+      if (settings.minPrice || settings.minRating || settings.skipAdult) {
+        try {
+          Object.assign(giveaway, await giveawayDetails(giveaway));
+        } catch (e) {
+          errors.push(`giveaway details: ${e.message} (filters not applied)`);
+        }
+      }
       items.push(giveaway);
     }
   } catch (e) {
@@ -101,6 +127,7 @@ export async function discoverGog() {
         status: 'available',
         mode: 'product',
         note: '100% off sale',
+        ...gogDetails(p),
       });
     }
   } catch (e) {

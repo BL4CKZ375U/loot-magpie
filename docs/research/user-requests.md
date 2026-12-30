@@ -11,8 +11,8 @@ Checked on 24 December 2026: the issues of three open-source claimers ([spin311]
 | Check once a week | **Built in 2.1.0** |
 | STOVE, Ubisoft | **Listed**: STOVE in 2.1.0; Ubisoft through GamerPower |
 | Stop when Epic refuses more free games | **Built in 2.1.0** |
-| Ratings and mature filters for other stores | Open: Epic and GOG would need more requests |
-| Skip games below a normal price | Open: prices come in different currencies, and some stores give none |
+| Ratings and mature filters for other stores | **Built after 2.3.0**: Epic, GOG and Fab; itch.io has ratings only. Epic and GOG are asked once more per check, only while a filter needs it |
+| Skip games below a normal price | **Built after 2.3.0**, in US dollars. Epic's weekly list gives a price of 0, so its sale list is used. Prime Gaming and IndieGala give no price |
 | Firefox for Android | Open: needs a phone to test |
 | Solving captchas, signing in, several accounts | Won't do |
 | Telegram, email or Slack messages | Won't do: it would send your data out |

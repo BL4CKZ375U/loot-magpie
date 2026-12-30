@@ -557,6 +557,39 @@
   "testBlocked": {
     "message": "通知がブロックされています"
   },
+  "filters": {
+    "message": "フィルター"
+  },
+  "optMinPrice": {
+    "message": "通常価格の下限（米ドル）"
+  },
+  "optMinPriceHint": {
+    "message": "通常価格がこれより安いゲームをスキップします。0 でオフ。価格が不明なゲームはスキップしません。"
+  },
+  "optMinRating": {
+    "message": "評価の下限"
+  },
+  "atLeastRating": {
+    "message": "$1%以上"
+  },
+  "optMinRatingHint": {
+    "message": "Epic、GOG、itch.io、Fab が対象です。評価がほとんどないゲームはスキップしません。Steam のフィルターはストア一覧にあります。"
+  },
+  "optSkipRated18": {
+    "message": "18歳以上対象のゲームをスキップ"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic、GOG、Fab（ストアに表示がある場合）"
+  },
+  "skipPrice": {
+    "message": "通常価格 $1"
+  },
+  "skipRating": {
+    "message": "評価 $1%"
+  },
+  "skipAdultRated": {
+    "message": "18歳以上対象"
+  },
   "stores": {
     "message": "ストア"
   },

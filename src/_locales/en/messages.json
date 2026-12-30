@@ -648,6 +648,42 @@
     "message": "notifications are blocked",
     "description": "Fills $1 of \"The browser refused: $1.\""
   },
+  "filters": {
+    "message": "Filters"
+  },
+  "optMinPrice": {
+    "message": "Minimum normal price (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Skips games that normally cost less. 0 = off. Games without a known price aren't skipped."
+  },
+  "optMinRating": {
+    "message": "Minimum rating"
+  },
+  "atLeastRating": {
+    "message": "At least $1%"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io and Fab. Games with hardly any ratings aren't skipped. Steam has its own under Stores."
+  },
+  "optSkipRated18": {
+    "message": "Skip games rated 18+"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG and Fab, where the store says so"
+  },
+  "skipPrice": {
+    "message": "Normally costs $1",
+    "description": "Why a game is skipped; $1 is a price like $4.99"
+  },
+  "skipRating": {
+    "message": "Rated $1%",
+    "description": "Why a game is skipped"
+  },
+  "skipAdultRated": {
+    "message": "Rated 18+",
+    "description": "Why a game is skipped"
+  },
   "stores": {
     "message": "Stores"
   },

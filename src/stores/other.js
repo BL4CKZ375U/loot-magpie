@@ -1,6 +1,7 @@
 // Other stores (via GamerPower): list-only giveaways the extension cannot claim by itself.
 import { fetchJson, decode } from './http.js';
 import { OTHER_PLATFORMS, safeLink, safeImage } from '../shared/constants.js';
+import { worthOf } from '../shared/filters.js';
 
 // How GamerPower writes each platform (its "platforms" text). It has no Humble Bundle platform:
 // those are recognised by name.
@@ -60,6 +61,7 @@ export async function discoverOther(settings) {
         endDate: end && !Number.isNaN(end.getTime()) ? end.toISOString() : null,
         status: 'manual',
         note: where.join(', ') || g.platforms || '',
+        worth: worthOf(parseFloat(String(g.worth || '').replace(/^\$/, ''))), // "$9.99" or "N/A"
       };
     });
   return { items };

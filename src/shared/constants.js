@@ -166,6 +166,10 @@ export const DEFAULT_SETTINGS = {
   notifyNew: false,
   // 'tab' = inactive tab in the current window, 'window' = separate minimized window
   tabMode: 'tab',
+  // Filters for all stores that say enough about a game (src/shared/filters.js)
+  minPrice: 0, // normal price in US dollars
+  minRating: 0, // percent; Steam has its own below
+  skipAdult: false, // rated 18+
   // Epic
   epicSales: true, // paid games temporarily 100% off
   epicMobileAndroid: false,
@@ -314,6 +318,8 @@ export function sanitizeSettings(saved) {
   if (!['tab', 'window'].includes(out.tabMode)) out.tabMode = DEFAULT_SETTINGS.tabMode;
   out.dailyHour = Math.min(23, Math.max(0, Math.trunc(out.dailyHour)));
   out.weeklyDay = Math.min(6, Math.max(0, Math.trunc(out.weeklyDay)));
+  out.minPrice = Math.min(1000, Math.max(0, out.minPrice));
+  out.minRating = Math.min(100, Math.max(0, out.minRating));
   out.steamMinPositive = Math.min(100, Math.max(0, out.steamMinPositive));
   out.steamMinReviews = Math.max(0, Math.trunc(out.steamMinReviews));
   return out;

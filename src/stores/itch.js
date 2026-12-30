@@ -2,6 +2,7 @@
 // without cookies; creators' own sites (<creator>.itch.io) are only opened in a claim tab.
 // How the pages work: docs/research/itch-io.md
 import { fetchText } from './http.js';
+import { ratingOf, worthOf } from '../shared/filters.js';
 
 const SALES_URL = 'https://itch.io/sales?min_discount=90'; // 100 isn't accepted
 // Sale seasons list hundreds of games: be modest with requests. End dates already known
@@ -65,6 +66,7 @@ export function parseItchSales(html) {
     if (kind ? kind !== 'game' : !/class="game_genre"/.test(cell)) continue;
     if (seen.has(id)) continue;
     seen.add(id);
+    const [, stars, ratings] = cell.match(/data-tooltip="([\d.]+) average rating from ([\d,]+) total ratings?"/) || [];
     const image = attr(cell.match(/<img\b[^>]*>/)?.[0] || '', 'data-lazy_src');
     items.push({
       key: `itch:${id}`,
@@ -80,6 +82,7 @@ export function parseItchSales(html) {
       note: '100% off sale',
       saleId,
       saleUrl: `https://itch.io${salePath}`,
+      rating: ratingOf(parseFloat(stars), 5, Number((ratings || '').replaceAll(',', ''))),
     });
   }
   return items;
@@ -113,7 +116,9 @@ export function withSale(item, sale, now = Date.now()) {
   if (!sale) return item; // unreadable: the claim page is checked anyway
   if (sale.rate !== 100 || (sale.endDate && Date.parse(sale.endDate) <= now)) return null;
   if (sale.game?.id === item.id && !(sale.game.price === 0 && sale.game.normalPrice > 0)) return null;
-  return { ...item, endDate: sale.endDate };
+  // Only a sale of a single game says what it normally costs.
+  const worth = sale.game?.id === item.id ? worthOf(sale.game.normalPrice / 100) : item.worth;
+  return { ...item, endDate: sale.endDate, worth };
 }
 
 /** @param {any} settings @param {any[]} [known] The store's list from the last check. */
@@ -140,6 +145,8 @@ export async function discoverItch(settings, known = []) {
   const sales = new Map(); // sale page -> what it says
   // An end date that has passed is looked up again: the sale may have been extended.
   for (const k of known) if (k.saleUrl && Date.parse(k.endDate) > Date.now()) sales.set(k.saleUrl, { rate: 100, endDate: k.endDate, game: null });
+  const prices = new Map(known.map((k) => [k.key, k.worth])); // those sale pages aren't read again
+  for (const item of items.values()) item.worth = prices.get(item.key);
   let lookups = 0;
   for (const { saleUrl } of items.values()) {
     if (sales.has(saleUrl)) continue;

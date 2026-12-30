@@ -593,6 +593,39 @@
   "testBlocked": {
     "message": "уведомления заблокированы"
   },
+  "filters": {
+    "message": "Фильтры"
+  },
+  "optMinPrice": {
+    "message": "Минимальная обычная цена (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Пропускает игры, которые обычно стоят дешевле. 0 — выключено. Игры с неизвестной ценой не пропускаются."
+  },
+  "optMinRating": {
+    "message": "Минимальная оценка"
+  },
+  "atLeastRating": {
+    "message": "Не менее $1%"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io и Fab. Игры, у которых почти нет оценок, не пропускаются. У Steam свои фильтры в списке магазинов."
+  },
+  "optSkipRated18": {
+    "message": "Пропускать игры 18+"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG и Fab, если магазин это указывает"
+  },
+  "skipPrice": {
+    "message": "Обычная цена: $1"
+  },
+  "skipRating": {
+    "message": "Оценка: $1%"
+  },
+  "skipAdultRated": {
+    "message": "Только для взрослых (18+)"
+  },
   "stores": {
     "message": "Магазины"
   },

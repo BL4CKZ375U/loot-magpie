@@ -569,6 +569,39 @@
   "testBlocked": {
     "message": "bildirimler engellenmiş"
   },
+  "filters": {
+    "message": "Filtreler"
+  },
+  "optMinPrice": {
+    "message": "En düşük normal fiyat (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Normalde daha ucuz olan oyunları atlar. 0 = kapalı. Fiyatı bilinmeyen oyunlar atlanmaz."
+  },
+  "optMinRating": {
+    "message": "En düşük puan"
+  },
+  "atLeastRating": {
+    "message": "En az %$1"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io ve Fab. Çok az puan almış oyunlar atlanmaz. Steam'in kendi filtreleri mağaza listesindedir."
+  },
+  "optSkipRated18": {
+    "message": "18+ oyunları atla"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG ve Fab, mağaza belirtiyorsa"
+  },
+  "skipPrice": {
+    "message": "Normal fiyatı: $1"
+  },
+  "skipRating": {
+    "message": "Puanı: %$1"
+  },
+  "skipAdultRated": {
+    "message": "18 yaş ve üzeri"
+  },
   "stores": {
     "message": "Mağazalar"
   },

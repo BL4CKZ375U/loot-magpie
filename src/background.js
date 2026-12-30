@@ -21,6 +21,7 @@ import {
   safeImage,
   safeLink,
 } from './shared/constants.js';
+import { skipReason } from './shared/filters.js';
 import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
@@ -314,6 +315,9 @@ function cleanResult(r, store) {
       mode: ['internal', 'external', 'giveaway', 'product'].includes(i.mode) ? i.mode : undefined,
       destination: PRIME_DESTINATIONS[i.destination] ? i.destination : undefined,
       productId: typeof i.productId === 'string' ? clip(i.productId, 80) : undefined,
+      worth: Number.isFinite(i.worth) && i.worth > 0 ? i.worth : undefined,
+      rating: Number.isFinite(i.rating) && i.rating > 0 && i.rating <= 100 ? i.rating : undefined,
+      adult: i.adult === true,
     }));
   }
   return out;
@@ -440,7 +444,7 @@ async function askAutoClaim(trigger) {
   if (Date.now() < (ask.snoozedUntil || 0)) return;
   const waiting = STORE_ORDER.filter((s) => settings.stores[s] && !STORES[s].notifyOnly)
     .flatMap((s) => games[s] || [])
-    .filter((g) => g.status === 'available' && !g.regionLocked && !claimed[g.key] && !ignored[g.key]).length;
+    .filter((g) => g.status === 'available' && !g.regionLocked && !skipReason(g, settings) && !claimed[g.key] && !ignored[g.key]).length;
   if (!waiting) {
     if (ask.pending) await patch({ autoClaimAsk: { ...ask, pending: null } });
     return;
@@ -576,7 +580,7 @@ async function processStore(store, settings, ctx) {
   for (const item of items) {
     if (!seen[item.key]) {
       seen[item.key] = Date.now();
-      if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !item.regionLocked && !state.claimed[item.key]) {
+      if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !item.regionLocked && !skipReason(item, settings) && !state.claimed[item.key]) {
         ctx.newItems.push(item);
       }
     }
@@ -619,12 +623,15 @@ async function processStore(store, settings, ctx) {
     }
   }
 
+  const filtered = list.filter((i) => i.status === 'available' && !state.claimed[i.key] && !state.ignored[i.key] && skipReason(i, settings)).length;
+  if (filtered) await log(`[${store}] ${filtered} skipped by your price and rating filters`);
+
   // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
   const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
   for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
     const fresh = await getAll();
     if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
-    if (!canTryAgain(fresh.attempts[item.key])) continue;
+    if (!canTryAgain(fresh.attempts[item.key]) || skipReason(item, fresh.settings)) continue;
     if (item.regionLocked) {
       // Looked up again on every check, so it isn't an attempt; "Try anyway" still opens the page.
       await log(`[${store}] skipped "${item.title}": not sold in your region`);
@@ -697,6 +704,9 @@ function normalizeScanned(store, list) {
       mode: i.mode,
       destination: i.destination,
       productId: i.productId,
+      worth: i.worth,
+      rating: i.rating,
+      adult: i.adult,
       scanned: true,
     }));
 }
@@ -953,7 +963,7 @@ async function updateBadge() {
     const waiting = enabled
       .filter((s) => !STORES[s].notifyOnly)
       .flatMap((s) => games[s] || [])
-      .filter((i) => i.status === 'available' && !i.regionLocked && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
+      .filter((i) => i.status === 'available' && !i.regionLocked && !skipReason(i, settings) && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
       // Same rule as the claim loop: Prime offers for a destination that's switched off are never claimed.
       .filter((i) => i.store !== 'prime' || settings.primeDestinations[i.destination || 'aga'])
       .length;

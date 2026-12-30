@@ -128,6 +128,15 @@ FGC.run(async (task) => {
   };
   const endOf = (listing) =>
     (listing.licenses || []).map((l) => l?.priceTier?.discountEndDate).find((d) => typeof d === 'string') || null;
+  // The normal price, for the minimum price in Settings, which is in US dollars. Fab shows the
+  // visitor's currency: euros and pounds are close enough, others say nothing here.
+  const worthOf = (listing) => {
+    const prices = (listing.licenses || [])
+      .map((l) => l?.priceTier)
+      .filter((p) => ['USD', 'EUR', 'GBP'].includes(p?.currencyCode) && p.price > 0)
+      .map((p) => p.price);
+    return prices.length ? Math.min(...prices) : undefined;
+  };
   function fromBlade(blade) {
     const tiles = Array.isArray(blade?.tiles) ? blade.tiles : null;
     if (!tiles) return null;
@@ -142,6 +151,9 @@ FGC.run(async (task) => {
         url: `https://www.fab.com/listings/${l.uid}`,
         image: largest(l.thumbnails),
         endDate: endOf(l),
+        worth: worthOf(l),
+        rating: l.averageRating > 0 && l.reviewCount >= 5 ? Math.round(l.averageRating * 20) : undefined,
+        adult: l.isMature === true,
         note: 'Limited-time free asset',
       });
     }

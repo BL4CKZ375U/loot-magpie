@@ -18,6 +18,7 @@ import {
 } from '../shared/constants.js';
 import { IS_FIREFOX } from '../background/storage.js';
 import { LANG, joinNames, relative, storedText, storeName, storeShort, t, tn, translatePage } from '../shared/i18n.js';
+import { skipReason } from '../shared/filters.js';
 import { rateCardDue } from './rate.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -231,7 +232,7 @@ function itemState(item) {
   if (item.status === 'owned') return [t('stInLibrary'), 'ok'];
   if (item.status === 'upcoming') return [t('freeFrom', fmtDate(item.startDate)), 'soon'];
   if (item.status === 'filtered') return [t('stSkipped'), 'off'];
-  if (item.status === 'manual') return [t('stClaimOnStore'), 'soon'];
+  if (item.status === 'manual') return skipReason(item, state.settings) ? [t('stSkipped'), 'off'] : [t('stClaimOnStore'), 'soon'];
   if (state.ignored[item.key]) return [t('stIgnored'), 'off'];
   const a = state.attempts[item.key];
   if (a?.status === 'unavailable') return [t('stNotAvailable'), 'off'];
@@ -242,6 +243,7 @@ function itemState(item) {
   if (item.store === 'prime' && !state.settings.primeDestinations[item.destination || 'aga']) return [t('stNotSelected'), 'off'];
   if (a && a.count >= MAX_ATTEMPTS && Date.now() - a.at < RETRY_AFTER_MS) return [t('stFailed'), 'bad'];
   if (state.running?.message?.includes(item.title)) return [t('stClaiming'), 'wait'];
+  if (skipReason(item, state.settings)) return [t('stSkipped'), 'off'];
   if (state.storeStatus[item.store]?.status === 'notLoggedIn') return [t('stLoginNeeded'), 'wait'];
   if (!state.settings.autoClaim) return [t('stNotClaimed'), 'wait'];
   return [a ? t('stRetrying', a.count, MAX_ATTEMPTS) : t('stWaiting'), 'wait'];
@@ -452,7 +454,8 @@ function gameCard(g) {
   const [label, kind] = itemState(g);
   const a = state.attempts[g.key];
   const isIgnored = !!state.ignored[g.key];
-  const note = g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
+  const skip = label === t('stSkipped') ? skipReason(g, state.settings) : null;
+  const note = skip ? t(...skip) : g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
   const canClaim =
     !state.running && !state.claimed[g.key] && !isIgnored && g.status === 'available' && !STORES[g.store].notifyOnly;
   const isNew = g.firstSeen && Date.now() - g.firstSeen < NEW_TAG_MS && !state.claimed[g.key] && kind !== 'ok';
@@ -631,6 +634,17 @@ function toggle(labelText, hint, checked, onChange) {
   return el('label', { class: 'row' }, el('span', {}, labelText, hint ? el('small', { text: hint }) : null), input);
 }
 
+/** A slider for a minimum percentage; `value` is the message that says what is set. */
+function percentRow(key, labelText, value, hint = '') {
+  const s = state.settings;
+  const say = (n) => (n ? t(value, n) : t('off'));
+  const range = el('input', { type: 'range', min: '0', max: '95', step: '5', value: s[key] });
+  const now = el('small', { text: say(s[key]) });
+  range.addEventListener('input', () => (now.textContent = say(Number(range.value))));
+  range.addEventListener('change', () => { s[key] = Number(range.value); save(); });
+  return el('label', { class: 'row' }, el('span', {}, labelText, now, hint ? el('small', { text: hint }) : null), range);
+}
+
 function subGroup(...rows) {
   return el('div', { class: 'sub-options' }, ...rows);
 }
@@ -647,14 +661,10 @@ function storeOptions(key) {
         flag('epicPace', t('optPace'), t('optPaceHint'))
       );
     case 'steam': {
-      const range = el('input', { type: 'range', min: '0', max: '95', step: '5', value: s.steamMinPositive });
-      const lab = el('small', { text: s.steamMinPositive ? t('atLeastPositive', s.steamMinPositive) : t('off') });
-      range.addEventListener('input', () => (lab.textContent = Number(range.value) ? t('atLeastPositive', range.value) : t('off')));
-      range.addEventListener('change', () => { s.steamMinPositive = Number(range.value); save(); });
       const num = el('input', { type: 'number', min: '0', step: '10', class: 'num', value: s.steamMinReviews });
       num.addEventListener('change', () => { s.steamMinReviews = Math.max(0, Number(num.value) || 0); save(); });
       return subGroup(
-        el('label', { class: 'row' }, el('span', {}, t('optMinPositive'), lab), range),
+        percentRow('steamMinPositive', t('optMinPositive'), 'atLeastPositive'),
         el('label', { class: 'row' }, el('span', {}, t('optMinReviews')), num),
         flag('steamSkipMature', t('optSkipMature')),
         flag('steamSkipAi', t('optSkipAi'), t('optSkipAiHint')),
@@ -789,6 +799,13 @@ function renderSettings() {
   );
   tabMode.addEventListener('change', () => { s.tabMode = tabMode.value; save(); });
 
+  const minPrice = el('input', { type: 'number', min: '0', max: '1000', step: '1', class: 'num', id: 'minPrice', value: s.minPrice });
+  minPrice.addEventListener('change', () => {
+    s.minPrice = Math.min(1000, Math.max(0, Number(minPrice.value) || 0));
+    minPrice.value = String(s.minPrice);
+    save();
+  });
+
   $('settingsRoot').replaceChildren(
     el('h2', { text: t('schedule') }),
     el('div', { class: 'group-box' },
@@ -819,6 +836,13 @@ function renderSettings() {
           },
         })
       )
+    ),
+
+    el('h2', { text: t('filters') }),
+    el('div', { class: 'group-box' },
+      el('label', { class: 'row' }, el('span', {}, t('optMinPrice'), el('small', { text: t('optMinPriceHint') })), minPrice),
+      percentRow('minRating', t('optMinRating'), 'atLeastRating', t('optMinRatingHint')),
+      toggle(t('optSkipRated18'), t('optSkipRated18Hint'), s.skipAdult, (v) => { s.skipAdult = v; save(); })
     ),
 
     el('h2', { text: t('stores') }),
