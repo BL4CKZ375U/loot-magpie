@@ -725,6 +725,9 @@
   "logInText": {
     "message": "Loot Magpie, $1 mağazasındaki mevcut oturumunuzu kullanır. Giriş yapmak için tıklayın."
   },
+  "epicStaySignedIn": {
+    "message": "Oturumunuz sık sık kapanıyor mu? Epic'e giriş yaparken oturumunuzu açık tutan kutuyu işaretleyin."
+  },
   "codeReady": {
     "message": "Kod kullanıma hazır"
   },

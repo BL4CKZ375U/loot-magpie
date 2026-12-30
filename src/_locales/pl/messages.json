@@ -761,6 +761,9 @@
   "logInText": {
     "message": "Loot Magpie korzysta z Twojego logowania w sklepie $1. Kliknij, aby się zalogować."
   },
+  "epicStaySignedIn": {
+    "message": "Często Cię wylogowuje? Logując się do Epic, zaznacz pole, dzięki któremu pozostaniesz zalogowany."
+  },
   "codeReady": {
     "message": "Kod gotowy do zrealizowania"
   },

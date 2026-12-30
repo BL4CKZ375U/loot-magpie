@@ -817,6 +817,10 @@
     "message": "Loot Magpie uses your existing $1 login. Click to sign in.",
     "description": "$1 is a store"
   },
+  "epicStaySignedIn": {
+    "message": "Signed out often? Tick “Remember me” when you sign in to Epic.",
+    "description": "Epic only, after the login text in the popup and the notification. Remember me is the box on Epic's sign-in page; other languages describe it, because we don't know Epic's own words there"
+  },
   "codeReady": {
     "message": "Code ready to redeem"
   },

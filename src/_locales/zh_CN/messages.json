@@ -707,6 +707,9 @@
   "logInText": {
     "message": "Loot Magpie 使用你现有的 $1 登录。点击即可登录。"
   },
+  "epicStaySignedIn": {
+    "message": "经常被登出？登录 Epic 时，请勾选保持登录状态的选项。"
+  },
   "codeReady": {
     "message": "代码可以兑换了"
   },

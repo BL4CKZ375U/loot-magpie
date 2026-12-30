@@ -725,6 +725,9 @@
   "logInText": {
     "message": "O Loot Magpie usa o login que você já tem em $1. Clique para entrar."
   },
+  "epicStaySignedIn": {
+    "message": "Sua conta sai com frequência? Ao entrar na Epic, marque a caixa para continuar conectado."
+  },
   "codeReady": {
     "message": "Código pronto para ativar"
   },

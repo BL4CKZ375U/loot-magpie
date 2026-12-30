@@ -8,6 +8,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ## [Unreleased]
 
 ### Added
+- **Epic: a hint for people who keep getting signed out.** When you have to log in to Epic, the popup and the notification now say to tick "Remember me" on its sign-in page.
 - Website: a page on claiming Epic's free games automatically: when they change, how to set it up, and what to do when a claim fails.
 
 ### Changed

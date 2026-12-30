@@ -725,6 +725,9 @@
   "logInText": {
     "message": "Loot Magpie nutzt deine bestehende Anmeldung bei $1. Klicke, um dich anzumelden."
   },
+  "epicStaySignedIn": {
+    "message": "Wirst du oft abgemeldet? Setze beim Anmelden bei Epic das Häkchen, damit du angemeldet bleibst."
+  },
   "codeReady": {
     "message": "Code bereit zum Einlösen"
   },

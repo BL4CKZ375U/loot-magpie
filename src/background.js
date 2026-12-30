@@ -733,7 +733,7 @@ async function markLoggedOut(store, why = '') {
   notify(
     `fgc-login-${store}`,
     t('logInTo', storeName(store)),
-    t('logInText', storeName(store))
+    [t('logInText', storeName(store)), STORES[store].loginHint && t(STORES[store].loginHint)].filter(Boolean).join(' ')
   );
 }
 

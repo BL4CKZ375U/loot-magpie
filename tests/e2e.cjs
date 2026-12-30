@@ -282,6 +282,23 @@ const scenarios = {
       s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
   },
 
+  // Signed out of Epic: nothing is ordered, and the notification says how to stay signed in.
+  epicloggedout: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, loggedOut: true }); },
+    async during(ctx, st, sw) {
+      await sw.evaluate(() => {
+        const create = chrome.notifications.create.bind(chrome.notifications);
+        self.__notes = {};
+        chrome.notifications.create = (id, o) => { self.__notes[id] = o.message; return create(id, o); };
+      });
+    },
+    async after(page, sw, st) { st.notes = await sw.evaluate(() => self.__notes); },
+    expect: (s, st) => s.storeStatus.epic?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length &&
+      !st.hits.some((h) => /purchase|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
+  },
+
   // Epic in Japanese (signed-in accounts get the account's language).
   epicja: {
     stores: ['epic'],
@@ -1092,7 +1109,7 @@ const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total',
 // The confirmation goes away by itself after a minute, as if the user had answered it.
 const UNKNOWN = { get: 'Get', add: 'Add to Library', total: 'Total', free: 'Free', price: '$19.99', ask: ['Zorbl'], closes: 60_000 };
 
-async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha }) {
+async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -1151,7 +1168,7 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
       return route.fulfill({ status: 204, body: '' });
     }
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
-      return route.fulfill(html(`<egs-navigation isloggedin="${flip ? 'false' : 'true'}"></egs-navigation>
+      return route.fulfill(html(`<egs-navigation isloggedin="${flip || loggedOut ? 'false' : 'true'}"></egs-navigation>
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
         <div id="webPurchaseContainer"></div>
         <aside><button data-testid="purchase-cta-button">${st.owned ? 'In Library' : 'Loading'}</button></aside>

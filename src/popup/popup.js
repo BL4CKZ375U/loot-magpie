@@ -318,7 +318,7 @@ function renderBanners() {
     const st = state.storeStatus[s]?.status;
     if (st === 'notLoggedIn') {
       box.append(
-        el('div', { class: 'banner' },
+        el('div', { class: 'banner login' },
           el('span', { text: t('notLoggedInTo', storeName(s)) }),
           el('button', { text: t('logIn'), onclick: () => openTab(STORES[s].loginUrl) }),
           el('button', {
@@ -330,7 +330,8 @@ function renderBanners() {
               const r = await send({ type: 'fgc:loggedIn', store: s });
               b.textContent = r?.queued ? t('queued') : r?.ok ? t('checking') : t('couldNotStart');
             },
-          })
+          }),
+          STORES[s].loginHint && el('div', { class: 'login-hint', text: t(STORES[s].loginHint) })
         )
       );
     } else if (st === 'noPrime') {

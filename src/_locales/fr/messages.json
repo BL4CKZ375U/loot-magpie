@@ -725,6 +725,9 @@
   "logInText": {
     "message": "Loot Magpie utilise votre connexion $1 existante. Cliquez pour vous connecter."
   },
+  "epicStaySignedIn": {
+    "message": "Souvent déconnecté ? En vous connectant à Epic, cochez la case pour rester connecté."
+  },
   "codeReady": {
     "message": "Code prêt à activer"
   },

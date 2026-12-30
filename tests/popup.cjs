@@ -251,6 +251,23 @@ const check = (name, ok, detail = '') => {
   await page.waitForTimeout(700);
   check('"What\'s new" goes away when dismissed', (await wn.count()) === 0 && !(await sw.evaluate(() => chrome.storage.local.get('whatsNew'))).whatsNew);
 
+  // Logged out: only Epic's banner says how to stay signed in.
+  await sw.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get('settings');
+    await chrome.storage.local.set({
+      settings: { ...settings, stores: { ...settings.stores, epic: true, steam: true } },
+      storeStatus: { epic: { status: 'notLoggedIn', at: Date.now() }, steam: { status: 'notLoggedIn', at: Date.now() } },
+    });
+  });
+  await page.waitForTimeout(700);
+  const loginBanner = async (name) => (await page.locator('#banners .banner', { hasText: `not logged in to ${name}` }).textContent().catch(() => '')) || '';
+  const [epicLogin, steamLogin] = [await loginBanner('Epic'), await loginBanner('Steam')];
+  check('Epic\'s login banner says to tick "Remember me"', /Tick “Remember me”/.test(epicLogin), epicLogin);
+  check("…and another store's doesn't", /Log in/.test(steamLogin) && !/Remember me/.test(steamLogin), steamLogin);
+  if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, 'login.png') });
+  await sw.evaluate(() => chrome.storage.local.set({ storeStatus: {} }));
+  await page.waitForTimeout(700);
+
   // "Report a problem": opens the empty GitHub form; nothing about the user in the link.
   await page.click('.tabs button[data-tab="history"]');
   await page.locator('details.log summary').click();

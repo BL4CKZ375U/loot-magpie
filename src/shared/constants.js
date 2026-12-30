@@ -9,6 +9,7 @@ export const LUNA_REGIONAL_HOSTS = [
  * origins: site access the store needs. Epic and Steam are granted at install;
  * the others are optional and requested when the store is switched on.
  * note: the message (src/_locales) shown with the store in Settings.
+ * loginHint: a message shown wherever the user is asked to log in to the store.
  * script: the page script injected into the extension's own claim tabs.
  */
 export const STORES = {
@@ -26,6 +27,7 @@ export const STORES = {
     ],
     required: true,
     script: 'epic',
+    loginHint: 'epicStaySignedIn', // Epic signs people out often; the box on its sign-in page decides it
   },
   steam: {
     name: 'Steam',

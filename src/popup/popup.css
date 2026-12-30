@@ -92,6 +92,8 @@ main { flex: 1; overflow-y: auto; }
   font-size: 12px;
 }
 .banner span { flex: 1; }
+.banner.login { flex-wrap: wrap; }
+.banner .login-hint { flex-basis: 100%; }
 .banner.info { background: #12202e; border-color: #1f3a55; color: #cfe5ff; }
 .banner.info button { background: var(--info); color: #04182b; }
 .banner.info .ghosty { background: transparent; color: inherit; }

@@ -725,6 +725,9 @@
   "logInText": {
     "message": "Loot Magpie usa il tuo accesso a $1 già presente nel browser. Fai clic per accedere."
   },
+  "epicStaySignedIn": {
+    "message": "Vieni disconnesso spesso? Quando accedi a Epic, spunta la casella per restare connesso."
+  },
   "codeReady": {
     "message": "Codice pronto da riscattare"
   },

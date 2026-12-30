@@ -707,6 +707,9 @@
   "logInText": {
     "message": "Loot Magpie는 기존 $1 로그인을 사용합니다. 클릭하여 로그인하세요."
   },
+  "epicStaySignedIn": {
+    "message": "자주 로그아웃되나요? Epic에 로그인할 때 로그인 상태를 유지하는 확인란을 선택하세요."
+  },
   "codeReady": {
     "message": "코드를 사용할 수 있습니다"
   },

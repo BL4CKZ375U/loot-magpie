@@ -5,7 +5,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 ## Next, in this order
 
 1. 2.4.0 is out for store review. Check an Epic claim with it on the next weekly game: the check that an order is free is stricter now, and was only tested on copies of the checkout.
-2. Epic: a hint to tick "Remember me" for people who keep getting signed out, a check when an announced free game starts, and at most 3 orders in 5 minutes.
+2. Epic: a check when an announced free game starts, and at most 3 orders in 5 minutes.
 3. Clicking a notification opens the right place, and "only list, don't claim" for each store.
 
 ## Owner steps (store publishing)

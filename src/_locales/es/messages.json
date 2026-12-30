@@ -725,6 +725,9 @@
   "logInText": {
     "message": "Loot Magpie usa tu sesión de $1 en este navegador. Haz clic para iniciarla."
   },
+  "epicStaySignedIn": {
+    "message": "¿Se cierra tu sesión a menudo? Al iniciar sesión en Epic, marca la casilla para mantenerla abierta."
+  },
   "codeReady": {
     "message": "Código listo para canjear"
   },
