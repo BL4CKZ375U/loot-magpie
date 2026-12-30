@@ -7,8 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.4.0] — 2026-12-30
+
 ### Added
-- **Filters for all stores**, in Settings and off at first: a minimum normal price (US dollars), a minimum rating (Epic, GOG, itch.io, Fab) and skipping games rated 18+ (Epic, GOG, Fab). A skipped game stays listed with the reason and can still be claimed by hand; a game whose price or rating isn't known isn't skipped. No new permissions or cookies.
+- **Filters for all stores**, in Settings and off at first: a minimum normal price (US dollars), a minimum rating (Epic, GOG, itch.io, Fab) and skipping games rated 18+ (Epic, GOG, Fab). A skipped game stays listed with the reason and can still be claimed by hand; a game whose price or rating isn't known isn't skipped. itch.io's prices are read 15 sales at a time, so with a minimum price some of its games wait for a later check. No new permissions or cookies.
 - Firefox: the "Rate" card, which links to the reviews on Firefox Add-ons.
 - Website: a page that answers "Is it safe to claim free games automatically?", for any claimer: bans, passwords, money, data.
 
@@ -16,6 +18,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Loot Magpie is on Firefox Add-ons: the website and the README link to it.
 - The website says that the Chrome Web Store now has 2.3.0.
 - Website: the code that lets Google Search Console list the site. It's one line in the home page, with no script and no tracking.
+
+### Security
+- **Epic: an order is only placed when it's clearly free.** Until now "Add to Library" was also pressed when the word next to the total wasn't one we know, whatever the amount. Found in our own review on a made-up page; nobody reported it. Now the total has to be zero, or the discount has to cover the whole price, or no amount of money may show at all. Otherwise nothing is ordered and the game says so. More words for "Total" are recognised too.
 
 ### Fixed
 - **Epic in other languages**: the confirmations around a free order (the EU's right of withdrawal, "Device not supported", mature content) are now recognised in Epic's 16 languages instead of English only, where a claim waited until its time ran out. A "not available in your region" page is recognised in them too. The translations are ours and tested on copies of the pages, not yet confirmed with a signed-in account in each language.

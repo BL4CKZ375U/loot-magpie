@@ -767,6 +767,9 @@
   "noteAsksPayment": {
     "message": "Ödeme adımında para isteniyor"
   },
+  "noteUnclearOrder": {
+    "message": "Ödeme adımı siparişin ücretsiz olduğunu açıkça göstermiyor, bu yüzden sipariş verilmedi. Epic'in sayfasında kontrol et"
+  },
   "noteNoLongerFree": {
     "message": "Artık ücretsiz değil"
   },

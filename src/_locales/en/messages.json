@@ -866,6 +866,9 @@
   "noteAsksPayment": {
     "message": "The checkout asks for payment"
   },
+  "noteUnclearOrder": {
+    "message": "The checkout doesn't clearly say the order is free, so nothing was ordered. Check it on Epic's page"
+  },
   "noteNoLongerFree": {
     "message": "No longer free"
   },

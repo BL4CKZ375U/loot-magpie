@@ -767,6 +767,9 @@
   "noteAsksPayment": {
     "message": "A finalização da compra pede pagamento"
   },
+  "noteUnclearOrder": {
+    "message": "A finalização da compra não deixa claro que o pedido é grátis, então nada foi pedido. Confira na página da Epic"
+  },
   "noteNoLongerFree": {
     "message": "Não está mais grátis"
   },

@@ -125,6 +125,52 @@ const SALES = [epicGame('Lantern Isle', 'lantern-isle', 'real', 2499), epicGame(
   assert.equal((await discoverSteam(DEFAULT_SETTINGS)).items[0].worth, 4.99);
   globalThis.fetch = plain;
 
+  // itch.io: the price is only on a sale's own page, and a check reads 15 of those.
+  const { discoverItch } = await import('../src/stores/itch.js');
+  const { waitsForPrice } = await import('../src/shared/filters.js');
+  const cell = (n, sale = n) => `<div class="game_cell" data-game_id="${n}"><a class="title game_link" href="https://maker.itch.io/g${n}">G${n}</a>
+    <a class="price_tag sale" title="Pay $0 or more for this game" href="/s/${sale}/sale"><span class="price_value">$0</span><span class="sale_tag">-100%</span></a></div>`;
+  const salePage = (n, single) => `<h1 class="promotion_title">S</h1><span class="percent_off">100%</span><span class="promotion_dates">${iso(4).slice(0, 19)}Z</span>${single
+    ? `<button class="buy_game_btn" data-game="${JSON.stringify({ id: Number(n), actual_price: 0, min_price: 499 }).replaceAll('"', '&quot;')}"></button>` : ''}`;
+  let cells = Array.from({ length: 30 }, (_, i) => cell(i + 1)).join('');
+  answer = (url) => {
+    if (/\/sales\?/.test(url)) return /page=/.test(url) ? '<html></html>' : cells;
+    const n = /\/s\/(\d+)\//.exec(url)?.[1];
+    return salePage(n, n !== '900');
+  };
+  const itch = async (minPrice, known) => {
+    asked = [];
+    const settings = { ...DEFAULT_SETTINGS, minPrice };
+    const list = (await discoverItch(settings, known)).items;
+    const skipped = list.filter((i) => skipReason(i, settings)).length;
+    const waits = list.filter((i) => waitsForPrice(i, settings)).length;
+    return { list, counts: [skipped, waits, list.length - skipped - waits] };
+  };
+  let it = await itch(10);
+  assert.deepEqual(it.counts, [15, 15, 0], 'first check: skipped, left for later, claimed');
+  assert.ok(asked.length <= 18, 'three lists and 15 sale pages at most');
+  it = await itch(10, it.list);
+  assert.deepEqual(it.counts, [30, 0, 0], 'the second check reads the rest');
+  it = await itch(10, it.list);
+  assert.ok(asked.length <= 3, 'and then no page is read again');
+  // An update from 2.3.0, or the filter switched on later: end dates are known, prices aren't.
+  const old = it.list.map(({ worth, priceRead, ...i }) => i);
+  assert.deepEqual((await itch(10, old)).counts, [15, 15, 0]);
+  assert.deepEqual((await itch(0, old)).counts, [0, 0, 30], 'without a minimum nothing waits');
+  assert.ok(asked.length <= 3, 'and nothing is read again');
+  assert.deepEqual((await itch(4, it.list)).counts, [0, 0, 30], 'dear enough');
+  // A sale of several games never says a price: read once, then claimed.
+  cells = cell(1, 900) + cell(2, 900);
+  it = await itch(10);
+  assert.deepEqual(it.counts, [0, 0, 2]);
+  it = await itch(10, it.list);
+  assert.deepEqual(it.counts, [0, 0, 2]);
+  assert.ok(asked.length <= 3);
+  // A page that can't be read now is tried again, and its game isn't claimed meanwhile.
+  const fine = answer;
+  answer = (url) => { if (/\/s\//.test(url)) throw new Error('offline'); return fine(url); };
+  assert.deepEqual((await itch(10)).counts, [0, 2, 0]);
+
   // Other stores
   const { discoverOther } = await import('../src/stores/other.js');
   const gp = (id, worth) => ({ id, title: `G${id} Giveaway`, platforms: 'VR', status: 'Active', worth, open_giveaway_url: `https://www.gamerpower.com/open/${id}` });

@@ -317,6 +317,48 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, add: 'Bestellung aufgeben', total: 'Unbekannt' } }); },
     expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && !st.accepted && !st.ordered,
   },
+  // The same with "Add to Library": the price is there, but no word for "Total" that we know.
+  epicaddnototal: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, total: 'Unbekannt', ask: null } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
+  },
+  // Half price, and a tax of zero: an amount of zero alone doesn't make an order free.
+  epicaddhalf: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, total: 'Unbekannt', price: '20,00 €', ask: null, rows: [['Preis', '40,00 €'], ['Rabatt', '-20,00 €'], ['Steuer', '0,00 €']] } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
+  },
+  // Free, with a word for "Total" that we don't know: the discount takes off the whole price.
+  epicfreenototal: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ...DE, total: 'Unbekannt', free: '0,00 €', ask: null, rows: [['Preis', '19,99 €'], ['Rabatt', '-19,99 €']] } }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // A checkout with no money anywhere: free, once it has stayed that way for a few seconds.
+  epicnomoney: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ...DE, total: 'Unbekannt', free: '-', ask: null } }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // The price is split over elements, which must not look like a checkout without money.
+  epicsplitprice: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, total: 'Unbekannt', price: '<i>€</i><b>19</b><sup>99</sup>', ask: null } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
+  },
+  // The price only shows up after the button: not ordered in between.
+  epiclateprice: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, total: 'Unbekannt', ask: null, late: 3000 } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
+  },
   // "Device not supported" (Mac, Linux) on the page itself, in French. The cookie banner stays the user's.
   epicfrdevice: {
     stores: ['epic'],
@@ -1145,8 +1187,11 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
     if (local && u.pathname.startsWith('/store/purchase')) {
       const ask = local.ask ? `<div role="dialog" id="ask" ${paid ? '' : 'hidden'}>${local.ask.map((l) => `<button>${l}</button>`).join('')}</div>` : '';
       return route.fulfill(html(`<header><button>Testperson</button></header><button>Testperson Zwei</button><button>Visa 4242</button>
-        <div class="order-summary"><span>${local.total}</span><span>${paid ? local.price : local.free}</span></div><button id="po" class="payment-order-confirm__btn">${local.add}</button>${ask}
+        ${(local.rows || []).map(([name, amount]) => `<div><span>${name}</span><span>${amount}</span></div>`).join('')}
+        <div class="order-summary" id="sum"><span>${local.total}</span><span>${paid ? local.price : local.free}</span></div><button id="po" class="payment-order-confirm__btn">${local.add}</button>${ask}
         <script>
+          const late = ${local.late || 0};
+          if (late) { const sum = document.getElementById('sum'); const was = sum.innerHTML; sum.textContent = ''; setTimeout(() => (sum.innerHTML = was), late); }
           const ask = document.getElementById('ask');
           const order = () => { fetch('/__fgc/ordered'); setTimeout(() => { document.body.innerHTML = '<h1>OK</h1>'; parent.postMessage('done', '*'); }, 700); };
           document.getElementById('po').onclick = () => {

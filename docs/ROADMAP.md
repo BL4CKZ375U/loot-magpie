@@ -4,10 +4,9 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Before the next version: confirm an Epic order only when its total is clearly free, in every language; make the minimum price work for all of itch.io's sales; and count only the games that would really be claimed when the popup asks about automatic claiming.
-2. The next version brings the price, rating and 18+ filters, Epic's confirmations in 16 languages, and the "Rate" card to Firefox. When it's cut, mention the filters on the website: "It skips what you don't want" on the home page and step 7 of the guide.
-3. Epic: a hint to tick "Remember me" for people who keep getting signed out, a check when an announced free game starts, and at most 3 orders in 5 minutes.
-4. Clicking a notification opens the right place, and "only list, don't claim" for each store.
+1. 2.4.0 is out for store review. Check an Epic claim with it on the next weekly game: the check that an order is free is stricter now, and was only tested on copies of the checkout.
+2. Epic: a hint to tick "Remember me" for people who keep getting signed out, a check when an announced free game starts, and at most 3 orders in 5 minutes.
+3. Clicking a notification opens the right place, and "only list, don't claim" for each store.
 
 ## Owner steps (store publishing)
 

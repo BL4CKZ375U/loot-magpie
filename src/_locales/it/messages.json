@@ -767,6 +767,9 @@
   "noteAsksPayment": {
     "message": "L'ordine richiede un pagamento"
   },
+  "noteUnclearOrder": {
+    "message": "La pagina dell'ordine non dice chiaramente che è gratis, quindi non è stato ordinato nulla. Controlla sulla pagina di Epic"
+  },
   "noteNoLongerFree": {
     "message": "Non più gratis"
   },

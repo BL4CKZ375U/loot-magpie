@@ -749,6 +749,9 @@
   "noteAsksPayment": {
     "message": "结账时要求付款"
   },
+  "noteUnclearOrder": {
+    "message": "结账页面没有明确显示订单免费，因此没有下单。请在 Epic 页面上查看"
+  },
   "noteNoLongerFree": {
     "message": "不再免费"
   },

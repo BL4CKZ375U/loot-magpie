@@ -767,6 +767,9 @@
   "noteAsksPayment": {
     "message": "Beim Bestellvorgang wird Geld verlangt"
   },
+  "noteUnclearOrder": {
+    "message": "Die Kasse zeigt nicht eindeutig, dass die Bestellung kostenlos ist. Es wurde nichts bestellt. Sieh auf der Epic-Seite nach"
+  },
   "noteNoLongerFree": {
     "message": "Nicht mehr gratis"
   },

@@ -40,6 +40,7 @@ export const STORED_TEXTS = [
   ['Epic needs the base game first (this is an add-on)', 'noteNeedsBase'],
   [/^Not free for you \(total (.+)\)$/, 'noteNotFreeTotal'],
   ['The checkout asks for payment', 'noteAsksPayment'],
+  ["The checkout doesn't clearly say the order is free, so nothing was ordered. Check it on Epic's page", 'noteUnclearOrder'],
   ['The Fab checkout shows a price', 'noteAsksPayment'],
   ['No longer free (the store shows "Buy Now")', 'noteNoLongerFree'],
   ['No longer free (itch.io shows a price)', 'noteNoLongerFree'],

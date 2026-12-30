@@ -156,7 +156,7 @@ function autoClaimCard() {
   if (askNote) return el('div', { class: 'banner info', role: 'status' }, el('span', { text: askNote }));
   const pending = state.autoClaimAsk?.pending;
   if (state.settings.autoClaim || !pending || state.running) return null;
-  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !g.regionLocked && !STORES[g.store]?.notifyOnly && !state.ignored[g.key]).length;
+  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !g.regionLocked && !STORES[g.store]?.notifyOnly && !skipReason(g, state.settings) && !state.ignored[g.key]).length;
   if (!n) return null;
   const answer = async (a, note) => {
     askNote = note;

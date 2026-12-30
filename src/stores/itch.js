@@ -145,18 +145,29 @@ export async function discoverItch(settings, known = []) {
   const sales = new Map(); // sale page -> what it says
   // An end date that has passed is looked up again: the sale may have been extended.
   for (const k of known) if (k.saleUrl && Date.parse(k.endDate) > Date.now()) sales.set(k.saleUrl, { rate: 100, endDate: k.endDate, game: null });
-  const prices = new Map(known.map((k) => [k.key, k.worth])); // those sale pages aren't read again
-  for (const item of items.values()) item.worth = prices.get(item.key);
+  const before = new Map(known.map((k) => [k.key, k]));
+  for (const item of items.values()) {
+    const k = before.get(item.key);
+    item.worth = k?.worth;
+    item.priceRead = k?.priceRead === true && k.saleUrl === item.saleUrl;
+  }
+  // With a minimum price, a page is also read for the price alone, once: a sale of several games has none.
+  const toRead = (i) => !sales.has(i.saleUrl) || (settings?.minPrice > 0 && !i.worth && !i.priceRead);
+  const read = new Set();
   let lookups = 0;
-  for (const { saleUrl } of items.values()) {
-    if (sales.has(saleUrl)) continue;
+  // Pages never read come first, so that others without an end date can't take every turn.
+  for (const item of [...items.values()].sort((a, b) => Number(a.priceRead) - Number(b.priceRead))) {
+    const { saleUrl } = item;
+    if (read.has(saleUrl) || !toRead(item)) continue;
     if (lookups++ >= MAX_SALE_LOOKUPS) break;
     try {
-      sales.set(saleUrl, parseItchSalePage(await fetchText(saleUrl)));
+      sales.set(saleUrl, parseItchSalePage(await fetchText(saleUrl)) ?? sales.get(saleUrl) ?? null);
+      read.add(saleUrl);
     } catch (e) {
       errors.push(`end dates: ${e.message}`);
       break; // the rest just show no end date this time
     }
   }
-  return { items: [...items.values()].map((i) => withSale(i, sales.get(i.saleUrl))).filter(Boolean), errors };
+  const listed = [...items.values()].map((i) => withSale({ ...i, priceRead: i.priceRead || read.has(i.saleUrl) }, sales.get(i.saleUrl)));
+  return { items: listed.filter(Boolean), errors };
 }

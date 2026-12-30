@@ -218,6 +218,17 @@ const check = (name, ok, detail = '') => {
   const card = page.getByRole('region', { name: 'Claim free games automatically?' });
   const cardText = (await card.textContent().catch(() => '')) || '';
   check('Ask card shows after a check, counting games still to claim', /2 free games are waiting/.test(cardText), cardText.slice(0, 60));
+  const minPrice = (n, worth) => sw.evaluate(async ([n, worth]) => {
+    const { settings, games } = await chrome.storage.local.get(['settings', 'games']);
+    games.epic[1].worth = worth;
+    await chrome.storage.local.set({ settings: { ...settings, minPrice: n }, games });
+  }, [n, worth]);
+  await minPrice(5, 1.99);
+  await page.waitForTimeout(700);
+  const cardFiltered = (await card.textContent().catch(() => '')) || '';
+  check("Ask card doesn't count a game the filters skip", /1 free game is waiting/.test(cardFiltered), cardFiltered.slice(0, 60));
+  await minPrice(0, undefined);
+  await page.waitForTimeout(700);
   check('Ask card offers on, not now, and never', (await card.getByRole('button').allTextContents()).join('|') === "Turn on and claim now|Not now|Don't ask again");
   await page.setViewportSize({ width: 400, height: 600 });
   await page.screenshot({ path: path.join(WORK, 'popup-ask.png') });

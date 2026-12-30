@@ -839,6 +839,9 @@
   "noteAsksPayment": {
     "message": "تطلب صفحة إتمام الشراء الدفع"
   },
+  "noteUnclearOrder": {
+    "message": "لا توضح صفحة إتمام الشراء أن الطلب مجاني، لذلك لم يُطلب شيء. تحقق من صفحة Epic"
+  },
   "noteNoLongerFree": {
     "message": "لم تعد مجانية"
   },

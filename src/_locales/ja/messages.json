@@ -749,6 +749,9 @@
   "noteAsksPayment": {
     "message": "購入手続きで支払いを求められています"
   },
+  "noteUnclearOrder": {
+    "message": "購入手続きで無料かどうかをはっきり確認できなかったため、注文しませんでした。Epicのページで確認してください"
+  },
   "noteNoLongerFree": {
     "message": "無料ではなくなりました"
   },

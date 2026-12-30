@@ -1,6 +1,6 @@
 // Epic Games Store: product page -> "Get" -> checkout (iframe) -> "Add to Library".
-// Safety: the checkout is only confirmed when Epic shows a free order. A paid
-// "Place Order" with a non-zero total is never clicked.
+// Safety: the checkout is only confirmed when the order is clearly free (see orderIsFree).
+// An amount we can't explain means no click.
 FGC.run(async (task) => {
   const { waitFor, byText, click, text, sleep, isDisabled, visible } = FGC;
   const inFrame = window !== window.top;
@@ -108,19 +108,26 @@ FGC.run(async (task) => {
   }
 
   /* ---------------------------------------------------------- checkout */
-  // The amount next to a "Total" label, if it is a non-zero price; false otherwise.
-  // The value next to a "Total" label: its own row first, then one level up.
-  const totalRow = (el) => {
-    for (let node = el.parentElement, i = 0; node && i < 2; node = node.parentElement, i++) {
-      // Arabic-script digits read as 0-9, so a price in them still counts as a price.
-      const rest = text(node).replace(text(el), '').trim()
-        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
-        .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+  // Arabic-script digits read as 0-9, so a price in them still counts as a price.
+  const digits = (s) => s
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+  // The value next to a "Total" label: its own row first, then `levels` up.
+  const totalRow = (el, levels = 2) => {
+    for (let node = el.parentElement, i = 0; node && i < levels; node = node.parentElement, i++) {
+      const rest = digits(text(node).replace(text(el), '').trim());
       if (rest) return rest.slice(0, 40);
     }
     return '';
   };
-  const TOTAL = /^(total|totale|gesamt|gesamtsumme|summe|razem|suma|итого|всего|toplam|合計|合计|总计|總計|총계|합계|الإجمالي|المجموع|ยอดรวม|รวม)[:：]?$/i;
+  const TOTAL = new RegExp(`^(${[
+    'total|order total|grand total|total due|amount due', 'gesamt|gesamtsumme|gesamtbetrag|gesamtpreis|insgesamt|summe|zu zahlen',
+    'total a pagar|total del pedido|importe total|monto total', 'total à payer|montant total|total de la commande|total général',
+    'totale|totale ordine|totale da pagare|importo totale', 'razem|suma|łącznie|do zapłaty|kwota całkowita', 'total do pedido|valor total',
+    'итого|всего|итоговая сумма|общая сумма|к оплате', 'toplam|genel toplam|toplam tutar|ödenecek tutar',
+    '合計|合計金額|お支払い金額|ご請求額', '合计|总计|总额|订单总额|应付总额|應付總額|總計|總額|訂單總額', '총계|합계|총액|총 금액|결제 금액|총 결제 금액',
+    'الإجمالي|المجموع|المبلغ الإجمالي|إجمالي الطلب', 'ยอดรวม|รวม|รวมทั้งหมด|ยอดรวมทั้งหมด|ยอดชำระ',
+  ].join('|')})(\\s*\\([^)]{1,20}\\))?\\s*[:：]?$`, 'i');
   const FREE_WORD = /^(free|kostenlos|gratis|gratuit|gratuito|grátis|darmowe|bezpłatnie|za darmo|бесплатно|ücretsiz|免费|免費|無料|무료|مجاني|مجانًا|ฟรี)$/i;
   const totalLabels = () => [...document.querySelectorAll('body *')].filter((el) => !el.children.length && TOTAL.test(text(el)));
   const paidTotal = () => {
@@ -131,7 +138,44 @@ FGC.run(async (task) => {
     }
     return false;
   };
-  const freeTotal = () => totalLabels().some((el) => FREE_WORD.test(totalRow(el)) || /^\D*0+([.,]0+)?\D*$/.test(totalRow(el)));
+  const freeTotal = () => totalLabels().some((el) => {
+    const rest = totalRow(el, 4);
+    return FREE_WORD.test(rest) || /^\D*0+([.,]0+)?\D*$/.test(rest);
+  });
+
+  // Every amount of money in the checkout, also in a folded-up order summary: with a currency
+  // sign or code, or written with two decimals. Too much counted here only makes the check stricter.
+  const AMOUNT = /([-−–]\s*)?(?:(?:\p{Sc}|\b[A-Z]{2,3}\$?|zł|kr|руб|ر\.س)\s*([-−–]\s*)?(\d[\d.,'\s]*)|(\d[\d.,'\s]*)\s*(?:\p{Sc}|[A-Z]{3}\b|zł|kr\b|TL\b|Kč|Ft\b|lei\b|руб|р\.|บาท|円|元|원|ر\.س|د\.إ)|(\d[\d.,'\s]*[.,]\d{2})(?![\d.,]))/gu;
+  const amountsIn = (s) => [...digits(s || '').matchAll(AMOUNT)]
+    .map((m) => ({ off: !!(m[1] || m[2]), value: Number((m[3] || m[4] || m[5]).replace(/\D/g, '')) }));
+  function amounts() {
+    const found = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const el = walk.currentNode.parentElement;
+      if (!el || /^(script|style|noscript|template)$/i.test(el.tagName)) continue;
+      found.push(...amountsIn(walk.currentNode.textContent));
+    }
+    return found;
+  }
+  // The page's whole text too: a price can be split over elements, as in "€", "19", "99".
+  const anyPrice = () => amounts().some((a) => a.value) || amountsIn(text(document.body)).some((a) => a.value);
+  // Is it certain that this order costs nothing? A recognised total of zero; or, when the word for
+  // "Total" isn't known, a discount as large as the highest price next to an amount of zero; or no
+  // money anywhere, for long enough that the page isn't just still loading.
+  let noMoneySince = 0;
+  function orderIsFree() {
+    if (paidTotal()) return false;
+    if (freeTotal()) return true;
+    const all = amounts();
+    const highest = Math.max(0, ...all.filter((a) => !a.off).map((a) => a.value));
+    if (!anyPrice()) {
+      noMoneySince ||= Date.now();
+      return Date.now() - noMoneySince > 5000;
+    }
+    noMoneySince = 0;
+    return highest > 0 && all.some((a) => a.off && a.value === highest) && all.some((a) => !a.value);
+  }
 
   // Epic's own block after many claims (seen in English only; elsewhere it stays an ordinary error).
   const LIMIT = /unable to (download|claim|get) any more free (games|items)/i;
@@ -142,6 +186,7 @@ FGC.run(async (task) => {
     const end = started + 4 * 60_000;
     let clickedAt = 0;
     let paidSeenAt = 0;
+    let unclearSince = 0;
     while (Date.now() < end + FGC.paused()) {
       await FGC.handleCaptcha();
       if (LIMIT.test(text(document.body))) return limited;
@@ -156,17 +201,29 @@ FGC.run(async (task) => {
       );
       const paid = buttons.find((b) => L.paidOrder.has(label(b)));
       const total = paidTotal();
+      const isFree = orderIsFree();
       logStuck(started, buttons);
 
-      // Confirmations are only answered while the order shows no price. A "Place Order" button
-      // without a clear free total counts as one: the "Total" label may be a word we don't know.
-      if (!total && (!paid || freeTotal())) for (const b of buttons) if (answerable(b)) click(b);
+      // Confirmations are only answered while nothing suggests a price: an order button or an
+      // amount without a clearly free order counts as one.
+      const ordering = buttons.some((b) => L.freeOrder.has(label(b)) || L.paidOrder.has(label(b)));
+      if (isFree || (!total && !ordering && !anyPrice())) for (const b of buttons) if (answerable(b)) click(b);
       if (total && (free || paid)) return { status: 'notFree', message: `Not free for you (total ${total})` };
-      if (free && Date.now() - clickedAt > 10_000) {
-        clickedAt = Date.now();
-        FGC.log('confirming the free order');
-        click(free);
-      } else if (paid && !free) {
+      if (free) {
+        if (isFree) {
+          unclearSince = 0;
+          if (Date.now() - clickedAt > 10_000) {
+            clickedAt = Date.now();
+            FGC.log('confirming the free order');
+            click(free);
+          }
+        } else {
+          unclearSince ||= Date.now();
+          if (Date.now() - unclearSince > 20_000) {
+            return { status: 'error', message: "The checkout doesn't clearly say the order is free, so nothing was ordered. Check it on Epic's page" };
+          }
+        }
+      } else if (paid) {
         // Older checkout: "Place Order" only with an explicit free total.
         if (freeTotal() && !isDisabled(paid)) {
           if (Date.now() - clickedAt > 10_000) {

@@ -803,6 +803,9 @@
   "noteAsksPayment": {
     "message": "Sklep żąda zapłaty przy zamówieniu"
   },
+  "noteUnclearOrder": {
+    "message": "Strona zamówienia nie pokazuje jasno, że jest bezpłatne, więc nic nie zamówiono. Sprawdź na stronie Epic"
+  },
   "noteNoLongerFree": {
     "message": "Już nie jest za darmo"
   },

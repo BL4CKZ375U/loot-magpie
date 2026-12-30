@@ -749,6 +749,9 @@
   "noteAsksPayment": {
     "message": "결제 단계에서 돈을 요구합니다"
   },
+  "noteUnclearOrder": {
+    "message": "결제 단계에서 무료인지 확실하지 않아 주문하지 않았습니다. Epic 페이지에서 확인해 주세요"
+  },
   "noteNoLongerFree": {
     "message": "더 이상 무료가 아닙니다"
   },

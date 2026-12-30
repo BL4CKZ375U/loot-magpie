@@ -21,7 +21,7 @@ import {
   safeImage,
   safeLink,
 } from './shared/constants.js';
-import { skipReason } from './shared/filters.js';
+import { skipReason, waitsForPrice } from './shared/filters.js';
 import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
@@ -579,6 +579,10 @@ async function processStore(store, settings, ctx) {
   const firstRun = Object.keys(seen).length === 0;
   for (const item of items) {
     if (!seen[item.key]) {
+      if (waitsForPrice(item, settings)) { // announced once its price is known, if it isn't skipped then
+        item.firstSeen = Date.now();
+        continue;
+      }
       seen[item.key] = Date.now();
       if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !item.regionLocked && !skipReason(item, settings) && !state.claimed[item.key]) {
         ctx.newItems.push(item);
@@ -625,13 +629,15 @@ async function processStore(store, settings, ctx) {
 
   const filtered = list.filter((i) => i.status === 'available' && !state.claimed[i.key] && !state.ignored[i.key] && skipReason(i, settings)).length;
   if (filtered) await log(`[${store}] ${filtered} skipped by your price and rating filters`);
+  const unpriced = list.filter((i) => i.status === 'available' && !state.claimed[i.key] && !state.ignored[i.key] && waitsForPrice(i, settings)).length;
+  if (unpriced) await log(`[${store}] ${unpriced} left for a later check: their normal price isn't known yet`);
 
   // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
   const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
   for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
     const fresh = await getAll();
     if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
-    if (!canTryAgain(fresh.attempts[item.key]) || skipReason(item, fresh.settings)) continue;
+    if (!canTryAgain(fresh.attempts[item.key]) || skipReason(item, fresh.settings) || waitsForPrice(item, fresh.settings)) continue;
     if (item.regionLocked) {
       // Looked up again on every check, so it isn't an attempt; "Try anyway" still opens the page.
       await log(`[${store}] skipped "${item.title}": not sold in your region`);

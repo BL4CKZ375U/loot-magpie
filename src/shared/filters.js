@@ -19,6 +19,13 @@ const BOARDS = /^(pegi|usk|esrb|gog)(Rating)?$/i;
 export const isAdult = (ratings) => ratings.some((r) => BOARDS.test(r.board) && Number(r.age) >= 18);
 
 /**
+ * itch.io tells a game's normal price only on its sale's page, and a check reads a few of those.
+ * With a minimum price set, a game whose page is still to be read waits for a later check.
+ * @param {any} item @param {any} settings
+ */
+export const waitsForPrice = (item, settings) => settings.minPrice > 0 && item.store === 'itch' && !item.worth && !item.priceRead;
+
+/**
  * Why the filters skip this game: a message's name and its values, or null. What isn't known
  * about a game never skips it.
  * @param {any} item @param {any} settings @returns {[string, ...any[]] | null}
