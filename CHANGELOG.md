@@ -10,6 +10,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Added
 - **Filters for all stores**, in Settings and off at first: a minimum normal price (US dollars), a minimum rating (Epic, GOG, itch.io, Fab) and skipping games rated 18+ (Epic, GOG, Fab). A skipped game stays listed with the reason and can still be claimed by hand; a game whose price or rating isn't known isn't skipped. No new permissions or cookies.
 - Firefox: the "Rate" card, which links to the reviews on Firefox Add-ons.
+- Website: a page that answers "Is it safe to claim free games automatically?", for any claimer: bans, passwords, money, data.
 
 ### Changed
 - Loot Magpie is on Firefox Add-ons: the website and the README link to it.

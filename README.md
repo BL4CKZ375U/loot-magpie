@@ -122,7 +122,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
 * **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: the extension accepts it for you (*Accept Fab's licence agreement for me*, on by default). Turn that off under Fab in Settings to accept it yourself.
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Report a problem** copies a report and opens a GitHub issue form for you to paste it into. The per-store logic lives in `src/content/<store>.js`.
-* Automated claiming may go against a store's terms of service. Use it at your own discretion.
+* Automated claiming may go against a store's terms of service. Use it at your own discretion. [Is it safe?](https://bl4ckz375u.github.io/loot-magpie/is-it-safe/) goes through bans, passwords and money.
 * **Steam in particular:** section 4.C of the [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/) (September 2026) bans scripts, bots and other automation, and Valve may restrict or close an account for it without notice. That can apply to claims made with this extension, including the **Claim now** button. That's why Steam starts switched off on new installs and shows a warning before you can turn it on. If you don't want that risk, leave it off and claim its free games on Steam yourself.
 
 ## Versioning

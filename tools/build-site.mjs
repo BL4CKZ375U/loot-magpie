@@ -102,6 +102,13 @@ fs.writeFileSync(
   }), 'guide/')
 );
 
+// Answers a question people search for before they install any claimer.
+fs.mkdirSync(path.join(OUT, 'is-it-safe'), { recursive: true });
+fs.writeFileSync(
+  path.join(OUT, 'is-it-safe', 'index.html'),
+  page('Is it safe to auto-claim free games? Bans, passwords, money', 'Can Steam or Epic ban you for using a free game claimer? Can it see your passwords or spend money? Honest answers, and five checks before you install one.', fill(fs.readFileSync(path.join(ROOT, 'site', 'safety.html'), 'utf8'), vars), 'is-it-safe/')
+);
+
 // The changelog page: final versions in full, each one's release candidates folded away,
 // and nothing that isn't released yet.
 function changelogHtml() {
@@ -138,7 +145,7 @@ fs.writeFileSync(
 // robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'guide/', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'guide/', 'is-it-safe/', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
 );
 
 fs.copyFileSync(path.join(ROOT, 'site', 'style.css'), path.join(OUT, 'style.css'));
