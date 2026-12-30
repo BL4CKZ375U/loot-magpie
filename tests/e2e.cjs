@@ -290,7 +290,7 @@ const scenarios = {
       const get = () => sw.evaluate(() => chrome.storage.local.get(null));
       const placed = () => st.hits.filter((h) => h.endsWith('/__fgc/ordered')).length;
       // Checks again as if the game were new, with orders placed this many seconds ago.
-      const again = async (ages, owned) => {
+      const again = async (ages, owned, meanwhile = null) => {
         st.owned = owned;
         const from = placed();
         await sw.evaluate(async (list) => {
@@ -302,7 +302,10 @@ const scenarios = {
         for (let i = 0; i < 40; i++) {
           await new Promise((r) => setTimeout(r, 250));
           const { running } = await get();
-          if (running?.waitStore === 'epic') wait = running.waitUntil;
+          if (running?.waitStore === 'epic') {
+            if (!wait && meanwhile) await sw.evaluate(meanwhile);
+            wait = running.waitUntil;
+          }
           if (wait && Date.now() < wait) early = placed() - from;
         }
         await waitIdle();
@@ -316,12 +319,26 @@ const scenarios = {
       r.thirdAtOnce = !third.wait && third.placed === 1 && third.how === 'claimed' && third.orders.length === 3;
       const fourth = await again([280, 200, 100], false);
       r.fourthWaits = !!fourth.wait && !fourth.early && fourth.placed === 1 && fourth.how === 'claimed' && fourth.orders.at(-1) >= fourth.wait;
+      // Ignored, or automatic claiming switched off, during the wait: not claimed after it.
+      const ignored = await again([285, 200, 100], false, () => chrome.storage.local.set({ ignored: { 'epic:hollow-lantern': true } }));
+      r.ignoredMeanwhile = !!ignored.wait && !ignored.placed && !ignored.how;
+      await sw.evaluate(() => chrome.storage.local.set({ ignored: {} }));
+      const claiming = (on) => sw.evaluate(async (v) => {
+        const { settings } = await chrome.storage.local.get('settings');
+        await chrome.storage.local.set({ settings: { ...settings, autoClaim: v } });
+      }, on);
+      const off = await again([285, 200, 100], false, async () => {
+        const { settings } = await chrome.storage.local.get('settings');
+        await chrome.storage.local.set({ settings: { ...settings, autoClaim: false } });
+      });
+      r.offMeanwhile = !!off.wait && !off.placed && !off.how;
+      await claiming(true);
       const owned = await again([200, 100], true);
       r.ownedNotCounted = !owned.wait && !owned.placed && owned.how === 'owned' && owned.orders.length === 2;
       console.log('orders:', JSON.stringify({ r, third, fourth, owned }));
     },
-    expect: (s, st) => Object.keys(st.r).length === 4 && Object.values(st.r).every(Boolean) &&
-      s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 1,
+    expect: (s, st) => Object.keys(st.r).length === 6 && Object.values(st.r).every(Boolean) &&
+      s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 3,
   },
 
   // The mystery game announced for tomorrow gets its own check, which looks at Epic only.

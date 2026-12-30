@@ -688,10 +688,12 @@ async function processStore(store, settings, ctx) {
 
   // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
   const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
+  const wanted = (i, s) =>
+    s.settings.autoClaim && s.settings.stores[store] && !s.claimed[i.key] && !s.ignored[i.key] &&
+    canTryAgain(s.attempts[i.key]) && !skipReason(i, s.settings) && !waitsForPrice(i, s.settings);
   for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
     const fresh = await getAll();
-    if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
-    if (!canTryAgain(fresh.attempts[item.key]) || skipReason(item, fresh.settings) || waitsForPrice(item, fresh.settings)) continue;
+    if (item.status !== 'available' || !wanted(item, fresh)) continue;
     if (item.regionLocked) {
       // Looked up again on every check, so it isn't an attempt; "Try anyway" still opens the page.
       await log(`[${store}] skipped "${item.title}": not sold in your region`);
@@ -732,6 +734,8 @@ async function processStore(store, settings, ctx) {
       await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'STOVE'), { waitUntil: Date.now() + wait, waitStore: 'stove' });
       await sleepAwake(wait);
     }
+    // The pauses above can take minutes: you may have ignored the game or switched claiming off meanwhile.
+    if (!wanted(item, await getAll())) continue;
     const r = await claimItem(item);
     if (store === 'stove') ctx.lastStoveClaimAt = r.status === 'claimed' ? Date.now() : 0;
     if (store === 'itch') {

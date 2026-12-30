@@ -17,6 +17,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - The website says that the Chrome Web Store now has 2.4.0.
 - Website, for search engines: a home page title that says what it is, the guide's video and each page's place on the site described in schema.org data, and dates in the sitemap.
 
+### Fixed
+- A game you ignore, or automatic claiming you switch off, during the pause before a claim is no longer claimed after it.
+
 ## [2.4.0] — 2026-12-30
 
 ### Added
