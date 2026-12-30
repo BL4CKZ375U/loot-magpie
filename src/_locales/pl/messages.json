@@ -414,7 +414,7 @@
     "message": "Przerwa 30–90 s między odbieraniem gier z Epic"
   },
   "optPaceHint": {
-    "message": "Mniej kontroli bezpieczeństwa"
+    "message": "Mniej kontroli bezpieczeństwa. Ponadto najwyżej 3 zamówienia w ciągu 5 minut"
   },
   "atLeastPositive": {
     "message": "Co najmniej $1% pozytywnych"

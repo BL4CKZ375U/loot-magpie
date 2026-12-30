@@ -173,6 +173,10 @@
     get task() {
       return currentTask;
     },
+    /** Just before the order button is pressed: the background counts orders to space them out. */
+    ordering() {
+      return send({ type: 'fgc:ordering', taskId: currentTask?.id });
+    },
     log(msg) {
       return send({ type: 'fgc:log', taskId: currentTask?.id, store: currentTask?.store, msg });
     },

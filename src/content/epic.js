@@ -215,6 +215,7 @@ FGC.run(async (task) => {
           if (Date.now() - clickedAt > 10_000) {
             clickedAt = Date.now();
             FGC.log('confirming the free order');
+            FGC.ordering();
             click(free);
           }
         } else {
@@ -229,6 +230,7 @@ FGC.run(async (task) => {
           if (Date.now() - clickedAt > 10_000) {
             clickedAt = Date.now();
             FGC.log('placing the free order');
+            FGC.ordering();
             click(paid);
           }
         } else if (!paidSeenAt) {

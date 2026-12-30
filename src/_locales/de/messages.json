@@ -390,7 +390,7 @@
     "message": "30–90 s Pause zwischen zwei Epic-Spielen"
   },
   "optPaceHint": {
-    "message": "Weniger Sicherheitsprüfungen"
+    "message": "Weniger Sicherheitsprüfungen. Außerdem höchstens 3 Bestellungen in 5 Minuten"
   },
   "atLeastPositive": {
     "message": "Mindestens $1 % positiv"

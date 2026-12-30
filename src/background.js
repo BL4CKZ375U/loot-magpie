@@ -26,7 +26,7 @@ import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
-import { missedCheck, plannedTime, unlockTime } from './background/schedule.js';
+import { missedCheck, orderWait, plannedTime, recentOrders, unlockTime } from './background/schedule.js';
 import { keepAlive, sleepAwake, pending, lookupTask, focusTab, closeClaimWindow, runTask } from './background/tabs.js';
 
 const ALARM_PERIODIC = 'fgc-check';
@@ -238,14 +238,30 @@ async function handleMessage(msg, sender) {
       if (p && p.waitingFrame === sender.frameId) await attentionDone(p);
       return { ok: !!p };
     }
+    case 'fgc:ordering': {
+      const p = pendingForSender(msg, sender);
+      if (p) await countOrder(p);
+      return { ok: !!p };
+    }
     case 'fgc:result': {
       const p = pendingForSender(msg, sender);
-      if (p) p.resolve(cleanResult(msg.result, p.task.store));
+      if (p) {
+        p.resolve(cleanResult(msg.result, p.task.store));
+        if (msg.result?.status === 'claimed') await countOrder(p); // also when you pressed the button yourself
+      }
       return { ok: !!p };
     }
     default:
       return null;
   }
+}
+
+/** Remembers when an Epic order was placed, once per claim. In storage, so a restarted worker or browser still knows. */
+async function countOrder(p) {
+  if (p.task.store !== 'epic' || p.task.mode !== 'claim' || p.ordered) return;
+  p.ordered = true;
+  const { epicOrders } = await local.get('epicOrders');
+  await patch({ epicOrders: [...recentOrders(epicOrders), Date.now()] });
 }
 
 /** Shows the "needs you" bar in a claim tab, or takes it away (no reason). */
@@ -308,7 +324,7 @@ async function handlePopupMessage(msg) {
       return answerRateAsk(msg.answer);
     case 'fgc:resetHistory':
       await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
-      await local.remove('epicLimitUntil');
+      await local.remove(['epicLimitUntil', 'epicOrders']);
       updateBadge();
       return { ok: true };
     case 'fgc:refreshBadge':
@@ -687,11 +703,16 @@ async function processStore(store, settings, ctx) {
     }
     if (store === 'prime' && !fresh.settings.primeDestinations?.[item.destination || 'aga']) continue;
 
-    if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
+    if (store === 'epic' && settings.epicPace) {
       const [min, max] = EPIC_PAUSE_MS;
-      const wait = min + Math.floor(Math.random() * (max - min));
-      await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'Epic'), { waitUntil: Date.now() + wait, waitStore: 'epic' });
-      await sleepAwake(wait);
+      const pause = ctx.lastEpicClaimAt ? min + Math.floor(Math.random() * (max - min)) : 0;
+      const { epicOrders } = await local.get('epicOrders');
+      const wait = Math.max(pause, orderWait(epicOrders)); // orders of an earlier check count too
+      if (wait > pause) await log('[epic] waiting a little longer: 3 games were ordered in the last 5 minutes');
+      if (wait) {
+        await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'Epic'), { waitUntil: Date.now() + wait, waitStore: 'epic' });
+        await sleepAwake(wait);
+      }
     }
     if (store === 'fab' && ctx.lastFabClaimAt) {
       const [min, max] = FAB_PAUSE_MS;

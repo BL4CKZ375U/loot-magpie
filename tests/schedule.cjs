@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { plannedTime, missedCheck, unlockTime } = await import('../src/background/schedule.js');
+  const { plannedTime, missedCheck, unlockTime, orderWait, recentOrders } = await import('../src/background/schedule.js');
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime(); // December 2026: the 24th is a Thursday
   const weekly = { interval: 'weekly', weeklyDay: 4, dailyHour: 18 };
   const daily = { interval: 'daily', dailyHour: 18 };
@@ -26,6 +26,17 @@ const assert = require('node:assert/strict');
   assert.equal(missedCheck({ interval: '6h' }, at(24, 5), at(24, 9)), false);
   assert.equal(missedCheck({ interval: 'manual' }, at(1, 1), at(24, 9)), false);
   assert.equal(missedCheck(weekly, undefined, at(24, 19)), false, 'a new install');
+
+  // Epic orders: three in five minutes, the fourth waits for the first to get old enough.
+  const sec = (n) => at(24, 18) + n * 1000;
+  assert.equal(orderWait(undefined, sec(0)), 0, 'none yet');
+  assert.equal(orderWait([sec(0), sec(60)], sec(90)), 0);
+  assert.equal(orderWait([sec(0), sec(60), sec(120)], sec(180)), 120_000);
+  assert.equal(orderWait([sec(120), sec(0), sec(60)], sec(180)), 120_000, 'in any order');
+  assert.equal(orderWait([sec(0), sec(60), sec(120)], sec(300)), 0, 'the first is five minutes old');
+  assert.equal(orderWait([sec(0), sec(10), sec(20), sec(30)], sec(40)), 270_000, 'more than three already: the third from the end counts');
+  assert.equal(orderWait([sec(900), sec(960), sec(990)], sec(0)), 0, 'the clock was set back');
+  assert.deepEqual(recentOrders([sec(0), sec(200), sec(900)], sec(301)), [sec(200)]);
 
   // Announced Epic games: a check 2 to 10 minutes after the earliest start.
   const min = 60_000;

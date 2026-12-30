@@ -378,7 +378,7 @@
     "message": "Epic 게임 등록 사이에 30~90초 쉬기"
   },
   "optPaceHint": {
-    "message": "보안 확인이 줄어듭니다"
+    "message": "보안 확인이 줄어듭니다. 주문은 5분에 최대 3건입니다"
   },
   "atLeastPositive": {
     "message": "긍정적 $1% 이상"

@@ -378,7 +378,7 @@
     "message": "Epicの受け取りごとに30～90秒空ける"
   },
   "optPaceHint": {
-    "message": "セキュリティチェックが減ります"
+    "message": "セキュリティチェックが減ります。注文は5分間に3件までです"
   },
   "atLeastPositive": {
     "message": "好評 $1%以上"

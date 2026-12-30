@@ -390,7 +390,7 @@
     "message": "Pausa di 30–90 s tra i riscatti su Epic"
   },
   "optPaceHint": {
-    "message": "Meno verifiche di sicurezza"
+    "message": "Meno verifiche di sicurezza. Inoltre, al massimo 3 ordini in 5 minuti"
   },
   "atLeastPositive": {
     "message": "Almeno $1% positive"

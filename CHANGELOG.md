@@ -9,6 +9,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Added
 - **Epic: a check when an announced free game starts.** With checks on a schedule, Epic is also checked 2 to 10 minutes after the start of the next game it has announced (mystery games too), so a holiday game that is free for one day isn't missed between two checks. If Epic can't be read then, or is late, it's looked at again every hour until the game's offer ends. If the browser was closed, it's checked soon after the next start.
+- **Epic: at most 3 orders in 5 minutes.** In a week with many free games, the fourth waits until the first order is 5 minutes old, with the usual countdown in the popup. There are reports of Epic blocking accounts that took many games quickly; its real limit isn't known, so this is caution. Games you already own don't count, and it's part of the option "Pause 30–90 s between Epic claims".
 - **Epic: a hint for people who keep getting signed out.** When you have to log in to Epic, the popup and the notification now say to tick "Remember me" on its sign-in page.
 - Website: a page on claiming Epic's free games automatically: when they change, how to set it up, and what to do when a claim fails.
 

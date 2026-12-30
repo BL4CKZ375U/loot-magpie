@@ -390,7 +390,7 @@
     "message": "Pause de 30 à 90 s entre deux jeux Epic"
   },
   "optPaceHint": {
-    "message": "Moins de contrôles de sécurité"
+    "message": "Moins de contrôles de sécurité. Et au plus 3 commandes en 5 minutes"
   },
   "atLeastPositive": {
     "message": "Au moins $1 % d'avis positifs"

@@ -390,7 +390,7 @@
     "message": "Epic oyunları arasında 30–90 sn bekle"
   },
   "optPaceHint": {
-    "message": "Daha az güvenlik doğrulaması"
+    "message": "Daha az güvenlik doğrulaması. Ayrıca 5 dakikada en fazla 3 sipariş"
   },
   "atLeastPositive": {
     "message": "En az %$1 olumlu"

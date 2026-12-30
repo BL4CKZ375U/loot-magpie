@@ -1,5 +1,6 @@
-// When the daily and weekly checks are due (local time, so summer time is followed).
-import { INTERVALS } from '../shared/constants.js';
+// When the daily and weekly checks are due (local time, so summer time is followed), and
+// how long an Epic order has to wait.
+import { EPIC_MAX_ORDERS, EPIC_ORDERS_MS, INTERVALS } from '../shared/constants.js';
 
 /** The next planned time of a daily or weekly check, or with `past` the one before it. */
 export function plannedTime(settings, { past = false, now = Date.now() } = {}) {
@@ -49,4 +50,14 @@ export function unlockTime(items, { planned = 0, missed = false, now = Date.now(
     else times.push(retry ? latest : from + min + Math.floor(random() * (max - min)));
   }
   return times.length ? Math.min(...times) : 0;
+}
+
+/** The Epic orders that still count towards the limit, oldest first. Times in the future (the clock was changed) don't. */
+export const recentOrders = (orders, now = Date.now()) =>
+  (Array.isArray(orders) ? orders : []).filter((at) => at <= now && now - at < EPIC_ORDERS_MS).sort((a, b) => a - b);
+
+/** How long the next Epic order has to wait, in milliseconds, so that no more than EPIC_MAX_ORDERS fall within EPIC_ORDERS_MS. */
+export function orderWait(orders, now = Date.now()) {
+  const recent = recentOrders(orders, now);
+  return recent.length < EPIC_MAX_ORDERS ? 0 : recent[recent.length - EPIC_MAX_ORDERS] + EPIC_ORDERS_MS - now;
 }

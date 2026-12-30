@@ -282,6 +282,48 @@ const scenarios = {
       s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
   },
 
+  // Three orders in five minutes: the next one waits. Two orders, or a game already owned: no wait, no order counted.
+  epicorders: {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      const get = () => sw.evaluate(() => chrome.storage.local.get(null));
+      const placed = () => st.hits.filter((h) => h.endsWith('/__fgc/ordered')).length;
+      // Checks again as if the game were new, with orders placed this many seconds ago.
+      const again = async (ages, owned) => {
+        st.owned = owned;
+        const from = placed();
+        await sw.evaluate(async (list) => {
+          await chrome.storage.local.set({ claimed: {}, attempts: {}, epicOrders: list.map((s) => Date.now() - s * 1000) });
+        }, ages);
+        await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+        let wait = null;
+        let early = 0;
+        for (let i = 0; i < 40; i++) {
+          await new Promise((r) => setTimeout(r, 250));
+          const { running } = await get();
+          if (running?.waitStore === 'epic') wait = running.waitUntil;
+          if (wait && Date.now() < wait) early = placed() - from;
+        }
+        await waitIdle();
+        const s = await get();
+        return { wait, early, placed: placed() - from, orders: s.epicOrders, how: s.claimed['epic:hollow-lantern']?.how };
+      };
+      const r = (st.r = {});
+      const first = (await get()).epicOrders;
+      r.counted = first?.length === 1 && placed() === 1;
+      const third = await again([200, 100], false);
+      r.thirdAtOnce = !third.wait && third.placed === 1 && third.how === 'claimed' && third.orders.length === 3;
+      const fourth = await again([280, 200, 100], false);
+      r.fourthWaits = !!fourth.wait && !fourth.early && fourth.placed === 1 && fourth.how === 'claimed' && fourth.orders.at(-1) >= fourth.wait;
+      const owned = await again([200, 100], true);
+      r.ownedNotCounted = !owned.wait && !owned.placed && owned.how === 'owned' && owned.orders.length === 2;
+      console.log('orders:', JSON.stringify({ r, third, fourth, owned }));
+    },
+    expect: (s, st) => Object.keys(st.r).length === 4 && Object.values(st.r).every(Boolean) &&
+      s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 1,
+  },
+
   // The mystery game announced for tomorrow gets its own check, which looks at Epic only.
   epicunlock: {
     stores: ['epic', 'steam'],

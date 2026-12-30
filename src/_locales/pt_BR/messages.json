@@ -390,7 +390,7 @@
     "message": "Pausa de 30 a 90 s entre resgates na Epic"
   },
   "optPaceHint": {
-    "message": "Menos verificações de segurança"
+    "message": "Menos verificações de segurança. Além disso, no máximo 3 pedidos em 5 minutos"
   },
   "atLeastPositive": {
     "message": "Pelo menos $1% positivas"

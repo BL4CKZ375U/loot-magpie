@@ -378,7 +378,7 @@
     "message": "每次 Epic 领取之间暂停 30–90 秒"
   },
   "optPaceHint": {
-    "message": "减少安全验证"
+    "message": "减少安全验证，并且 5 分钟内最多下 3 个订单"
   },
   "atLeastPositive": {
     "message": "好评率至少 $1%"

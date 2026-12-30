@@ -33,6 +33,7 @@ declare const FGC: {
   detectCaptcha(): boolean;
   pageFetch(url: string, init?: RequestInit): Promise<Response>;
   readonly task: FgcTask | null;
+  ordering(): Promise<any>;
   log(msg: string): Promise<any>;
   attention(reason?: string): Promise<any> | undefined;
   attentionDone(): Promise<any>;

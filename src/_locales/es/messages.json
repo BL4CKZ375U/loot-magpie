@@ -390,7 +390,7 @@
     "message": "Pausa de 30 a 90 s entre juegos de Epic"
   },
   "optPaceHint": {
-    "message": "Menos controles de seguridad"
+    "message": "Menos controles de seguridad. Además, como máximo 3 pedidos en 5 minutos"
   },
   "atLeastPositive": {
     "message": "Al menos $1 % positivas"

@@ -452,7 +452,7 @@
     "message": "Pause 30–90 s between Epic claims"
   },
   "optPaceHint": {
-    "message": "Fewer security checks"
+    "message": "Fewer security checks. Also at most 3 orders in 5 minutes"
   },
   "atLeastPositive": {
     "message": "At least $1% positive"

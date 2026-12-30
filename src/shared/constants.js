@@ -208,6 +208,9 @@ export const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 export const LOGIN_BACKOFF_MS = 12 * 60 * 60 * 1000;
 // Pause between Epic claims (random in this range) when epicPace is on.
 export const EPIC_PAUSE_MS = [30_000, 90_000];
+// And at most this many Epic orders in this time. Epic's own limit isn't known: this is caution.
+export const EPIC_MAX_ORDERS = 3;
+export const EPIC_ORDERS_MS = 5 * 60 * 1000;
 // Epic says this account can't take more free games for now: no automatic Epic claims this long.
 export const EPIC_LIMIT_MS = 24 * 60 * 60 * 1000;
 // Pause between Fab claims (random in this range), so a week with many free assets
