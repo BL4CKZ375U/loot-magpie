@@ -35,6 +35,7 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 
 **Scheduling**
 * Check every 1, 3, 6 or 12 hours, **once a day or once a week at a time you pick**, only when the browser starts, or only when you click **Check now**.
+* When Epic has announced its next free game, Epic is also checked a few minutes after that game starts, so a one-day game isn't missed (not with *only when the browser starts* or *only when you click*).
 * The first automatic check runs 10 minutes after install, which gives you time to log in.
 * **Claim automatically** starts off: checks list the free games, and each has a **Claim now** button. The first check that finds games asks once whether to claim automatically from then on (**Turn on and claim now**, **Not now**, or **Don't ask again**). The switch is in Settings → Schedule.
 

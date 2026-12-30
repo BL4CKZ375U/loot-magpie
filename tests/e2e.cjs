@@ -282,6 +282,61 @@ const scenarios = {
       s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
   },
 
+  // The mystery game announced for tomorrow gets its own check, which looks at Epic only.
+  epicunlock: {
+    stores: ['epic', 'steam'],
+    settings: { epicPace: false, autoClaim: false, interval: 'weekly' },
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      const alarm = (name) => sw.evaluate((n) => chrome.alarms.get(n), name);
+      const clear = (name) => sw.evaluate((n) => chrome.alarms.clear(n), name);
+      const count = (re) => st.hits.filter((h) => re.test(h)).length;
+      const lists = () => [count(/freeGamesPromotions/), count(/search\/results/)];
+      const lastRun = (r) => sw.evaluate((v) => chrome.storage.local.set({ lastRun: v }), r);
+      const fire = async (name) => {
+        await sw.evaluate((n) => chrome.alarms.create(n, { when: Date.now() }), name);
+        await new Promise((r) => setTimeout(r, 3000));
+        await waitIdle();
+      };
+      const set = async (change) => {
+        await page.evaluate(async (c) => {
+          const { settings } = await chrome.storage.local.get('settings');
+          await chrome.runtime.sendMessage({ type: 'fgc:saveSettings', settings: { ...settings, ...c, stores: { ...settings.stores, ...c.stores } } });
+        }, change);
+      };
+      const inTime = (a) => !!a && a.scheduledTime >= Date.parse(iso(1)) + 2 * 60_000 && a.scheduledTime <= Date.parse(iso(1)) + 10 * 60_000;
+      const r = (st.r = {});
+      r.planned = inTime(await alarm('fgc-unlock'));
+
+      // A check has just run: put off, not dropped.
+      const before = lists();
+      await fire('fgc-unlock');
+      const off = await alarm('fgc-unlock');
+      r.putOff = String(lists()) === String(before) && off?.scheduledTime > Date.now() + 5 * 60_000 && off.scheduledTime <= Date.now() + 10 * 60_000;
+
+      await lastRun({ at: Date.now() - 36e5, trigger: 'manual' });
+      await fire('fgc-unlock');
+      const after = lists();
+      r.epicOnly = after[0] === before[0] + 1 && after[1] === before[1];
+      r.plannedAgain = inTime(await alarm('fgc-unlock'));
+
+      // The weekly check comes right after it: later, not next week.
+      await clear('fgc-soon');
+      await fire('fgc-check');
+      r.weeklyKept = lists()[1] === before[1] && (await alarm('fgc-soon'))?.scheduledTime > Date.now();
+
+      await set({ interval: 'manual' });
+      r.noneOnManual = !(await alarm('fgc-unlock'));
+      await set({ interval: 'daily' });
+      r.backOnDaily = inTime(await alarm('fgc-unlock'));
+      await set({ stores: { epic: false } });
+      r.noneWithoutEpic = !(await alarm('fgc-unlock'));
+      console.log('unlock:', JSON.stringify(r));
+    },
+    expect: (s, st) => Object.keys(st.r).length === 8 && Object.values(st.r).every(Boolean) &&
+      s.log.some((l) => l.msg === 'Checking Epic: an announced free game has started'),
+  },
+
   // Signed out of Epic: nothing is ordered, and the notification says how to stay signed in.
   epicloggedout: {
     stores: ['epic'],

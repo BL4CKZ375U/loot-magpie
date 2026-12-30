@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { plannedTime, missedCheck } = await import('../src/background/schedule.js');
+  const { plannedTime, missedCheck, unlockTime } = await import('../src/background/schedule.js');
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime(); // December 2026: the 24th is a Thursday
   const weekly = { interval: 'weekly', weeklyDay: 4, dailyHour: 18 };
   const daily = { interval: 'daily', dailyHour: 18 };
@@ -26,6 +26,29 @@ const assert = require('node:assert/strict');
   assert.equal(missedCheck({ interval: '6h' }, at(24, 5), at(24, 9)), false);
   assert.equal(missedCheck({ interval: 'manual' }, at(1, 1), at(24, 9)), false);
   assert.equal(missedCheck(weekly, undefined, at(24, 19)), false, 'a new install');
+
+  // Announced Epic games: a check 2 to 10 minutes after the earliest start.
+  const min = 60_000;
+  const game = (from, to, extra) => ({ status: 'upcoming', startDate: new Date(from).toISOString(), endDate: new Date(to).toISOString(), ...extra });
+  const soon = game(at(25, 16), at(26, 16));
+  const later = game(at(26, 16), at(27, 16));
+  const noon = { now: at(25, 12) };
+  assert.equal(unlockTime([later, soon], { ...noon, random: () => 0 }), at(25, 16, 2), 'the earliest one');
+  assert.ok(unlockTime([soon], { ...noon, random: () => 0.9999 }) <= at(25, 16, 10));
+  assert.equal(unlockTime([], noon), 0);
+  assert.equal(unlockTime([{ ...soon, status: 'available' }], noon), 0, 'already free');
+  assert.equal(unlockTime([{ ...soon, regionLocked: true }], noon), 0);
+  assert.equal(unlockTime([{ status: 'upcoming' }, { status: 'upcoming', startDate: 'soon' }], { ...noon, missed: true }), 0, 'no date');
+  assert.equal(unlockTime([soon], { ...noon, planned: at(25, 16, 7) }), at(25, 16, 7), 'kept');
+  assert.equal(unlockTime([later], { ...noon, planned: at(25, 16, 7), random: () => 0 }), at(26, 16, 2), 'moved with the list');
+  // The store is late: one more look, but not forever.
+  assert.equal(unlockTime([soon], { now: at(25, 16, 5), random: () => 0 }), at(25, 16, 7));
+  assert.equal(unlockTime([soon, later], { now: at(25, 16, 11), random: () => 0 }), at(26, 16, 2));
+  // It started while the browser was closed.
+  assert.equal(unlockTime([soon], { now: at(25, 20), random: () => 0 }), 0);
+  assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, random: () => 0 }), at(25, 20) + 2 * min);
+  assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, planned: at(25, 20, 9) }), at(25, 20, 9), 'a postponed check is kept');
+  assert.equal(unlockTime([soon], { now: at(26, 20), missed: true }), 0, 'over');
   console.log('schedule: PASS');
 })().catch((e) => {
   console.error(e);

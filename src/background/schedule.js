@@ -22,3 +22,25 @@ export function missedCheck(settings, lastFull, now = Date.now()) {
   if (settings.interval === 'daily' || settings.interval === 'weekly') return lastFull < plannedTime(settings, { past: true, now });
   return now - lastFull > minutes * 60_000;
 }
+
+// How long after an announced start to look: not everybody in the same second.
+const UNLOCK_DELAY_MS = [2 * 60_000, 10 * 60_000];
+
+/**
+ * When to look for the next announced free game: shortly after the earliest start in
+ * `items`, or 0 for never. `planned` is the time already set, kept while it still fits.
+ * A start that has passed counts for a few minutes only (the store can be late), or with
+ * `missed` (the browser was closed) until the game's offer ends.
+ */
+export function unlockTime(items, { planned = 0, missed = false, now = Date.now(), random = Math.random } = {}) {
+  const [min, max] = UNLOCK_DELAY_MS;
+  const starts = items
+    .filter((i) => i.status === 'upcoming' && !i.regionLocked)
+    .filter((i) => Date.parse(i.startDate) + max > now || (missed && Date.parse(i.startDate) <= now && Date.parse(i.endDate) > now))
+    .map((i) => Date.parse(i.startDate));
+  if (!starts.length) return 0;
+  const first = Math.min(...starts);
+  const from = Math.max(first, now);
+  if (planned >= first + min && planned <= from + max) return planned;
+  return from + min + Math.floor(random() * (max - min));
+}

@@ -26,11 +26,12 @@ import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
-import { missedCheck, plannedTime } from './background/schedule.js';
+import { missedCheck, plannedTime, unlockTime } from './background/schedule.js';
 import { keepAlive, sleepAwake, pending, lookupTask, focusTab, closeClaimWindow, runTask } from './background/tabs.js';
 
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
+const ALARM_UNLOCK = 'fgc-unlock'; // an announced free Epic game starts
 
 /* -------------------------------------------------------------- schedule */
 
@@ -60,6 +61,16 @@ async function setupAlarm(settings, { reset = false } = {}) {
   await api.alarms.create(ALARM_PERIODIC, { delayInMinutes: minutes, periodInMinutes: minutes });
 }
 
+/** Sets the check for the next announced Epic game, if checks run on a schedule at all. */
+async function setupUnlock({ missed = false } = {}) {
+  const { settings, games } = await getAll();
+  const wanted = settings.stores.epic && INTERVALS[settings.interval]?.minutes;
+  const planned = (await api.alarms.get(ALARM_UNLOCK))?.scheduledTime;
+  const when = wanted ? unlockTime(games.epic || [], { planned, missed }) : 0;
+  if (!when) await api.alarms.clear(ALARM_UNLOCK);
+  else if (when !== planned) await api.alarms.create(ALARM_UNLOCK, { when });
+}
+
 const runSoon = (delayMinutes = 1) => api.alarms.create(ALARM_SOON, { delayInMinutes: delayMinutes });
 
 api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
@@ -70,6 +81,7 @@ api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
   const version = /** @type {any} */ (m).version_name || m.version;
   if (reason === 'update' && previousVersion && previousVersion !== m.version) await patch({ whatsNew: { version, at: Date.now() } });
   await setupAlarm(settings, { reset: true });
+  await setupUnlock({ missed: true });
   // 2.1.0-rc.5 and earlier could start this pause by mistake; a real one is found again in one try.
   if (reason === 'update') await local.remove('epicLimitUntil');
   // Leave time to log in to the stores before the first automatic check.
@@ -80,6 +92,7 @@ api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
 api.runtime.onStartup.addListener(async () => {
   const { settings } = await getAll();
   await setupAlarm(settings);
+  await setupUnlock({ missed: true });
   // A check that was due while the browser was closed is made up for, also with "at browser
   // start" off (Firefox forgets alarms, and a weekly one would be a week late).
   const { lastFull } = await local.get('lastFull');
@@ -91,13 +104,35 @@ api.runtime.onStartup.addListener(async () => {
 // both fire; a quick first run would finish before the second starts, so a failing
 // item would use two of its three attempts within a minute.
 const MIN_GAP_MS = 10 * 60_000;
+let unlocking = false; // the Epic-only check below is running
 api.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== ALARM_PERIODIC && alarm.name !== ALARM_SOON) return;
+  if (![ALARM_PERIODIC, ALARM_SOON, ALARM_UNLOCK].includes(alarm.name)) return;
   const { lastRun } = await local.get('lastRun');
   const sinceLast = Date.now() - (lastRun?.at || 0);
-  if (sinceLast >= 0 && sinceLast < MIN_GAP_MS) return;
-  runAll(alarm.name);
+  const wait = sinceLast >= 0 && sinceLast < MIN_GAP_MS ? MIN_GAP_MS - sinceLast : 0;
+  if (alarm.name === ALARM_UNLOCK) return checkUnlocked(wait);
+  // An Epic-only check doesn't replace a check of all stores: a weekly one would be a week late.
+  if (unlocking) return runSoon(5);
+  if (wait && lastRun.trigger === ALARM_UNLOCK) return runSoon(Math.max(1, Math.ceil(wait / 60_000)));
+  if (!wait) runAll(alarm.name);
 });
+
+/** An announced Epic game has started: checks Epic only, or later if a check is running or just ran. */
+async function checkUnlocked(wait) {
+  const { settings } = await getAll();
+  if (!settings.stores.epic || !INTERVALS[settings.interval]?.minutes) return;
+  let ran = false;
+  if (!wait && !busy) {
+    unlocking = true;
+    try {
+      ran = await runAll(ALARM_UNLOCK, { only: ['epic'] });
+    } finally {
+      unlocking = false;
+    }
+  }
+  if (ran) await setupUnlock(); // also when Epic couldn't be read: the next game still gets its check
+  else await api.alarms.create(ALARM_UNLOCK, { when: Date.now() + (wait || 5 * 60_000) });
+}
 
 /* ----------------------------------------------------------- permissions */
 
@@ -256,6 +291,7 @@ async function handlePopupMessage(msg) {
       const settings = mergeSettings(msg.settings);
       await patch({ settings });
       await setupAlarm(settings, { reset: !!msg.intervalChanged });
+      await setupUnlock({ missed: true });
       updateBadge();
       return { ok: true };
     }
@@ -360,7 +396,8 @@ function runAll(trigger, { force = false, only = null } = {}) {
     const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, lastStoveClaimAt: 0, itchTabs: 0 };
     await setRunning(t('checkingStores'));
     if (!only) await patch({ lastFull: Date.now() });
-    await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
+    if (trigger === ALARM_UNLOCK) await log('Checking Epic: an announced free game has started');
+    else await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
     // Look up every store's list at once: these are background requests to different
     // sites, with no tabs. Claims, scan tabs and the pauses between claims stay one
@@ -501,6 +538,7 @@ function writeStoreList(store, items) {
     const { games = {} } = await local.get('games');
     games[store] = list;
     await patch({ games });
+    if (store === 'epic') await setupUnlock().catch(() => {}); // the list counts, not the alarm
   });
   gamesQueue = write.catch(() => {});
   return write.then(() => list);
