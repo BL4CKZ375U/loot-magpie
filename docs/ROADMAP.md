@@ -23,7 +23,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Pause Epic for a day when it refuses more free games, after checking the library (2.1.0)
 - [x] Chrome Web Store link on the website, in the README and in the "Rate" card (2.1.0)
 - [x] The same for Firefox (`site/links.json`, `REVIEW_URLS`)
-- [x] Daily store check in CI: catch store site changes before users do
+- [x] A store check in CI, four times a day: catch store site changes before users do
 - [x] Translations: the store listing (2.1.0). The long texts need a native check and are pasted into the store dashboards by hand
 - [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
 - [ ] Native speakers check the 12 translations: popup, store name and description, long store texts

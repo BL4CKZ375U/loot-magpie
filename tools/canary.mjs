@@ -1,4 +1,4 @@
-// Daily store check (.github/workflows/canary.yml): runs the extension's own store
+// Store check, four times a day (.github/workflows/canary.yml): runs the extension's own store
 // lookups against the live sites and fails when a store's answer no longer has the shape
 // the extension expects, so a store change is noticed before users report it.
 //
@@ -77,7 +77,7 @@ for (const [store, check] of Object.entries(CHECKS)) {
 }
 
 const summary = [
-  '## Daily store check',
+  '## Store check',
   '',
   '| Store | Result | Details |',
   '|---|---|---|',
