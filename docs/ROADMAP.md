@@ -26,6 +26,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] A store check in CI, four times a day: catch store site changes before users do
 - [x] Translations: the store listing (2.1.0). The long texts need a native check and are pasted into the store dashboards by hand
 - [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
+- [x] Epic: confirmations and region pages in its 16 languages. Still to confirm with an account that isn't in English
 - [ ] Native speakers check the 12 translations: popup, store name and description, long store texts
 - [x] Filters for all stores: a minimum normal price, a minimum rating, and skipping games rated 18+
 - [ ] Idea from user requests: Firefox for Android ([research](research/user-requests.md))

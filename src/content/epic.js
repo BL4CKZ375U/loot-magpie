@@ -39,9 +39,57 @@ FGC.run(async (task) => {
       'Fazer pedido', 'Разместить заказ', 'Оформить заказ', 'Sipariş Ver', '下订单', '下單', '下訂單', '注文する', '주문하기',
       'تقديم الطلب', 'สั่งซื้อ',
     ]),
-    accept: set(['I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it']),
+    // Confirmations around the order: the EU's right of withdrawal, "Device not supported",
+    // mature content. The languages other than English are our own translations, not
+    // confirmed on Epic's pages. "OK", "Confirm" and "Next" stay out: they could mean anything.
+    accept: set([
+      'I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it',
+      'Ich akzeptiere', 'Ich stimme zu', 'Akzeptieren', 'Zustimmen', 'Weiter', 'Fortfahren', 'Ja, fortfahren', 'Verstanden',
+      'Acepto', 'Estoy de acuerdo', 'Aceptar', 'Continuar', 'Sí, continuar', 'Entendido',
+      "J'accepte", 'J’accepte', 'Accepter', 'Continuer', 'Oui, continuer', "J'ai compris", 'J’ai compris',
+      'Accetto', 'Accetta', 'Continua', 'Sì, continua', 'Ho capito',
+      'Akceptuję', 'Zgadzam się', 'Akceptuj', 'Kontynuuj', 'Tak, kontynuuj', 'Rozumiem',
+      'Aceito', 'Eu aceito', 'Concordo', 'Aceitar', 'Sim, continuar', 'Entendi',
+      'Я принимаю', 'Принимаю', 'Я согласен', 'Принять', 'Продолжить', 'Да, продолжить', 'Понятно',
+      'Kabul Ediyorum', 'Kabul Et', 'Devam Et', 'Evet, devam et', 'Anladım',
+      '我接受', '我同意', '接受', '同意', '继续', '是，继续', '知道了', '繼續', '是，繼續',
+      '同意する', '同意します', '続行', '続行する', '続ける', 'はい、続行する',
+      '동의합니다', '동의함', '동의', '수락', '계속', '계속하기', '예, 계속',
+      'أوافق', 'أقبل', 'قبول', 'موافق', 'متابعة', 'استمرار', 'نعم، متابعة',
+      'ฉันยอมรับ', 'ยอมรับ', 'ดำเนินการต่อ', 'ใช่ ดำเนินการต่อ', 'เข้าใจแล้ว',
+    ]),
   };
+  // "Not available in your region" on the page's gate: both words in one sentence, in either order.
+  // The languages other than English are our own wording. An unknown text asks the user.
+  const REGION_GATE = [
+    ['your (platform or )?region', '\\bunavailable|not available'],
+    ['region', 'nicht (verfügbar|erhältlich)'],
+    ['regi[oó]n', 'no (está |se encuentra )?disponible'],
+    ['région', 'indisponible|pas (encore )?disponible'],
+    ['regione|area geografica', 'non (è |sono )?(ancora )?disponibil'],
+    ['region', 'niedostępn|nie jest dostępn'],
+    ['região', 'indisponível|não (está |se encontra )?disponível'],
+    ['регион', 'недоступ|не доступ'],
+    ['bölge', 'kullanılamıyor|kullanılabilir değil|mevcut değil|sunulmuyor'],
+    ['地区|地區|区域|區域', '不可用|不提供|无法使用|無法使用|不支持|不支援|无法提供|無法提供'],
+    ['地域', '利用できません|利用いただけません|利用になれません|入手できません|提供されていません'],
+    ['지역', '(이용|사용|구매)(할|하실) 수 없|제공되지 않'],
+    ['منطقت', 'غير (متوفر|متاح)'],
+    ['ภูมิภาค', 'ไม่พร้อม|ไม่สามารถ|ไม่มีให้'],
+  ].map(([region, no]) => new RegExp(`(${region})[^.!?。]{0,60}(${no})|(${no})[^.!?。]{0,60}(${region})`, 'i'));
   const label = (el) => text(el).toLowerCase();
+  // When a claim is stuck, the log names the buttons nobody pressed, so a label missing above shows
+  // up in Copy diagnostics. Buttons that could name the account or a payment method are left out.
+  let stuckLogged = false;
+  function logStuck(started, buttons) {
+    if (stuckLogged || Date.now() - started - FGC.paused() < 45_000) return;
+    stuckLogged = true;
+    const labels = [...new Set(buttons
+      .filter((b) => !b.closest('header, nav, [class*="header" i], [class*="account" i], [class*="user" i]') && !b.hasAttribute('aria-haspopup'))
+      .map(text)
+      .filter((l) => l && l.length <= 40 && !/[\d@]/.test(l)))].slice(0, 6);
+    if (labels.length) FGC.log(`still waiting, buttons shown: ${labels.join(', ')}`);
+  }
   // An add-on whose base game you don't own: Epic refuses the order. That won't change
   // by retrying, so it's "unavailable" (you can still use "Try anyway").
   const NEEDS_BASE =
@@ -86,7 +134,8 @@ FGC.run(async (task) => {
   const limited = { status: 'limited', message: "Epic isn't giving this account more free games for now. Trying again tomorrow" };
 
   async function checkout() {
-    const end = Date.now() + 4 * 60_000;
+    const started = Date.now();
+    const end = started + 4 * 60_000;
     let clickedAt = 0;
     let paidSeenAt = 0;
     while (Date.now() < end + FGC.paused()) {
@@ -98,14 +147,15 @@ FGC.run(async (task) => {
       }
 
       const buttons = [...document.querySelectorAll('button')].filter(visible);
-      for (const b of buttons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
-
       const free = buttons.find(
         (b) => !isDisabled(b) && L.freeOrder.has(label(b)) && !b.querySelector('.payment-loading--loading')
       );
       const paid = buttons.find((b) => L.paidOrder.has(label(b)));
       const total = paidTotal();
+      logStuck(started, buttons);
 
+      // Confirmations are only answered while the order shows no price.
+      if (!total) for (const b of buttons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
       if (total && (free || paid)) return { status: 'notFree', message: `Not free for you (total ${total})` };
       if (free && Date.now() - clickedAt > 10_000) {
         clickedAt = Date.now();
@@ -199,7 +249,7 @@ FGC.run(async (task) => {
   if (state === 'gate') {
     const gate = document.querySelector('section[data-testid="content-gate"]');
     const gateText = `${gate.getAttribute('aria-label') || ''} ${text(gate)}`;
-    if (/unavailable in your (platform or )?region|not available in your region/i.test(gateText)) {
+    if (REGION_GATE.some((re) => re.test(gateText))) {
       return { status: 'unavailable', message: 'Not available in your region' };
     }
     // Age check or parental PIN: only the user can answer it.
@@ -222,7 +272,8 @@ FGC.run(async (task) => {
   FGC.log('clicking Get');
   click(getBtn);
 
-  const end = Date.now() + 4 * 60_000;
+  const started = Date.now();
+  const end = started + 4 * 60_000;
   let reclicked = false;
   while (Date.now() < end + FGC.paused()) {
     await FGC.handleCaptcha();
@@ -234,9 +285,9 @@ FGC.run(async (task) => {
     if (LIMIT.test(dialogText)) return limited;
     if (NEEDS_BASE.test(dialogText)) return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
     // "Device not supported", mature-content or EULA dialogs on the page itself.
-    for (const b of byText('[role="dialog"] button, [class*="modal" i] button', /.+/)) {
-      if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
-    }
+    const dialogButtons = byText('[role="dialog"] button, [class*="modal" i] button', /.+/);
+    for (const b of dialogButtons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
+    logStuck(started, dialogButtons);
     // No checkout appeared: click Get once more.
     if (!reclicked && Date.now() > end - 3.5 * 60_000 && !document.querySelector('#webPurchaseContainer iframe, iframe[src*="purchase"]')) {
       reclicked = true;
