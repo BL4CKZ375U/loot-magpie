@@ -12,6 +12,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Website: a page on claiming Epic's free games automatically: when they change, how to set it up, and what to do when a claim fails.
 
 ### Changed
+- The website says that the Chrome Web Store now has 2.4.0.
 - Website, for search engines: a home page title that says what it is, the guide's video and each page's place on the site described in schema.org data, and dates in the sitemap.
 
 ## [2.4.0] — 2026-12-30
