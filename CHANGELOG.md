@@ -15,6 +15,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Changed
 - Loot Magpie is on Firefox Add-ons: the website and the README link to it.
 - The website says that the Chrome Web Store now has 2.3.0.
+- Website: the code that lets Google Search Console list the site. It's one line in the home page, with no script and no tracking.
 
 ### Fixed
 - **Epic in other languages**: the confirmations around a free order (the EU's right of withdrawal, "Device not supported", mature content) are now recognised in Epic's 16 languages instead of English only, where a claim waited until its time ran out. A "not available in your region" page is recognised in them too. The translations are ours and tested on copies of the pages, not yet confirmed with a signed-in account in each language.
