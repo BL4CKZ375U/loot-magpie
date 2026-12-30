@@ -55,7 +55,7 @@ FGC.run(async (task) => {
       '我接受', '我同意', '接受', '同意', '继续', '是，继续', '知道了', '繼續', '是，繼續',
       '同意する', '同意します', '続行', '続行する', '続ける', 'はい、続行する',
       '동의합니다', '동의함', '동의', '수락', '계속', '계속하기', '예, 계속',
-      'أوافق', 'أقبل', 'قبول', 'موافق', 'متابعة', 'استمرار', 'نعم، متابعة',
+      'أوافق', 'أقبل', 'قبول', 'متابعة', 'استمرار', 'نعم، متابعة',
       'ฉันยอมรับ', 'ยอมรับ', 'ดำเนินการต่อ', 'ใช่ ดำเนินการต่อ', 'เข้าใจแล้ว',
     ]),
   };
@@ -78,13 +78,17 @@ FGC.run(async (task) => {
     ['ภูมิภาค', 'ไม่พร้อม|ไม่สามารถ|ไม่มีให้'],
   ].map(([region, no]) => new RegExp(`(${region})[^.!?。]{0,60}(${no})|(${no})[^.!?。]{0,60}(${region})`, 'i'));
   const label = (el) => text(el).toLowerCase();
+  // The cookie banner is a dialog too, with the same words on its buttons. That choice is the user's.
+  const answerable = (b) => L.accept.has(label(b)) && !isDisabled(b) && !b.closest('[id*="onetrust" i], [id*="cookie" i], [class*="cookie" i]');
   // When a claim is stuck, the log names the buttons nobody pressed, so a label missing above shows
-  // up in Copy diagnostics. Buttons that could name the account or a payment method are left out.
+  // up in Copy diagnostics. Only dialog and order buttons: any other could name the account or a
+  // payment method.
   let stuckLogged = false;
   function logStuck(started, buttons) {
     if (stuckLogged || Date.now() - started - FGC.paused() < 45_000) return;
     stuckLogged = true;
     const labels = [...new Set(buttons
+      .filter((b) => b.closest('[role="dialog"], [role="alertdialog"], [class*="modal" i], button[class*="payment-order" i], button[class*="confirm" i]'))
       .filter((b) => !b.closest('header, nav, [class*="header" i], [class*="account" i], [class*="user" i]') && !b.hasAttribute('aria-haspopup'))
       .map(text)
       .filter((l) => l && l.length <= 40 && !/[\d@]/.test(l)))].slice(0, 6);
@@ -154,8 +158,9 @@ FGC.run(async (task) => {
       const total = paidTotal();
       logStuck(started, buttons);
 
-      // Confirmations are only answered while the order shows no price.
-      if (!total) for (const b of buttons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
+      // Confirmations are only answered while the order shows no price. A "Place Order" button
+      // without a clear free total counts as one: the "Total" label may be a word we don't know.
+      if (!total && (!paid || freeTotal())) for (const b of buttons) if (answerable(b)) click(b);
       if (total && (free || paid)) return { status: 'notFree', message: `Not free for you (total ${total})` };
       if (free && Date.now() - clickedAt > 10_000) {
         clickedAt = Date.now();
@@ -286,7 +291,7 @@ FGC.run(async (task) => {
     if (NEEDS_BASE.test(dialogText)) return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
     // "Device not supported", mature-content or EULA dialogs on the page itself.
     const dialogButtons = byText('[role="dialog"] button, [class*="modal" i] button', /.+/);
-    for (const b of dialogButtons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
+    for (const b of dialogButtons) if (answerable(b)) click(b);
     logStuck(started, dialogButtons);
     // No checkout appeared: click Get once more.
     if (!reclicked && Date.now() > end - 3.5 * 60_000 && !document.querySelector('#webPurchaseContainer iframe, iframe[src*="purchase"]')) {

@@ -310,12 +310,19 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: DE }); },
     expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && !st.accepted && !st.ordered,
   },
-  // "Device not supported" (Mac, Linux) on the page itself, in French.
+  // A paid order whose "Total" label we don't know: the order button alone is enough not to answer.
+  epicdenototal: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, add: 'Bestellung aufgeben', total: 'Unbekannt' } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && !st.accepted && !st.ordered,
+  },
+  // "Device not supported" (Mac, Linux) on the page itself, in French. The cookie banner stays the user's.
   epicfrdevice: {
     stores: ['epic'],
     settings: { epicPace: false },
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: FR }); },
-    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.accepted === 1,
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.accepted === 1 && !st.cookies,
   },
   // A region gate in Spanish: "unavailable", and the user isn't asked.
   epicesgate: {
@@ -1039,7 +1046,7 @@ const bannerOk = (s, st) =>
 
 // Epic's pages in the account's language. `ask` is a confirmation in the checkout, `device` one on the page.
 const DE = { get: 'Holen', add: 'Zur Bibliothek hinzufügen', total: 'Gesamt', free: 'Kostenlos', price: '19,99 €', ask: ['Abbrechen', 'Ich akzeptiere'] };
-const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total', free: 'Gratuit', price: '19,99 €', device: ['Annuler', 'Continuer'] };
+const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total', free: 'Gratuit', price: '19,99 €', device: ['Annuler', 'Continuer'], cookies: 'Accepter' };
 // The confirmation goes away by itself after a minute, as if the user had answered it.
 const UNKNOWN = { get: 'Get', add: 'Add to Library', total: 'Total', free: 'Free', price: '$19.99', ask: ['Zorbl'], closes: 60_000 };
 
@@ -1093,6 +1100,10 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
     if (gate && u.pathname.startsWith('/en-US/p/hollow-lantern')) {
       return route.fulfill(html(`<egs-navigation isloggedin="true"></egs-navigation><section data-testid="content-gate"><p>${gate}</p><button>OK</button></section>`));
     }
+    if (u.pathname === '/__fgc/cookies') {
+      st.cookies = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (u.pathname === '/__fgc/accepted') {
       st.accepted = (st.accepted || 0) + 1;
       return route.fulfill({ status: 204, body: '' });
@@ -1102,15 +1113,16 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
         <div id="webPurchaseContainer"></div>
         <aside><button data-testid="purchase-cta-button">${st.owned ? 'In Library' : 'Loading'}</button></aside>
+        ${local?.cookies ? `<div id="onetrust-banner-sdk" role="dialog"><button onclick="fetch('/__fgc/cookies')">${local.cookies}</button></div>` : ''}
         <script>
           const b = document.querySelector('[data-testid="purchase-cta-button"]');
           const GET = ${JSON.stringify(ja ? '入手する' : local?.get || 'Get')};
           const DEVICE = ${JSON.stringify(local?.device || null)};
           setTimeout(() => { if (b.textContent === 'Loading') b.textContent = GET; }, 800);
           b.addEventListener('click', () => {
-            if (b.textContent !== GET || document.querySelector('[role="dialog"]')) return;
+            if (b.textContent !== GET || document.getElementById('device')) return;
             if (!DEVICE) return openCheckout();
-            const d = document.createElement('div'); d.setAttribute('role', 'dialog');
+            const d = document.createElement('div'); d.id = 'device'; d.setAttribute('role', 'dialog');
             d.innerHTML = DEVICE.map((l) => '<button>' + l + '</button>').join('');
             d.lastChild.onclick = () => { d.remove(); fetch('/__fgc/accepted'); openCheckout(); };
             document.body.append(d);
@@ -1132,8 +1144,8 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
     }
     if (local && u.pathname.startsWith('/store/purchase')) {
       const ask = local.ask ? `<div role="dialog" id="ask" ${paid ? '' : 'hidden'}>${local.ask.map((l) => `<button>${l}</button>`).join('')}</div>` : '';
-      return route.fulfill(html(`<header><button>Testperson</button></header><button>Visa 4242</button>
-        <div class="order-summary"><span>${local.total}</span><span>${paid ? local.price : local.free}</span></div><button id="po">${local.add}</button>${ask}
+      return route.fulfill(html(`<header><button>Testperson</button></header><button>Testperson Zwei</button><button>Visa 4242</button>
+        <div class="order-summary"><span>${local.total}</span><span>${paid ? local.price : local.free}</span></div><button id="po" class="payment-order-confirm__btn">${local.add}</button>${ask}
         <script>
           const ask = document.getElementById('ask');
           const order = () => { fetch('/__fgc/ordered'); setTimeout(() => { document.body.innerHTML = '<h1>OK</h1>'; parent.postMessage('done', '*'); }, 700); };

@@ -17,8 +17,8 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Fixed
 - **Epic in other languages**: the confirmations around a free order (the EU's right of withdrawal, "Device not supported", mature content) are now recognised in Epic's 16 languages instead of English only, where a claim waited until its time ran out. A "not available in your region" page is recognised in them too. The translations are ours and tested on copies of the pages, not yet confirmed with a signed-in account in each language.
-- Epic: a confirmation in the checkout is never answered while the order shows a price.
-- Epic: a claim that gets stuck writes the buttons it saw in the activity log, without account names or payment details, so **Copy diagnostics** shows what was missing.
+- Epic: a confirmation in the checkout is never answered while the order shows a price, or has a "Place Order" button without a clear free total. The cookie banner is never answered either.
+- Epic: a claim that gets stuck writes the dialog and order buttons it saw in the activity log, no others, because those could show an account name or payment details, so **Copy diagnostics** shows what was missing.
 - Tests: `blanktab` could blank the claim tab after the claim had begun, and then failed on slow machines.
 
 ## [2.3.0] — 2026-12-27
