@@ -6,7 +6,7 @@ A free, open-source browser extension that **finds free PC games and claims them
 
 It was called *Free Game Claimer* until version 2.1.0. Links to the old addresses are redirected here.
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/loot-magpie/) · [Privacy](https://bl4ckz375u.github.io/loot-magpie/privacy/) · [Changelog](CHANGELOG.md)
+**[Add to Chrome](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · **[Add to Firefox](https://addons.mozilla.org/firefox/addon/loot-magpie/)** · [Website](https://bl4ckz375u.github.io/loot-magpie/) · [Privacy](https://bl4ckz375u.github.io/loot-magpie/privacy/) · [Changelog](CHANGELOG.md)
 
 <a href="https://bl4ckz375u.github.io/loot-magpie/#video"><img src="docs/brand/promo.webp" width="720" alt="Animation: Loot Magpie finds free games and claims them one after another. Click for the video with sound."></a>
 
@@ -77,7 +77,7 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 
 ### From the browser's store (recommended)
 * **Chrome, Edge, Brave, Opera:** [Loot Magpie in the Chrome Web Store](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)
-* **Firefox:** still in Mozilla's review; the link will be added here once it's approved.
+* **Firefox (140 or newer):** [Loot Magpie on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/loot-magpie/)
 
 Store installs update automatically.
 
@@ -91,7 +91,7 @@ Each [release](https://github.com/BL4CKZ375U/loot-magpie/releases) has a zip for
 4. Pin the extension and open it.
 
 **Firefox (140 or newer; Firefox for Android 142 or newer, not tested there yet)**
-* **Permanent install:** use the Firefox Add-ons listing. Firefox only installs add-ons signed by Mozilla for good.
+* **Permanent install:** use the [Firefox Add-ons listing](https://addons.mozilla.org/firefox/addon/loot-magpie/). Firefox only installs add-ons signed by Mozilla for good.
 * **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `loot-magpie-firefox-<version>.zip`. It's removed again when Firefox restarts.
 * Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
 

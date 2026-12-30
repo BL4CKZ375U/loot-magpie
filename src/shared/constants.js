@@ -226,7 +226,7 @@ export const RATE_MAX_ASKS = 2;
 export const REVIEW_URLS = {
   chrome: 'https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik/reviews',
   edge: '', // https://microsoftedge.microsoft.com/addons/detail/<id>
-  firefox: '', // https://addons.mozilla.org/firefox/addon/<slug>/reviews/
+  firefox: 'https://addons.mozilla.org/firefox/addon/loot-magpie/reviews/',
 };
 
 export const originsFor = (store) => STORES[store]?.origins || [];

@@ -7,7 +7,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Added
+- Firefox: the "Rate" card, which links to the reviews on Firefox Add-ons.
+
 ### Changed
+- Loot Magpie is on Firefox Add-ons: the website and the README link to it.
 - The website says that the Chrome Web Store now has 2.3.0.
 
 ### Fixed
