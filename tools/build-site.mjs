@@ -3,6 +3,7 @@
 // text has one source. Published by .github/workflows/pages.yml.
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { STORES } from '../src/shared/constants.js';
@@ -23,8 +24,9 @@ fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
 const fill = (html, vars) => html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : ''));
 const layout = fs.readFileSync(path.join(ROOT, 'site', 'layout.html'), 'utf8');
 // dir: the page's folder on the site ('' = the landing page).
-const page = (title, description, body, dir, base = dir ? '../' : '') =>
-  fill(layout, { title, description, body, base, version, repo: REPO, url: SITE + dir, head: base.startsWith('/') ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE + dir}">${dir ? '' : homeHead()}` });
+// about: more schema.org data for search engines.
+const page = (title, description, body, dir, base = dir ? '../' : '', about = []) =>
+  fill(layout, { title, description, body, base, version, repo: REPO, url: SITE + dir, head: base.startsWith('/') ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE + dir}">${dir ? jsonLd(breadcrumb(title, dir), ...about) : homeHead()}` });
 
 // Relative links in the Markdown point into the repo: send them to GitHub.
 function render(md) {
@@ -35,6 +37,12 @@ function render(md) {
 // Store links (site/links.json). chromeVersion is the version the Chrome Web Store has now:
 // while it's older than the latest release, the page says so. Update it when an update is approved.
 const links = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'links.json'), 'utf8'));
+const jsonLd = (...data) => data.map((d) => `\n  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...d })}</script>`).join('');
+// Where a page is on the site; Google shows it above the result's title.
+const breadcrumb = (title, dir) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [['Loot Magpie', SITE], [title.replace(/: Loot Magpie$/, ''), SITE + dir]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+});
 // For search engines, on the landing page only: what the app is (schema.org), and Google
 // Search Console's proof of ownership (googleVerification: the code from its HTML tag).
 function homeHead() {
@@ -81,7 +89,7 @@ const vars = {
 };
 fs.writeFileSync(
   path.join(OUT, 'index.html'),
-  page('Loot Magpie: claim free PC games automatically', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
+  page('Loot Magpie: free game claimer for Chrome and Firefox', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
 );
 
 // The guide: each step's text next to its clip. The clip loops silently; people who ask
@@ -99,15 +107,25 @@ fs.writeFileSync(
     ...vars,
     firefoxButton: vars.firefoxButton.replace('"#firefox"', '"../#firefox"'),
     firefoxLine: links.firefox ? `For Firefox, add it from <a href="${links.firefox}">Firefox Add-ons</a>.` : 'Firefox: <a href="../#firefox">still in review</a>.',
-  }), 'guide/')
+  }), 'guide/', '../', [{
+    '@type': 'VideoObject',
+    name: 'How to use Loot Magpie',
+    description: 'Installing the browser extension, switching on stores, and claiming free PC games automatically: every step and setting, with captions.',
+    thumbnailUrl: [`${SITE}video/guide/guide.jpg`],
+    contentUrl: `${SITE}video/guide/guide-web.mp4`,
+    uploadDate: '2026-12-26T00:00:00Z',
+    duration: 'PT2M6S',
+  }])
 );
 
-// Answers a question people search for before they install any claimer.
-fs.mkdirSync(path.join(OUT, 'is-it-safe'), { recursive: true });
-fs.writeFileSync(
-  path.join(OUT, 'is-it-safe', 'index.html'),
-  page('Is it safe to auto-claim free games? Bans, passwords, money', 'Can Steam or Epic ban you for using a free game claimer? Can it see your passwords or spend money? Honest answers, and five checks before you install one.', fill(fs.readFileSync(path.join(ROOT, 'site', 'safety.html'), 'utf8'), vars), 'is-it-safe/')
-);
+// Answers to what people search for before they install any claimer.
+for (const [dir, file, title, description] of [
+  ['is-it-safe', 'safety.html', 'Is it safe to auto-claim free games? Bans, passwords, money', 'Can Steam or Epic ban you for using a free game claimer? Can it see your passwords or spend money? Honest answers, and five checks before you install one.'],
+  ['epic-free-games', 'epic.html', "Claim Epic's free games automatically, every week", "Never miss a free Epic Games Store game: when they change, how to claim them automatically with a free browser extension, and what to do when a claim fails."],
+]) {
+  fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  fs.writeFileSync(path.join(OUT, dir, 'index.html'), page(title, description, fill(fs.readFileSync(path.join(ROOT, 'site', file), 'utf8'), vars), `${dir}/`));
+}
 
 // The changelog page: final versions in full, each one's release candidates folded away,
 // and nothing that isn't released yet.
@@ -142,10 +160,20 @@ fs.writeFileSync(
   page('Page not found: Loot Magpie', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/loot-magpie/">Go to the start page</a>.</p></article>', '', '/loot-magpie/')
 );
 
-// robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.
+// robots.txt can't be used here: it only counts at the root of the domain, which is another repo's site.
+// lastmod is when the page's own text last changed; it needs the full git history (see pages.yml).
+const changed = (file) => {
+  try {
+    return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: ROOT, encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
+};
+const urls = Object.entries({ '': 'site/index.html', 'epic-free-games/': 'site/epic.html', 'guide/': 'site/guide.html', 'is-it-safe/': 'site/safety.html', 'privacy/': 'PRIVACY.md', 'changelog/': 'CHANGELOG.md' })
+  .map(([dir, file]) => [SITE + dir, changed(file)]);
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'guide/', 'is-it-safe/', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([loc, date]) => `  <url><loc>${loc}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
 );
 
 fs.copyFileSync(path.join(ROOT, 'site', 'style.css'), path.join(OUT, 'style.css'));
