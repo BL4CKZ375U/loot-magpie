@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.6.0-rc.1] — 2027-01-01
+
+A test version for one real Epic claim before 2.6.0.
+
 ### Fixed
 - Epic: when its checkout ends on a message without an order button, the claim stops after about 15 seconds and says so. Before, it waited 4 minutes, and so did every game after it. If the message says the game isn't sold in your region, the popup says that. Known in English only; in other languages the 4 minutes stay.
 - Epic: the order button is recognised when the browser translates Epic's page to Traditional Chinese. As always, it's only pressed when the order is clearly free.
