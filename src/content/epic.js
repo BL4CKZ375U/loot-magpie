@@ -144,10 +144,23 @@ FGC.run(async (task) => {
   });
 
   // Every amount of money in the checkout, also in a folded-up order summary: with a currency
-  // sign or code, or written with two decimals. Too much counted here only makes the check stricter.
-  const AMOUNT = /([-−–]\s*)?(?:(?:\p{Sc}|\b[A-Z]{2,3}\$?|zł|kr|руб|ر\.س)\s*([-−–]\s*)?(\d[\d.,'\s]*)|(\d[\d.,'\s]*)\s*(?:\p{Sc}|[A-Z]{3}\b|zł|kr\b|TL\b|Kč|Ft\b|lei\b|руб|р\.|บาท|円|元|원|ر\.س|د\.إ)|(\d[\d.,'\s]*[.,]\d{2})(?![\d.,]))/gu;
-  const amountsIn = (s) => [...digits(s || '').matchAll(AMOUNT)]
-    .map((m) => ({ off: !!(m[1] || m[2]), value: Number((m[3] || m[4] || m[5]).replace(/\D/g, '')) }));
+  // sign or a known currency code, or written with two decimals. Too much counted here only makes
+  // the check stricter, but names must not count: "BL4CK" isn't 4 BL, and "Bloons TD 6" isn't 6 TD.
+  const CODE = `(?:${Intl.supportedValuesOf('currency').join('|')}|TL|RM|R[ps]|SFr|Fr|SR|QR|DH|KD|BD|[Kk]r|K[Čč]|zł|Ft|[Ll]ei|руб|р\\.|บาท|ر\\.س|د\\.إ)`;
+  const NUMBER = "(\\d[\\d.,'\\s]*)";
+  const AMOUNT = new RegExp(
+    `([-−–]\\s*)?(?:\\p{Sc}\\s*([-−–]\\s*)?${NUMBER}` +
+    `|(?<![\\p{L}\\p{N}_])${CODE}\\.?\\s*([-−–]\\s*)?${NUMBER}(?![\\p{L}\\p{N}_])` +
+    `|${NUMBER}\\s*\\p{Sc}` +
+    `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*(?:${CODE}(?!\\p{L})|円|元|원)` +
+    `|(\\d[\\d.,'\\s]*[.,]\\d{2})(?![\\d.,]))`, 'gu');
+  // Epic's checkout also shows your IP address, which can look like an amount ("10.20.30.40"),
+  // and the game's title, which can hold any number.
+  const IP = /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])/g;
+  const title = (task.item?.title || '').replace(/\s+/g, ' ').trim();
+  const withoutTitle = (s) => (title ? s.replace(/\s+/g, ' ').split(title).join(' | ') : s);
+  const amountsIn = (s) => [...digits(withoutTitle(s || '')).replace(IP, ' | ').matchAll(AMOUNT)]
+    .map((m) => ({ off: !!(m[1] || m[2] || m[4]), value: Number((m[3] || m[5] || m[6] || m[7] || m[8]).replace(/\D/g, '')) }));
   function amounts() {
     const found = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

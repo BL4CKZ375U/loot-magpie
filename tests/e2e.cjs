@@ -496,6 +496,19 @@ const scenarios = {
     expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
   },
   // The price only shows up after the button: not ordered in between.
+  // Epic's page for free orders as it was on 31 December 2026: no "Total", only "$0.00". The account
+  // name, the IP address and the names of other games hold numbers that aren't prices.
+  epicfreepage: {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { add: 'Add to library', page: '$0.00' } }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // The same page with a price in any way of writing it: never ordered.
+  ...Object.fromEntries([['usd', '$19.99'], ['code', 'USD 20'], ['after', '20 PLN'], ['rupiah', 'Rp 75.000'], ['won', '₩21,000'], ['split', '<i>$</i><b>19</b><sup>99</sup>'], ['kr', '199 kr']].map(([name, price]) => [`epicfreepage${name}`, {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { add: 'Add to library', page: price } }); },
+    expect: (s, st) => !s.claimed['epic:hollow-lantern'] && !st.hits.some((h) => h.endsWith('/__fgc/ordered')) && ['error', 'notFree'].includes(s.attempts['epic:hollow-lantern']?.status),
+  }])),
   epiclateprice: {
     stores: ['epic'],
     settings: { epicPace: false },
@@ -1448,6 +1461,14 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
       st.ordered = true;
       if (!neverOwned) st.owned = true;
       return route.fulfill({ status: 204, body: '' });
+    }
+    if (local?.page && u.pathname.startsWith('/store/purchase')) {
+      return route.fulfill(html(`<div id="purchase-app-root"><h1>Checkout</h1><div><span>A</span><span>EUR4CK94X</span></div>
+        <div><span>Hollow Lantern</span><span>${local.page}</span></div><p>This is free. Add it to your library to get started.</p>
+        <p>You may also like: Bloons TD 6, WRC 10</p><button id="po">${local.add}</button>
+        <p><span>Session ID</span><span>: a725ffbdce03ad6d</span></p><p><span>IP Address</span><span>: 10.20.30.40</span></p></div>
+        <script>document.getElementById('po').onclick = () => { fetch('/__fgc/ordered'); setTimeout(() => {
+          document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
     }
     if (local && u.pathname.startsWith('/store/purchase')) {
       const ask = local.ask ? `<div role="dialog" id="ask" ${paid ? '' : 'hidden'}>${local.ask.map((l) => `<button>${l}</button>`).join('')}</div>` : '';

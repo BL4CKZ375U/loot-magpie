@@ -7,6 +7,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.5.0-rc.2] — 2026-12-31
+
+### Fixed
+- **Epic: free games weren't claimed on some accounts (since 2.4.0)**, with "The checkout doesn't clearly say the order is free". The check for a hidden price took parts of the account name ("BL4…") or the IP address at the bottom of Epic's checkout for an amount of money. Numbers in names and in the game's title no longer count; every real price still stops the order.
+
 ## [2.5.0-rc.1] — 2026-12-31
 
 ### Added
