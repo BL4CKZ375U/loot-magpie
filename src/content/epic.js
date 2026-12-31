@@ -185,10 +185,12 @@ FGC.run(async (task) => {
     const started = Date.now();
     const end = started + 4 * 60_000;
     let clickedAt = 0;
+    let pressAgainAt = 0;
     let paidSeenAt = 0;
     let unclearSince = 0;
     while (Date.now() < end + FGC.paused()) {
-      await FGC.handleCaptcha();
+      // Solving the check sends the order on: pressing again right away would start it over.
+      if ((await FGC.handleCaptcha()) && clickedAt) pressAgainAt = Date.now() + FGC.AFTER_CAPTCHA_MS;
       if (LIMIT.test(text(document.body))) return limited;
       if (done.test(text(document.body))) return { status: 'claimed' };
       if (NEEDS_BASE.test(text(document.body))) {
@@ -212,8 +214,9 @@ FGC.run(async (task) => {
       if (free) {
         if (isFree) {
           unclearSince = 0;
-          if (Date.now() - clickedAt > 10_000) {
+          if (Date.now() > pressAgainAt) {
             clickedAt = Date.now();
+            pressAgainAt = clickedAt + 10_000;
             FGC.log('confirming the free order');
             FGC.ordering();
             click(free);
@@ -227,8 +230,9 @@ FGC.run(async (task) => {
       } else if (paid) {
         // Older checkout: "Place Order" only with an explicit free total.
         if (freeTotal() && !isDisabled(paid)) {
-          if (Date.now() - clickedAt > 10_000) {
+          if (Date.now() > pressAgainAt) {
             clickedAt = Date.now();
+            pressAgainAt = clickedAt + 10_000;
             FGC.log('placing the free order');
             FGC.ordering();
             click(paid);

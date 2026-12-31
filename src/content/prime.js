@@ -239,6 +239,11 @@ FGC.run(async (task) => {
   let outcome = null;
   await waitFor(
     () => {
+      // "To get this game, link your … account": a dialog on this page, or (before December 2026) another page.
+      if ([...document.querySelectorAll('[role="dialog"] [data-a-target="LinkAccountButton"]')].some(visible)) {
+        outcome = 'linkRequired';
+        return true;
+      }
       const path = location.pathname.replace(/\/$/, '');
       if (path !== startPath) {
         outcome = path === `${startPath}/details` ? 'claimed' : 'linkRequired';

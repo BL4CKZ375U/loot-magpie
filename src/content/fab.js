@@ -36,9 +36,11 @@ FGC.run(async (task) => {
   }
   async function checkout(root = document.body, until = Date.now() + 3 * 60_000) {
     let clickedAt = 0;
+    let pressAgainAt = 0;
     let clicks = 0;
     while (Date.now() < until + FGC.paused()) {
-      await FGC.handleCaptcha();
+      // Solving the check sends the order on: pressing again right away would start it over.
+      if ((await FGC.handleCaptcha()) && clickedAt) pressAgainAt = Date.now() + FGC.AFTER_CAPTCHA_MS;
       if (DONE.test(text(document.body))) return { status: 'claimed' };
       const confirm = byText('button', /^add to (my )?library$/i).find((b) => !isDisabled(b));
       const placeOrder = byText('button', /^(place order|pay|pay now|complete (order|purchase))$/i)[0];
@@ -48,8 +50,9 @@ FGC.run(async (task) => {
         if (kind === 'paid') return { status: 'notFree', message: 'The Fab checkout shows a price' };
         // At most twice, 20 s apart: pressing again and again re-triggers Fab's
         // security check (hCaptcha) instead of helping.
-        if (confirm && kind === 'free' && clicks < 2 && Date.now() - clickedAt > 20_000) {
+        if (confirm && kind === 'free' && clicks < 2 && Date.now() > pressAgainAt) {
           clickedAt = Date.now();
+          pressAgainAt = clickedAt + 20_000;
           clicks++;
           FGC.log(clicks === 1 ? 'confirming the free order' : 'confirming the free order again');
           click(confirm);

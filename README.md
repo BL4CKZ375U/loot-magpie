@@ -64,7 +64,7 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 **Reliability**
 * Epic claims are spaced 30–90 s apart, with at most 3 orders in 5 minutes (optional), which avoids most security checks.
 * When a captcha or Cloudflare check appears, the tab comes to the front with a bar at the top saying what it needs, its title starts with **⚠**, and you get a notification. Solve it within 10 minutes and the claim carries on.
-* Failed claims are retried up to 3 times, then again a day later. Region-locked, not-free and "link your account" items aren't retried.
+* Failed claims are retried up to 3 times, then again a day later. Region-locked and not-free items aren't retried; games that wait for a linked account are tried again when you click **Check now**.
 * After a store reports you're logged out, automatic claims for it pause for 12 hours (or until you click **Check now**).
 * GOG: switches off the marketing emails that claiming a giveaway signs you up for (on by default; can be turned off).
 

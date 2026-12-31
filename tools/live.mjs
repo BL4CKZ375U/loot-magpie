@@ -5,7 +5,7 @@
 //                                       control: sign in to the stores there once, then close it
 //   npm run live -- run stove,itch      loads dist/chrome, checks those stores and claims, prints the log
 //       --list      only list, claim nothing       --retry   forget earlier failed attempts first
-//       --set k=v   a setting (true/false/number)   --minutes n   time limit (default 8)
+//       --set k=v   a setting, also a.b=v   --minutes n   time limit (default 8)
 //
 // The profile holds the store sign-ins: keep it private. FGC_LIVE_DIR changes where it is.
 // A real check claims real (free) games in the account that is signed in there. When a store
@@ -65,17 +65,40 @@ async function run() {
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
   manifest.host_permissions = [...manifest.host_permissions, ...(manifest.optional_host_permissions || [])];
   delete manifest.optional_host_permissions;
+  // A new version and script name each run: Chromium otherwise keeps running the background script
+  // of an earlier build (it goes by the version, and keeps a copy by name).
+  manifest.version = `${manifest.version.split('.').slice(0, 3).join('.')}.${Math.floor(Date.now() / 2000) % 65535}`;
+  const script = `background-${Date.now()}.js`;
+  fs.renameSync(path.join(EXT, manifest.background.service_worker), path.join(EXT, script));
+  manifest.background.service_worker = script;
   fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
 
   // Not headless: some stores answer a headless browser with a bot check.
-  const ctx = await chromium.launchPersistentContext(PROFILE, {
-    headless: false,
-    viewport: null,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--lang=en-US', KEEP_SESSIONS],
-  });
+  const open = async () => {
+    const ctx = await chromium.launchPersistentContext(PROFILE, {
+      headless: false,
+      viewport: null,
+      args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--lang=en-US', KEEP_SESSIONS],
+    });
+    // Everything goes through the extension's popup page: unlike the background script, it never goes to sleep.
+    const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent('serviceworker', { timeout: 20_000 }));
+    const page = await ctx.newPage();
+    await page.goto(`chrome-extension://${new URL(sw.url()).host}/popup/popup.html`);
+    const isNew = () => page.evaluate(async (s) => !!(await navigator.serviceWorker.getRegistration('/'))?.active?.scriptURL.endsWith(s), script);
+    for (let i = 0; i < 15 && !(await isNew()); i++) await new Promise((r) => setTimeout(r, 200));
+    return { ctx, page, fresh: await isNew() };
+  };
+  let { ctx, page, fresh } = await open();
+  if (!fresh) { // the first start after a change can still run the old script; the next one doesn't
+    await ctx.close();
+    ({ ctx, page, fresh } = await open());
+  }
   try {
-    const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent('serviceworker'));
-    const read = () => sw.evaluate(() => chrome.storage.local.get(null));
+    if (!fresh) {
+      console.log('Stopped: the browser runs an older build of the background script, so this would test the wrong code.');
+      return 1;
+    }
+    const read = () => page.evaluate(() => chrome.storage.local.get(null));
     for (let i = 0; i < 50 && !(await read()).settings; i++) await new Promise((r) => setTimeout(r, 200));
     const known = Object.keys((await read()).settings.stores);
     const wrong = stores.filter((s) => !known.includes(s));
@@ -87,16 +110,20 @@ async function run() {
       const [k, v] = s.split('=');
       return [k, v === 'true' ? true : v === 'false' ? false : Number.isNaN(Number(v)) ? v : Number(v)];
     }));
-    await sw.evaluate(async ({ stores, set, list, retry }) => {
+    await page.evaluate(async ({ stores, set, list, retry }) => {
       await chrome.alarms.clearAll(); // only the check started below
       const { settings } = await chrome.storage.local.get('settings');
       for (const k of Object.keys(settings.stores)) settings.stores[k] = stores.includes(k);
-      Object.assign(settings, { autoClaim: !list, runOnStartup: false, interval: 'manual', welcomeDone: true }, set);
+      Object.assign(settings, { autoClaim: !list, runOnStartup: false, interval: 'manual', welcomeDone: true });
+      for (const [k, v] of Object.entries(set)) {
+        const [group, name] = k.split('.');
+        if (name) settings[group] = { ...settings[group], [name]: v };
+        else settings[k] = v;
+      }
       await chrome.storage.local.set({ settings, ...(retry ? { attempts: {} } : {}) });
     }, { stores, set, list: has('--list'), retry: has('--retry') });
 
-    const page = await ctx.newPage();
-    await page.goto(`chrome-extension://${new URL(sw.url()).host}/popup/popup.html`);
+    await page.reload(); // with the settings above
     const start = Date.now();
     await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
     const printed = new Set();
@@ -121,7 +148,7 @@ async function run() {
       for (const g of games) {
         const c = s.claimed?.[g.key];
         const a = s.attempts?.[g.key];
-        console.log(`  ${g.title}: ${c ? `${c.how}${c.verified ? ', in the library' : ''}` : a ? `${a.status} (${a.message})` : g.status}`);
+        console.log(`  ${g.title}${g.destination ? ` [${g.destination}]` : ''}: ${c ? `${c.how}${c.verified ? ', in the library' : ''}` : a ? `${a.status} (${a.message})` : g.status}`);
       }
     }
     if (s.wheel) console.log(`wheel: ${s.wheel.status}, next ${new Date(s.wheel.nextAt).toISOString()}`);

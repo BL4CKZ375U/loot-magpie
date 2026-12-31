@@ -621,6 +621,63 @@ const scenarios = {
   },
 
 
+  // Prime: a GOG code, and two games for Epic, whose account isn't linked at first. One tab asks for
+  // the link; once it's linked, "Check now" claims both. Microsoft isn't switched on: only a line in the log.
+  primelink: {
+    stores: ['prime'],
+    settings: { primeRedeemGog: false, primeDestinations: { aga: true, epic: true, gog: true, microsoft: false, legacy: false } },
+    async routes(ctx, st) {
+      st.pressed = [];
+      const games = [['Paper Harbor', 'epic'], ['Tin Meadow', 'epic'], ['Salt Road', 'gog'], ['Glass Orchard', 'microsoft']];
+      const slug = ([title, dest]) => `${title.toLowerCase().replace(' ', '-')}-${dest}`;
+      await ctx.route(/luna\.amazon\.com/, async (route) => {
+        const u = new URL(route.request().url());
+        if (u.pathname === '/graphql') {
+          return route.fulfill({ json: { data: {
+            currentUser: { isSignedIn: true, isAmazonPrime: true, isTwitchPrime: false },
+            games: { items: games.map((g) => ({
+              id: slug(g), isDirectEntitlement: false,
+              assets: { title: g[0], externalClaimLink: `https://gaming.amazon.com/${slug(g)}/dp/item.${slug(g)}?ref_=x`, cardMedia: null },
+              offers: [{ startTime: iso(-1), endTime: iso(9), offerSelfConnection: { eligibility: { offerState: 'LIVE', isClaimed: false, canClaim: true } } }],
+            })) },
+          } } });
+        }
+        const press = u.searchParams.get('press');
+        if (press) { st.pressed.push(press); return route.fulfill({ status: 204, body: '' }); }
+        const game = games.find((g) => u.pathname.includes(`/claims/${slug(g)}/dp/`));
+        if (!game) return route.fulfill(html('<input name="csrf-key" value="k"><div id="root"><h1>Claims</h1></div>'));
+        return route.fulfill(html(`<input name="csrf-key" value="k"><div id="root"><h1>${game[0]}</h1>
+          <button data-a-target="buy-box_call-to-action">Obtenir le jeu</button>
+          <h2>Compte de jeu</h2>${game[1] === 'epic' && !st.linked ? '<button data-a-target="LinkAccountButton">Associer</button>' : ''}<div id="more"></div></div>
+          <script>document.querySelector('[data-a-target="buy-box_call-to-action"]').onclick = async () => {
+            await fetch('/x?press=${slug(game)}');
+            if (${game[1] === 'epic' && !st.linked}) document.getElementById('more').innerHTML = '<div role="dialog"><h1>Associez votre compte</h1><button data-a-target="LinkAccountButton">Associer</button></div>';
+            else {
+              history.pushState(0, '', location.pathname.replace(/\\/$/, '') + '/details');
+              if (${game[1] === 'gog'}) document.getElementById('more').innerHTML = '<input value="AB12CD34EF56GH78IJ">';
+            }
+          }</script>`));
+      });
+    },
+    async after(page, sw, st, waitIdle) {
+      const get = () => sw.evaluate(() => chrome.storage.local.get(null));
+      const how = (s, title) => Object.values(s.claimed).find((c) => c.title === title)?.how || Object.values(s.games.prime).filter((g) => g.title === title).map((g) => s.attempts[g.key]?.status)[0];
+      const r = (st.r = {});
+      const first = await get();
+      r.asksOnce = st.pressed.filter((p) => p.endsWith('-epic')).length === 1 && how(first, 'Paper Harbor') === 'linkRequired' && how(first, 'Tin Meadow') === 'linkRequired';
+      r.code = how(first, 'Salt Road') === 'claimed' && Object.values(first.codes || {}).some((c) => c.code === 'AB12CD34EF56GH78IJ');
+      r.codeNotLogged = !JSON.stringify(first.log).includes('AB12CD34EF56GH78IJ');
+      r.saysNotChosen = !how(first, 'Glass Orchard') && first.log.some((l) => /1 not claimed: they go to Microsoft/.test(l.msg));
+      st.linked = true;
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+      await waitIdle();
+      const linked = await get();
+      r.claimedAfterLinking = how(linked, 'Paper Harbor') === 'claimed' && how(linked, 'Tin Meadow') === 'claimed';
+      console.log('prime:', JSON.stringify(r), JSON.stringify(st.pressed), linked.log.map((l) => l.msg).join(' / '));
+    },
+    expect: (s, st) => Object.keys(st.r).length === 5 && Object.values(st.r).every(Boolean),
+  },
+
   indiegala: {
     stores: ['indiegala'],
     async routes(ctx, st) {
@@ -868,6 +925,20 @@ const scenarios = {
     expect: (s, st) => bannerOk(s, st) && st.bannerGone === true,
   },
 
+  // Pressing the order button brings up a captcha; solved, the order needs a few seconds. Pressing
+  // again in that time would start it over: seen on Fab in December 2026.
+  epicorderafter: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); await orderAfterCaptcha(ctx, st, /epicgames\.com\/store\/purchase/); },
+    expect: (s, st) => st.presses === 1 && s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  faborderafter: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false }); await orderAfterCaptcha(ctx, st, /fab\.com\/payment\/web\/purchase/); },
+    expect: (s, st) => st.presses === 1 && Object.values(s.claimed).some((c) => c.store === 'fab' && c.how === 'claimed'),
+  },
+
   // Both in one claim: the second check asks for the user again.
   epictwochecks: {
     stores: ['epic'],
@@ -986,6 +1057,30 @@ const scenarios = {
 
 const FAB_ID = 'b8f645bf-b94b-4fcb-b83f-e9a1dd0b5bbe';
 const FAB_ID2 = 'd998e898-995e-4287-a765-7f60df233438';
+/** A checkout whose order button brings up a captcha for 22 s, and that is done 4 s after it. */
+async function orderAfterCaptcha(ctx, st, purchase) {
+  st.presses = 0;
+  await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
+  await ctx.route(/__fgc\/pressed/, (r) => { st.presses++; return r.fulfill({ status: 204, body: '' }); });
+  await ctx.route(purchase, (r) => r.fulfill(html(`<h2>Checkout</h2><p>This is free.</p>
+    <div class="order-summary"><span>Total</span><span>$0.00</span></div><button id="po">Add to Library</button>
+    <script>
+      let timer;
+      document.getElementById('po').onclick = () => {
+        fetch('/__fgc/pressed');
+        clearTimeout(timer);
+        document.getElementById('hc')?.remove();
+        const f = document.createElement('iframe');
+        f.id = 'hc'; f.src = 'https://newassets.hcaptcha.com/captcha/v1/abc'; f.style = 'width:300px;height:300px';
+        document.body.append(f);
+        timer = setTimeout(() => { f.remove(); timer = setTimeout(() => {
+          fetch('/__fgc/ordered');
+          document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*');
+        }, 4000); }, 22000);
+      };
+    </script>`)));
+}
+
 async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed }) {
   st.clicked = false;
   const pre = (o) => `<script id="js-json-data-prefetched-data" type="application/json">${JSON.stringify(o)}</script>`;

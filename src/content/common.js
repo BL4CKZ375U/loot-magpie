@@ -198,6 +198,8 @@
     result(result) {
       return send({ type: 'fgc:result', taskId: currentTask?.id, result });
     },
+    /** How long an order gets after a solved captcha before its button is pressed again. */
+    AFTER_CAPTCHA_MS: 30_000,
     /** While a captcha is shown, asks the user for help and waits. True if one was seen. */
     async handleCaptcha(timeout = 10 * 60_000) {
       if (!detectCaptcha()) return false;

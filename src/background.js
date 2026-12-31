@@ -582,6 +582,24 @@ function canTryAgain(attempt) {
   return Date.now() - attempt.at > RETRY_AFTER_MS; // a fresh round once a day
 }
 
+/** One tab and one notification are enough: the other Prime games for the same store wait too, untried. */
+async function markLinkNeeded(item, list, message) {
+  const { attempts, claimed } = await getAll();
+  const others = list.filter((i) => i.key !== item.key && i.status === 'available' && i.destination === item.destination && !claimed[i.key]);
+  for (const i of others) attempts[i.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: 'linkRequired', message: message || '' };
+  await patch({ attempts });
+  await log(`[prime] link your ${PRIME_DESTINATIONS[item.destination] || 'store'} account to Amazon, then click Check now${others.length ? `; ${others.length} more wait for it` : ''}`);
+}
+
+/** Prime games that waited for a linked account get another try (of one destination, or all). */
+async function forgetLinkNeeded(destination = '') {
+  const { attempts, games } = await getAll();
+  const waiting = (games.prime || []).filter((i) => attempts[i.key]?.status === 'linkRequired' && (!destination || i.destination === destination));
+  if (!waiting.length) return;
+  for (const i of waiting) delete attempts[i.key];
+  await patch({ attempts });
+}
+
 async function processStore(store, settings, ctx) {
   const state = await getAll();
   const st = state.storeStatus[store];
@@ -686,6 +704,15 @@ async function processStore(store, settings, ctx) {
   const unpriced = list.filter((i) => i.status === 'available' && !state.claimed[i.key] && !state.ignored[i.key] && waitsForPrice(i, settings)).length;
   if (unpriced) await log(`[${store}] ${unpriced} left for a later check: their normal price isn't known yet`);
 
+  // Prime games that wait for a linked store account: "Check now" looks again whether it's linked.
+  if (store === 'prime' && ctx.force) await forgetLinkNeeded();
+  const elsewhere = (i) => store === 'prime' && !settings.primeDestinations?.[i.destination || 'aga'];
+  const notChosen = list.filter((i) => i.status === 'available' && !state.claimed[i.key] && !state.ignored[i.key] && elsewhere(i));
+  if (notChosen.length) {
+    const names = [...new Set(notChosen.map((i) => PRIME_DESTINATIONS[i.destination || 'aga']))].join(', ');
+    await log(`[prime] ${notChosen.length} not claimed: they go to ${names}, which you haven't switched on under Prime Gaming in the settings`);
+  }
+
   // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
   const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
   const wanted = (i, s) =>
@@ -746,6 +773,8 @@ async function processStore(store, settings, ctx) {
     // Only after a real checkout: owned assets are just a page visit.
     if (store === 'fab' && r.status === 'claimed') ctx.lastFabClaimAt = Date.now();
     if (r.status === 'claimed') ctx.claimed.push(item);
+    if (store === 'prime' && r.status === 'linkRequired') await markLinkNeeded(item, list, r.message);
+    if (store === 'prime' && r.status === 'claimed') await forgetLinkNeeded(item.destination);
     if (r.status === 'notLoggedIn' || r.status === 'limited') break;
     if (r.blocked) {
       await log(`[${store}] stopping for now: a security check is in the way. The other stores go on`);

@@ -34,6 +34,7 @@ declare const FGC: {
   pageFetch(url: string, init?: RequestInit): Promise<Response>;
   readonly task: FgcTask | null;
   ordering(): Promise<any>;
+  readonly AFTER_CAPTCHA_MS: number;
   log(msg: string): Promise<any>;
   attention(reason?: string): Promise<any> | undefined;
   attentionDone(): Promise<any>;
