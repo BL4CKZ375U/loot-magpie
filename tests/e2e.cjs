@@ -319,7 +319,7 @@ const scenarios = {
       r.thirdAtOnce = !third.wait && third.placed === 1 && third.how === 'claimed' && third.orders.length === 3;
       const fourth = await again([280, 200, 100], false);
       r.fourthWaits = !!fourth.wait && !fourth.early && fourth.placed === 1 && fourth.how === 'claimed' && fourth.orders.at(-1) >= fourth.wait;
-      // Ignored, or automatic claiming switched off, during the wait: not claimed after it.
+      // Ignored, automatic claiming switched off, or Epic set to "Only list" during the wait: not claimed after it.
       const ignored = await again([285, 200, 100], false, () => chrome.storage.local.set({ ignored: { 'epic:hollow-lantern': true } }));
       r.ignoredMeanwhile = !!ignored.wait && !ignored.placed && !ignored.how;
       await sw.evaluate(() => chrome.storage.local.set({ ignored: {} }));
@@ -333,12 +333,22 @@ const scenarios = {
       });
       r.offMeanwhile = !!off.wait && !off.placed && !off.how;
       await claiming(true);
+      const listOnly = (on) => sw.evaluate(async (v) => {
+        const { settings } = await chrome.storage.local.get('settings');
+        await chrome.storage.local.set({ settings: { ...settings, listOnly: { ...settings.listOnly, epic: v } } });
+      }, on);
+      const listed = await again([285, 200, 100], false, async () => {
+        const { settings } = await chrome.storage.local.get('settings');
+        await chrome.storage.local.set({ settings: { ...settings, listOnly: { ...settings.listOnly, epic: true } } });
+      });
+      r.listOnlyMeanwhile = !!listed.wait && !listed.placed && !listed.how;
+      await listOnly(false);
       const owned = await again([200, 100], true);
       r.ownedNotCounted = !owned.wait && !owned.placed && owned.how === 'owned' && owned.orders.length === 2;
       console.log('orders:', JSON.stringify({ r, third, fourth, owned }));
     },
-    expect: (s, st) => Object.keys(st.r).length === 6 && Object.values(st.r).every(Boolean) &&
-      s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 3,
+    expect: (s, st) => Object.keys(st.r).length === 7 && Object.values(st.r).every(Boolean) &&
+      s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 4,
   },
 
   // Steam on "Only list": Epic is claimed, Steam's game is listed and its page never opened, until "Claim now".
