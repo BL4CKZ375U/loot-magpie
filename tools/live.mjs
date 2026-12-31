@@ -27,6 +27,7 @@ fs.mkdirSync(PROFILE, { recursive: true });
 const LOGIN_PAGES = {
   stove: 'https://store.onstove.com/en',
   epic: 'https://store.epicgames.com/en-US/',
+  prime: 'https://luna.amazon.com/claims/home',
   fab: 'https://www.fab.com/',
   steam: 'https://store.steampowered.com/login/',
   gog: 'https://www.gog.com/en/',
@@ -103,7 +104,8 @@ async function run() {
       args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--lang=en-US', KEEP_SESSIONS],
     });
     // Everything goes through the extension's popup page: unlike the background script, it never goes to sleep.
-    const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent('serviceworker', { timeout: 20_000 }));
+    const ours = (w) => w.url().startsWith('chrome-extension://'); // store pages have workers too
+    const sw = ctx.serviceWorkers().find(ours) || (await ctx.waitForEvent('serviceworker', { predicate: ours, timeout: 20_000 }));
     const page = await ctx.newPage();
     await page.goto(`chrome-extension://${new URL(sw.url()).host}/popup/popup.html`);
     const isNew = () => page.evaluate(async (s) => !!(await navigator.serviceWorker.getRegistration('/'))?.active?.scriptURL.endsWith(s), script);

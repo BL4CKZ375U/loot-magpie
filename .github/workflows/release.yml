@@ -2,6 +2,7 @@
 # Actions → Release → Run workflow with a version (the tag is created on the newest main
 # commit with that version if it doesn't exist yet, so a release needs no terminal).
 #  1. Checks that the tag matches package.json and that CHANGELOG.md has its section.
+#     A final version also needs a real claim made with exactly this code (docs/live-proof.json).
 #  2. Runs every check (build, ESLint, types, Mozilla's linter, all tests).
 #  3. Creates the GitHub release with both zips and the changelog section as notes.
 #  4. For a final version (no "-rc.N"), submits it to the Chrome Web Store and to
@@ -89,6 +90,11 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           case "$version" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+      # Tests on copies of store pages aren't enough: 2.4.0 passed them and missed real orders.
+      - name: A real game was claimed with this code
+        if: steps.version.outputs.prerelease == 'false'
+        run: node tools/release-proof.mjs || { echo "::error::No proof of a real claim with this code. See tools/release-proof.mjs"; exit 1; }
 
       - run: npm ci
       - run: npm run build

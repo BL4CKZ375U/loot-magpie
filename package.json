@@ -1,6 +1,6 @@
 {
   "name": "loot-magpie",
-  "version": "2.5.0-rc.2",
+  "version": "2.5.0",
   "private": true,
   "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
   "type": "module",
@@ -11,14 +11,15 @@
     "guide": "node tools/build.mjs && node tools/promo/guide.cjs --site",
     "icons": "python3 tools/make_icons.py src/icons docs/store",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
-    "test": "node tests/manifest-guard.cjs && node tests/locales.cjs && node tests/github-automation.cjs && node tests/itch.cjs && node tests/stove.cjs && node tests/other.cjs && node tests/filters.cjs && node tests/schedule.cjs && node tests/run.cjs",
+    "test": "node tests/manifest-guard.cjs && node tests/locales.cjs && node tests/github-automation.cjs && node tests/itch.cjs && node tests/stove.cjs && node tests/other.cjs && node tests/filters.cjs && node tests/schedule.cjs && node tests/release-proof.cjs && node tests/run.cjs",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test",
     "store-assets": "node tools/store-assets.cjs",
     "release-notes": "node tools/release-notes.mjs",
     "site": "node tools/build-site.mjs",
-    "canary": "node tools/canary.mjs"
+    "canary": "node tools/canary.mjs",
+    "release-proof": "node tools/release-proof.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

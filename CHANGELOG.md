@@ -7,6 +7,27 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-31
+
+### Fixed
+- **Epic: free games weren't claimed on some accounts (since 2.4.0)**, with "The checkout doesn't clearly say the order is free". The check for a hidden price took part of the account name (such as "BL4…") or the IP address at the bottom of Epic's checkout for an amount of money. If you saw that message, click **Check now**. Every real price still stops the order.
+- Epic and Fab: after you solve a captcha in the checkout, the order gets 30 seconds to go through. The order button was pressed again at once, which could bring up the next captcha.
+- Prime Gaming: when Amazon wants your Epic account linked first, the popup says so again. One tab opens for it instead of one per game, and **Check now** claims those games once it's linked.
+- Prime Gaming: when games are left alone because their destination (Epic, GOG and so on) isn't switched on, the activity log now says so.
+- Fab: when Fab says it couldn't process an order, that is reported and the next asset gets its turn, instead of waiting for minutes.
+- A game you ignore, or automatic claiming you switch off, during the pause before a claim is no longer claimed after it.
+
+### Added
+- **Epic: a check when an announced free game starts**, 2 to 10 minutes after it, so a holiday game that is free for one day isn't missed between two checks. If Epic is late or can't be read then, it's looked at again every hour until the offer ends.
+- **Epic: at most 3 orders in 5 minutes.** In a week with many free games, the fourth waits, with the usual countdown in the popup. Epic's real limit isn't known, so this is caution. It's part of the option "Pause 30–90 s between Epic claims".
+- **Epic: a hint for people who keep getting signed out**: tick "Remember me" on Epic's sign-in page.
+- Website: a page on claiming Epic's free games automatically: when they change, how to set it up, and what to do when a claim fails.
+
+### Changed
+- **A new version is only released after a real claim with it.** 2.4.0 passed every test and still missed real Epic orders. Now real games have to be claimed, and seen in the library, with exactly the code of the release; the release stops without that. The claims are listed in `docs/live-proof.json`.
+- Prime Gaming is now tested with a real membership (GOG codes, and Epic games with a linked account); the README and the website say so.
+- Website, for search engines: a clearer home page title, descriptions of the pages and the guide's video, and dates in the sitemap.
+
 ## [2.5.0-rc.2] — 2026-12-31
 
 ### Fixed

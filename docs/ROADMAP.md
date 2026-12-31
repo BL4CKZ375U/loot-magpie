@@ -4,7 +4,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. 2.4.0 is public in both stores. Check an Epic claim with it on the next weekly game: the check that an order is free is stricter now, and was only tested on copies of the checkout.
+1. 2.5.0 repairs Epic claims on accounts whose name or IP address looked like a price to 2.4.0. Confirmed on real orders in Chrome.
 2. Clicking a notification opens the right place, and "only list, don't claim" for each store.
 
 ## Owner steps (store publishing)
@@ -67,8 +67,8 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [x] The **Allow all** setup on a fresh install (Chromium, all 7 stores, December 2026)
 - [x] Steam, GOG, IndieGala, itch.io, Fab and Other stores in one signed-in check, live (2.1.0-rc.8)
 - Epic can't be tested that way: its security check refuses the test browser. It's tested in an everyday browser instead
-- [ ] IndieGala's wheel: a spin by the extension itself (so far only "already spun today")
-- [ ] Prime Gaming with a Prime account (only mock-tested so far)
+- [x] IndieGala's wheel: a spin by the extension itself (31 December 2026)
+- [x] Prime Gaming with a Prime account: GOG codes, and Epic games with a linked account (31 December 2026)
 - [ ] Fab's hCaptcha prompt, live
 
 ## Project

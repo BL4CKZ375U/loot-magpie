@@ -1,0 +1,41 @@
+{
+  "epic": {
+    "version": "2.5.0-rc.2",
+    "date": "2026-12-31",
+    "browser": "Chrome",
+    "games": [
+      "Another Crab's Treasure",
+      "Together After Dark",
+      "Two Skateboards Driving Simulator"
+    ],
+    "inLibrary": true,
+    "code": "a89c0b0a25424a39",
+    "shared": "0b6078e0a136cb77"
+  },
+  "prime": {
+    "version": "2.5.0-rc.2",
+    "date": "2026-12-31",
+    "browser": "Chromium",
+    "games": [
+      "Unrailed!",
+      "The Coma 2B: Catacomb",
+      "Abriss: Build to Destroy",
+      "Warhammer 40000: Space Marine",
+      "Bloodshed"
+    ],
+    "inLibrary": true,
+    "code": "745319774b960707",
+    "shared": "0b6078e0a136cb77"
+  },
+  "fab": {
+    "version": "2.5.0-rc.2",
+    "date": "2026-12-31",
+    "browser": "Chrome",
+    "games": [
+      "Animals - Low Poly Animated Pack"
+    ],
+    "inLibrary": true,
+    "code": "5f4340606871ce04",
+    "shared": "0b6078e0a136cb77"
+  }
+}
