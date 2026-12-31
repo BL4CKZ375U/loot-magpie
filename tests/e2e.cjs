@@ -939,6 +939,20 @@ const scenarios = {
     expect: (s, st) => st.presses === 1 && Object.values(s.claimed).some((c) => c.store === 'fab' && c.how === 'claimed'),
   },
 
+  // Fab says the order failed, inside its checkout or on the page around it: reported, not waited out.
+  faborderfailed: {
+    stores: ['fab'],
+    maxWait: 80_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false }); await failingOrder(ctx, st, false); },
+    expect: (s, st) => st.presses === 2 && Object.values(s.attempts).some((a) => a.status === 'error' && /couldn't process the order/.test(a.message)),
+  },
+  faborderfailedoutside: {
+    stores: ['fab'],
+    maxWait: 80_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false }); await failingOrder(ctx, st, true); },
+    expect: (s, st) => st.presses === 2 && Object.values(s.attempts).some((a) => a.status === 'error' && /couldn't process the order/.test(a.message)),
+  },
+
   // Both in one claim: the second check asks for the user again.
   epictwochecks: {
     stores: ['epic'],
@@ -1079,6 +1093,18 @@ async function orderAfterCaptcha(ctx, st, purchase) {
         }, 4000); }, 22000);
       };
     </script>`)));
+}
+
+/** Fab's checkout, where every order fails with a message there or on the page around it. */
+async function failingOrder(ctx, st, outside) {
+  st.presses = 0;
+  await ctx.route(/__fgc\/pressed/, (r) => { st.presses++; return r.fulfill({ status: 204, body: '' }); });
+  await ctx.route(/fab\.com\/payment\/web\/purchase/, (r) => r.fulfill(html(`<h2>Checkout</h2><p>This is free.</p><button id="po">Add to Library</button>
+    <script>document.getElementById('po').onclick = () => { fetch('/__fgc/pressed'); setTimeout(() => {
+      const d = (${outside} ? parent : window).document; const m = d.createElement('div');
+      m.textContent = 'An error occurred while trying to process your request. Please check your network connection and try again.';
+      d.body.append(m);
+    }, 800); };</script>`)));
 }
 
 async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed }) {

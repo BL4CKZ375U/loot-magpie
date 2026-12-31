@@ -11,6 +11,9 @@ FGC.run(async (task) => {
   //   → "It's all yours — Thanks for your purchase!"
   // It is only confirmed when the order is shown as free; a priced order is never placed.
   const DONE = /it[’']s all yours|thanks for your (purchase|order)|has been added to your library/i;
+  // Fab's own message when an order didn't go through (live, Dec 2026: its security check couldn't run).
+  const ORDER_FAILED = /an error occurred while (trying to )?process(ing)? your request/i;
+  const orderFailed = { status: 'error', message: "Fab couldn't process the order. Try again later, or open the page and claim it there" };
   // A price with a currency marker before or after it ($, R$, €, zł, kr, CHF, …).
   const CUR = '(?:[$€£¥₹₩₽₺₴₪₫฿]|(?<![\\p{L}])(?:usd|eur|gbp|chf|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm)(?![\\p{L}]))';
   const AMOUNT = new RegExp(`${CUR}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${CUR}`, 'giu');
@@ -58,6 +61,7 @@ FGC.run(async (task) => {
           click(confirm);
         }
       }
+      if (clicks === 2 && Date.now() - clickedAt > 10_000 && ORDER_FAILED.test(text(document.body))) return orderFailed;
       const err = byText('[role="alert"], [class*="error" i]', /.{6,}/).find(visible);
       if (err && clickedAt && Date.now() - clickedAt > 8000) return { status: 'error', message: text(err).slice(0, 200) };
       await sleep(1000);
@@ -385,6 +389,8 @@ FGC.run(async (task) => {
   while (Date.now() < until + FGC.paused()) {
     await FGC.handleCaptcha();
     if (ownedShown() || DONE.test(text(document.body))) return { status: 'claimed' };
+    // Shown around the checkout frame: by now that has pressed its button twice.
+    if (Date.now() - clickedAt > 45_000 + FGC.paused() && ORDER_FAILED.test(text(document.body))) return orderFailed;
     // Fab's checkout can bring up an hCaptcha (seen live, Dec 2026). Its frame is on the
     // page even when small or hidden, so: frame present and no result 20 s after the
     // click means the order is waiting on it. Only you can answer it.

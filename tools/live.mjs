@@ -5,6 +5,7 @@
 //                                       control: sign in to the stores there once, then close it
 //   npm run live -- run stove,itch      loads dist/chrome, checks those stores and claims, prints the log
 //       --list      only list, claim nothing       --retry   forget earlier failed attempts first
+//       --net       also print failed requests and error messages on the pages (addresses without their query)
 //       --set k=v   a setting, also a.b=v   --minutes n   time limit (default 8)
 //
 // The profile holds the store sign-ins: keep it private. FGC_LIVE_DIR changes where it is.
@@ -53,6 +54,27 @@ if (command === 'login') {
 } else {
   console.log('Usage: npm run live -- login | run <store,store> [--list] [--retry] [--set key=value] [--minutes n]');
   process.exit(1);
+}
+
+/** Prints what goes wrong on the store pages: failed requests, and messages shown as an alert or error. */
+function watchErrors(ctx) {
+  const at = () => new Date().toISOString().slice(11, 19);
+  const where = (url) => { const u = new URL(url); return `${u.host}${u.pathname.replace(/[0-9a-f-]{24,}/gi, '…').slice(0, 90)}`; };
+  ctx.on('response', (r) => r.status() >= 400 && console.log(`${at()}   net ${r.status()} ${r.request().method()} ${where(r.url())}`));
+  ctx.on('requestfailed', (r) => console.log(`${at()}   net failed ${r.method()} ${where(r.url())}: ${r.failure()?.errorText}`));
+  const shown = new Set();
+  setInterval(async () => {
+    for (const f of ctx.pages().flatMap((p) => p.frames())) {
+      const found = await f.evaluate(() => [...globalThis.document.querySelectorAll('[role="alert"], [role="status"], [class*="toast" i], [class*="snackbar" i], [class*="error" i]')]
+        .map((e) => [`${e.tagName.toLowerCase()} role=${e.getAttribute('role') || '-'} class=${String(e.className).slice(0, 60)}`, (/** @type {HTMLElement} */ (e).innerText || '').replace(/\s+/g, ' ').trim().slice(0, 160)])
+        .filter(([, t]) => t.length > 5)).catch(() => []);
+      for (const [el, words] of found) {
+        if (shown.has(words)) continue;
+        shown.add(words);
+        console.log(`${at()}   page ${where(f.url() || 'about:blank')} <${el}>: ${words}`);
+      }
+    }
+  }, 1500).unref();
 }
 
 async function run() {
@@ -124,6 +146,7 @@ async function run() {
     }, { stores, set, list: has('--list'), retry: has('--retry') });
 
     await page.reload(); // with the settings above
+    if (has('--net')) watchErrors(ctx);
     const start = Date.now();
     await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
     const printed = new Set();

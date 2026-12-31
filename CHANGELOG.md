@@ -7,6 +7,8 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.5.0-rc.1] — 2026-12-31
+
 ### Added
 - **Epic: a check when an announced free game starts.** With checks on a schedule, Epic is also checked 2 to 10 minutes after the start of the next game it has announced (mystery games too), so a holiday game that is free for one day isn't missed between two checks. If Epic can't be read then, or is late, it's looked at again every hour until the game's offer ends. If the browser was closed, it's checked soon after the next start.
 - **Epic: at most 3 orders in 5 minutes.** In a week with many free games, the fourth waits until the first order is 5 minutes old, with the usual countdown in the popup. There are reports of Epic blocking accounts that took many games quickly; its real limit isn't known, so this is caution. Games you already own don't count, and it's part of the option "Pause 30–90 s between Epic claims".
@@ -18,6 +20,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Website, for search engines: a home page title that says what it is, the guide's video and each page's place on the site described in schema.org data, and dates in the sitemap.
 
 ### Fixed
+- Fab: when Fab says it couldn't process an order, that is reported and the next asset gets its turn, instead of waiting for minutes.
 - Epic and Fab: after you solve a captcha in the checkout, the order gets 30 seconds to go through. The order button was pressed again at once, which could bring up the next captcha.
 - Prime Gaming: Amazon now asks for a linked Epic account in a dialog, which was reported as "Luna did not respond". It says "link your account" again, opens one tab for it instead of one per game, and **Check now** tries those games again once you've linked it.
 - Prime Gaming: when games are left alone because their destination (Epic, GOG and so on) isn't switched on, the activity log now says so.

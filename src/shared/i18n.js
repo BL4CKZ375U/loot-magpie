@@ -73,6 +73,7 @@ export const STORED_TEXTS = [
   ['Luna did not mark the offer as collected', 'noteNotConfirmed'],
   ['Steam did not add the game to your library', 'noteNotConfirmed'],
   [/^Fab did not confirm the claim/, 'noteNotConfirmed'],
+  [/^Fab couldn't process the order/, 'noteNotConfirmed'],
   [/^Steam is limiting requests/, 'noteStoreBusy'],
   ['Code saved', 'noteCodeSaved'],
   ['Claimed; open the offer page to see the code', 'noteCodeOnPage'],
