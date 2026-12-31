@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "Yalnızca AB"
   },
+  "listOnly": {
+    "message": "Yalnızca listele, alma"
+  },
+  "listOnlyHint": {
+    "message": "Kontroller bu mağazanın oyunlarını listede bırakır. “Şimdi al” yine çalışır"
+  },
   "optPace": {
     "message": "Epic oyunları arasında 30–90 sn bekle"
   },

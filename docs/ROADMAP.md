@@ -4,7 +4,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. "Only list, don't claim" for each store.
+1. Epic: a clear message when its checkout ends without an order.
 
 ## Owner steps (store publishing)
 
@@ -23,6 +23,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Pause Epic for a day when it refuses more free games, after checking the library (2.1.0)
 - [x] Epic: at most 3 orders in 5 minutes
 - [x] Clicking a notification opens the right place
+- [x] "Only list, don't claim" for each store
 - [x] Chrome Web Store link on the website, in the README and in the "Rate" card (2.1.0)
 - [x] The same for Firefox (`site/links.json`, `REVIEW_URLS`)
 - [x] A store check in CI, four times a day: catch store site changes before users do

@@ -410,6 +410,12 @@
   "optIosHint": {
     "message": "Tylko w UE"
   },
+  "listOnly": {
+    "message": "Tylko lista, bez odbierania"
+  },
+  "listOnlyHint": {
+    "message": "Sprawdzenia zostawiają gry z tego sklepu na liście. „Odbierz” nadal działa"
+  },
   "optPace": {
     "message": "Przerwa 30–90 s między odbieraniem gier z Epic"
   },

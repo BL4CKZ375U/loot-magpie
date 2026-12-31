@@ -38,6 +38,7 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 * When Epic has announced its next free game, Epic is also checked a few minutes after that game starts, so a one-day game isn't missed (not with *only when the browser starts* or *only when you click*).
 * The first automatic check runs 10 minutes after install, which gives you time to log in.
 * **Claim automatically** starts off: checks list the free games, and each has a **Claim now** button. The first check that finds games asks once whether to claim automatically from then on (**Turn on and claim now**, **Not now**, or **Don't ask again**). The switch is in Settings → Schedule.
+* **Only list, don't claim**, for each store (shown while **Claim automatically** is on): checks list that store's games and leave claiming to its **Claim now** button. Useful for a store whose rules forbid automation, such as Steam; its warning covers **Claim now** too.
 
 **Filters**
 * **Minimum normal price** (in US dollars), so games that usually cost next to nothing are skipped. It works for Epic, Steam, GOG, STOVE, Fab and the other stores' list, and for itch.io when the sale is of a single game. Prime Gaming and IndieGala don't give prices.

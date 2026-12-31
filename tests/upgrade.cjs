@@ -157,6 +157,7 @@ const SAVED = {
   for (const [store, on] of Object.entries(after.settings?.stores || {})) {
     if (on && !(store in SAVED.settings.stores)) problems.push(`the update switched on a new store: ${store}`);
   }
+  if (Object.values(after.settings?.listOnly || {}).some(Boolean)) problems.push('the update set a store to "Only list"');
   for (const k of ['claimed', 'attempts', 'ignored', 'codes', 'seen', 'autoClaimAsk']) {
     if (!same(after[k], SAVED[k])) problems.push(`"${k}" changed: ${JSON.stringify(after[k]).slice(0, 200)}`);
   }

@@ -374,6 +374,12 @@
   "optIosHint": {
     "message": "EUのみ"
   },
+  "listOnly": {
+    "message": "一覧に表示するだけで受け取らない"
+  },
+  "listOnlyHint": {
+    "message": "確認しても、このストアのゲームは一覧に残るだけです。「今すぐ受け取る」は引き続き使えます"
+  },
   "optPace": {
     "message": "Epicの受け取りごとに30～90秒空ける"
   },

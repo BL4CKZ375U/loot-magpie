@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "Solo nell'UE"
   },
+  "listOnly": {
+    "message": "Solo elenco, senza riscattare"
+  },
+  "listOnlyHint": {
+    "message": "I controlli lasciano i giochi di questo negozio nell'elenco. «Riscatta ora» continua a funzionare"
+  },
   "optPace": {
     "message": "Pausa di 30–90 s tra i riscatti su Epic"
   },

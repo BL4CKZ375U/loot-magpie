@@ -448,6 +448,13 @@
   "optIosHint": {
     "message": "EU only"
   },
+  "listOnly": {
+    "message": "Only list, don't claim",
+    "description": "Setting of one store"
+  },
+  "listOnlyHint": {
+    "message": "Checks leave this store's games in the list. \"Claim now\" still claims them"
+  },
   "optPace": {
     "message": "Pause 30–90 s between Epic claims"
   },

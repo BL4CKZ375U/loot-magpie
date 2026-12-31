@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "Nur in der EU"
   },
+  "listOnly": {
+    "message": "Nur auflisten, nicht abholen"
+  },
+  "listOnlyHint": {
+    "message": "Prüfungen lassen die Spiele dieses Stores in der Liste. „Jetzt abholen“ holt sie weiterhin ab"
+  },
   "optPace": {
     "message": "30–90 s Pause zwischen zwei Epic-Spielen"
   },

@@ -24,7 +24,7 @@ function sampleData() {
   });
   const day = (n) => new Date(now + n * 86_400_000).toISOString();
   return {
-    settings: { stores: { epic: true, steam: true, prime: true, gog: true, indiegala: true, itch: true, fab: true, stove: true, other: true }, interval: 'daily', welcomeDone: false },
+    settings: { stores: { epic: true, steam: true, prime: true, gog: true, indiegala: true, itch: true, fab: true, stove: true, other: true }, autoClaim: true, interval: 'daily', welcomeDone: false },
     games: {
       epic: [game('epic', 'one', { endDate: day(3), note: '100% off sale' }), game('epic', 'two', { status: 'upcoming', startDate: day(3), endDate: day(9) }), game('epic', 'three', { regionLocked: true })],
       steam: [game('steam', 'four', { reviews: { total: 90, positive: 88 } }), game('steam', 'five')],
@@ -59,8 +59,9 @@ async function testLanguage(lang) {
     await page.waitForTimeout(400);
 
     const blocks = await page.locator('.sub-options').count();
-    check(`${lang}: the options of the eight stores that have some`, blocks === 8, `${blocks}`);
+    check(`${lang}: the options of all nine stores`, blocks === 9, `${blocks}`);
     const own = messages(lang);
+    check(`${lang}: "only list" for the eight stores that claim`, (await page.locator('.sub-options .row', { hasText: own.listOnlyHint.message }).count()) === 8);
     const en = messages('en');
     const root = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: getComputedStyle(document.documentElement).direction }));
     check(`${lang}: the popup is in this language`, root.lang === own.langTag.message, root.lang);

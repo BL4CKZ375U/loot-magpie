@@ -1,4 +1,5 @@
 import {
+  claimsItself,
   STORES,
   STORE_ORDER,
   INTERVALS,
@@ -76,6 +77,7 @@ function mergeSettings(saved = {}) {
     ...DEFAULT_SETTINGS,
     ...saved,
     stores: { ...DEFAULT_SETTINGS.stores, ...(saved.stores || {}) },
+    listOnly: { ...DEFAULT_SETTINGS.listOnly, ...(saved.listOnly || {}) },
     primeDestinations: { ...DEFAULT_SETTINGS.primeDestinations, ...(saved.primeDestinations || {}) },
     otherPlatforms: { ...DEFAULT_SETTINGS.otherPlatforms, ...(saved.otherPlatforms || {}) },
   };
@@ -156,7 +158,7 @@ function autoClaimCard() {
   if (askNote) return el('div', { class: 'banner info', role: 'status' }, el('span', { text: askNote }));
   const pending = state.autoClaimAsk?.pending;
   if (state.settings.autoClaim || !pending || state.running) return null;
-  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !g.regionLocked && !STORES[g.store]?.notifyOnly && !skipReason(g, state.settings) && !state.ignored[g.key]).length;
+  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !g.regionLocked && claimsItself(g.store, { ...state.settings, autoClaim: true }) && !skipReason(g, state.settings) && !state.ignored[g.key]).length;
   if (!n) return null;
   const answer = async (a, note) => {
     askNote = note;
@@ -245,7 +247,7 @@ function itemState(item) {
   if (state.running?.message?.includes(item.title)) return [t('stClaiming'), 'wait'];
   if (skipReason(item, state.settings)) return [t('stSkipped'), 'off'];
   if (state.storeStatus[item.store]?.status === 'notLoggedIn') return [t('stLoginNeeded'), 'wait'];
-  if (!state.settings.autoClaim) return [t('stNotClaimed'), 'wait'];
+  if (!claimsItself(item.store, state.settings)) return [t('stNotClaimed'), 'wait'];
   return [a ? t('stRetrying', a.count, MAX_ATTEMPTS) : t('stWaiting'), 'wait'];
 }
 
@@ -266,7 +268,7 @@ function render() {
   $('claimedCount').textContent = tn('gamesClaimed', claimedCount);
   $('runBtn').disabled = !!state.running;
   $('runBtn').textContent = state.running ? t('running') : t('checkNow');
-  $('runBtn').title = state.settings.autoClaim ? t('checkNowTitleClaim') : t('checkNowTitleList');
+  $('runBtn').title = enabledStores().some((s) => claimsItself(s, state.settings)) ? t('checkNowTitleClaim') : t('checkNowTitleList');
   renderBanners();
   renderChips();
   renderCodes();
@@ -714,6 +716,13 @@ function storeOptions(key) {
   }
 }
 
+/** "Only list, don't claim", above the store's own options. Hidden while automatic claiming is off: then every store only lists. */
+function listOnlyRow(key) {
+  const s = state.settings;
+  if (!s.autoClaim || STORES[key].notifyOnly) return null;
+  return toggle(t('listOnly'), t('listOnlyHint'), s.listOnly[key], (v) => { s.listOnly[key] = v; save(); });
+}
+
 /** Asks before a store that forbids automation is switched on. Esc and Cancel mean no. */
 function confirmRisk(key) {
   return new Promise((resolve) => {
@@ -774,7 +783,11 @@ function renderSettings() {
       ),
       input
     );
-    return el('div', { class: 'store-block' }, row, s.stores[key] ? storeOptions(key) : null);
+    if (!s.stores[key]) return el('div', { class: 'store-block' }, row);
+    const listOnly = listOnlyRow(key);
+    const options = storeOptions(key) || (listOnly && subGroup());
+    if (listOnly) options.prepend(listOnly);
+    return el('div', { class: 'store-block' }, row, options);
   });
 
   const interval = el('select', { id: 'interval' },

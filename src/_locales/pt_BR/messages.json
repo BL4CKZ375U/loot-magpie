@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "Somente na UE"
   },
+  "listOnly": {
+    "message": "Só listar, sem resgatar"
+  },
+  "listOnlyHint": {
+    "message": "As verificações deixam os jogos desta loja na lista. “Resgatar” continua funcionando"
+  },
   "optPace": {
     "message": "Pausa de 30 a 90 s entre resgates na Epic"
   },

@@ -268,6 +268,40 @@ const check = (name, ok, detail = '') => {
   await sw.evaluate(() => chrome.storage.local.set({ storeStatus: {} }));
   await page.waitForTimeout(700);
 
+  // "Only list, don't claim" for one store.
+  {
+    const before = await sw.evaluate(() => chrome.storage.local.get(null));
+    const game = (store) => ({ key: `${store}:lo`, store, id: 'lo', title: `List ${store}`, url: 'https://store.epicgames.com/en-US/', image: '', status: 'available', firstSeen: Date.now() });
+    const setup = (settings, extra = {}) => sw.evaluate(async ({ settings: c, extra: e }) => {
+      const { settings: s } = await chrome.storage.local.get('settings');
+      await chrome.storage.local.set({ settings: { ...s, ...c, stores: { ...s.stores, epic: true, steam: true, gog: false, indiegala: false, fab: false, other: false } }, ...e });
+    }, { settings, extra }).then(() => page.waitForTimeout(700));
+    const none = { minPrice: 0, minRating: 0, skipAdult: false };
+    await setup({ ...none, autoClaim: false }, { games: { epic: [game('epic')], steam: [game('steam')] }, claimed: {}, attempts: {}, ignored: {}, storeStatus: {}, running: null, autoClaimAsk: {} });
+    await page.click('.tabs button[data-tab="settings"]');
+    const only = page.locator('.store-block', { hasText: 'Steam' }).getByLabel("Only list, don't claim");
+    check('"Only list" is hidden while nothing is claimed automatically', (await page.getByLabel("Only list, don't claim").count()) === 0);
+    await setup({ autoClaim: true });
+    check('"Only list" shows for each store that claims, switched off', (await page.getByLabel("Only list, don't claim").count()) === 2 && !(await only.isChecked()));
+    await only.check();
+    await page.waitForTimeout(700);
+    const saved = await sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings.listOnly);
+    check('"Only list" is saved for that store alone', Object.keys(saved).filter((k) => saved[k]).join() === 'steam' && (await only.isChecked()), JSON.stringify(saved));
+    await page.click('.tabs button[data-tab="games"]');
+    const cardOf = (store) => page.locator('#tab-games li, #tab-games .game', { hasText: `List ${store}` }).first().innerText();
+    const [steamCard, epicCard] = [await cardOf('steam'), await cardOf('epic')];
+    check('Its games say "Not claimed" and keep "Claim now"; other stores\' still wait', /Not claimed/.test(steamCard) && /Claim now/.test(steamCard) && /Waiting/.test(epicCard), `${steamCard} | ${epicCard}`);
+    const title = () => page.locator('#runBtn').getAttribute('title');
+    const mixed = await title();
+    await setup({ listOnly: { epic: true, steam: true } });
+    check('"Check now" says when every store only lists', /claim what's free/.test(mixed) && /only listed/.test(await title()), `${mixed} | ${await title()}`);
+    await setup({ autoClaim: false, listOnly: { steam: true } }, { autoClaimAsk: { pending: { at: Date.now(), count: 1 } } });
+    const asked = await page.locator('#banners section.ask').innerText().catch(() => '');
+    check('The question to claim automatically leaves that store out of its count', /free game is waiting/i.test(asked) && !/2 free/.test(asked), asked.slice(0, 80));
+    await sw.evaluate(async (s) => { await chrome.storage.local.clear(); await chrome.storage.local.set(s); }, before);
+    await page.waitForTimeout(700);
+  }
+
   // "Report a problem": opens the empty GitHub form; nothing about the user in the link.
   await page.click('.tabs button[data-tab="history"]');
   await page.locator('details.log summary').click();

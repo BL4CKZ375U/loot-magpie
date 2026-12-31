@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "UE uniquement"
   },
+  "listOnly": {
+    "message": "Lister seulement, sans récupérer"
+  },
+  "listOnlyHint": {
+    "message": "Les vérifications laissent les jeux de cette boutique dans la liste. « Récupérer » fonctionne toujours"
+  },
   "optPace": {
     "message": "Pause de 30 à 90 s entre deux jeux Epic"
   },

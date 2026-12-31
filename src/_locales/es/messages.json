@@ -386,6 +386,12 @@
   "optIosHint": {
     "message": "Solo en la UE"
   },
+  "listOnly": {
+    "message": "Solo mostrar, sin reclamar"
+  },
+  "listOnlyHint": {
+    "message": "Las búsquedas dejan los juegos de esta tienda en la lista. «Reclamar» sigue funcionando"
+  },
   "optPace": {
     "message": "Pausa de 30 a 90 s entre juegos de Epic"
   },

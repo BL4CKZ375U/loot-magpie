@@ -1,5 +1,6 @@
 // Loot Magpie — background script (service worker in Chrome, event page in Firefox).
 import {
+  claimsItself,
   STORES,
   STORE_ORDER,
   INTERVALS,
@@ -495,7 +496,8 @@ async function askAutoClaim(trigger) {
   const { autoClaimAsk: ask = {} } = await local.get('autoClaimAsk');
   if (settings.autoClaim || ask.never) return;
   if (Date.now() < (ask.snoozedUntil || 0)) return;
-  const waiting = STORE_ORDER.filter((s) => settings.stores[s] && !STORES[s].notifyOnly)
+  // Only what turning it on would claim: not the stores set to "Only list".
+  const waiting = STORE_ORDER.filter((s) => settings.stores[s] && claimsItself(s, { ...settings, autoClaim: true }))
     .flatMap((s) => games[s] || [])
     .filter((g) => g.status === 'available' && !g.regionLocked && !skipReason(g, settings) && !claimed[g.key] && !ignored[g.key]).length;
   if (!waiting) {
@@ -688,9 +690,9 @@ async function processStore(store, settings, ctx) {
   // A failed page scan shows as an error in the popup, not as a healthy store.
   await updateStoreStatus(store, scanError ? 'error' : 'ok', scanError ? `Page scan failed: ${scanError}` : '');
   if (STORES[store].notifyOnly) return;
-  // "Only list games": nothing is claimed by a check, scheduled or manual; the
-  // Claim button on a game (claimOne) is the only way to claim then.
-  if (!settings.autoClaim) return;
+  // Games only listed, for all stores or for this one: nothing is claimed by a check, scheduled
+  // or manual; the Claim button on a game (claimOne) is the only way to claim then.
+  if (!claimsItself(store, settings)) return;
   if (store === 'epic') {
     const { epicLimitUntil } = await local.get('epicLimitUntil');
     if (epicLimitUntil > Date.now()) {
@@ -716,7 +718,7 @@ async function processStore(store, settings, ctx) {
   // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
   const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
   const wanted = (i, s) =>
-    s.settings.autoClaim && s.settings.stores[store] && !s.claimed[i.key] && !s.ignored[i.key] &&
+    claimsItself(store, s.settings) && s.settings.stores[store] && !s.claimed[i.key] && !s.ignored[i.key] &&
     canTryAgain(s.attempts[i.key]) && !skipReason(i, s.settings) && !waitsForPrice(i, s.settings);
   for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
     const fresh = await getAll();

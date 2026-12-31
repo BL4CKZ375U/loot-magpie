@@ -374,6 +374,12 @@
   "optIosHint": {
     "message": "仅限欧盟"
   },
+  "listOnly": {
+    "message": "仅列出，不领取"
+  },
+  "listOnlyHint": {
+    "message": "检查时，此商店的游戏只会留在列表中。“立即领取”仍可使用"
+  },
   "optPace": {
     "message": "每次 Epic 领取之间暂停 30–90 秒"
   },

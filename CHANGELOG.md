@@ -12,6 +12,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Clicking a notification now leads somewhere. New games, claimed games, codes and the wheel open the popup (or its page in a tab, where the browser doesn't allow that); "link your account" opens the game's page. Before, those clicks only closed the message.
 
 ### Added
+- **"Only list, don't claim" for each store.** With automatic claiming on, a store set to this is still checked and its games listed, but only **Claim now** claims them. Off for every store, so nothing changes unless you switch it on.
 - For maintainers: a weekly check that the key for uploading to the Chrome Web Store still works (`.github/workflows/store-key.yml`). It reads our item's status and changes nothing.
 
 ## [2.5.0] — 2026-12-31

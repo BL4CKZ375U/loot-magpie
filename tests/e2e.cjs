@@ -341,6 +341,23 @@ const scenarios = {
       s.log.filter((l) => /3 games were ordered in the last 5 minutes/.test(l.msg)).length === 3,
   },
 
+  // Steam on "Only list": Epic is claimed, Steam's game is listed and its page never opened, until "Claim now".
+  listonly: {
+    stores: ['epic', 'steam'],
+    settings: { epicPace: false, listOnly: { steam: true } },
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      const opened = () => st.hits.filter((h) => h.includes('/app/1234') || h.includes('/freelicense/')).length;
+      const s = await sw.evaluate(() => chrome.storage.local.get(null));
+      st.epicOnly = Object.keys(s.claimed || {}).join() === 'epic:hollow-lantern';
+      st.untouched = opened() === 0 && !s.attempts?.['steam:1234'] && s.games.steam.some((g) => g.key === 'steam:1234' && g.status === 'available') && s.storeStatus.steam?.status === 'ok';
+      st.owned = false; // the two mocks share it, and Epic's order set it
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:claim', key: 'steam:1234' }));
+      await waitIdle();
+    },
+    expect: (s, st) => st.epicOnly && st.untouched && s.claimed['steam:1234']?.how === 'claimed' && s.settings.listOnly.steam === true,
+  },
+
   // The mystery game announced for tomorrow gets its own check, which looks at Epic only.
   epicunlock: {
     stores: ['epic', 'steam'],

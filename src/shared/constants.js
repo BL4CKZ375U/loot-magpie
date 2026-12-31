@@ -164,6 +164,8 @@ export const DEFAULT_SETTINGS = {
   weeklyDay: 4, // 0 = Sunday; Thursday is when Epic changes its weekly games
   runOnStartup: true,
   autoClaim: false, // off = games are only listed; the popup offers to turn it on (see autoClaimAsk)
+  // Stores whose games are only listed while autoClaim is on; "Claim now" still claims (see claimsItself)
+  listOnly: { epic: false, steam: false, prime: false, gog: false, indiegala: false, itch: false, fab: false, stove: false },
   notifyClaimed: true,
   notifyNew: false,
   // 'tab' = inactive tab in the current window, 'window' = separate minimized window
@@ -237,6 +239,9 @@ export const REVIEW_URLS = {
   edge: '', // https://microsoftedge.microsoft.com/addons/detail/<id>
   firefox: 'https://addons.mozilla.org/firefox/addon/loot-magpie/reviews/',
 };
+
+/** Whether a check claims this store's games by itself: automatic claiming is on and the store isn't on "Only list". */
+export const claimsItself = (store, settings) => !!settings.autoClaim && !STORES[store]?.notifyOnly && !settings.listOnly?.[store];
 
 export const originsFor = (store) => STORES[store]?.origins || [];
 
