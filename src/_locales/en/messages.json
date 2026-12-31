@@ -886,6 +886,9 @@
   "noteRegion": {
     "message": "Not available in your region"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic ended the checkout without an order. Check it on Epic's page"
+  },
   "noteCheckoutUnfinished": {
     "message": "The checkout did not finish"
   },

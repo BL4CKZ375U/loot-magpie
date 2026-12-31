@@ -767,6 +767,9 @@
   "noteRegion": {
     "message": "在你所在的地区不可用"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic 结束了结账，没有下单。请在 Epic 页面上查看"
+  },
   "noteCheckoutUnfinished": {
     "message": "结账未完成"
   },

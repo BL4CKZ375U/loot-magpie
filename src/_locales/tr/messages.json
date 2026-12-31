@@ -785,6 +785,9 @@
   "noteRegion": {
     "message": "Bölgenizde mevcut değil"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic ödeme adımını sipariş vermeden sonlandırdı. Epic'in sayfasında kontrol et"
+  },
   "noteCheckoutUnfinished": {
     "message": "Ödeme adımı tamamlanmadı"
   },

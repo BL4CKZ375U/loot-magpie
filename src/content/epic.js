@@ -33,6 +33,7 @@ FGC.run(async (task) => {
       'Ajouter à la bibliothèque', 'Aggiungi alla libreria', 'Dodaj do biblioteki', 'Adicionar à Biblioteca',
       'Добавить в библиотеку', 'Kütüphaneye Ekle', '添加到库', '新增至收藏庫', 'ライブラリに追加', '라이브러리에 추가',
       'إضافة إلى المكتبة', 'เพิ่มไปยังคลัง',
+      '加入資料庫', // not Epic's own: a browser's translation of the English page
     ]),
     paidOrder: set([
       'Place Order', 'Bestellung aufgeben', 'Realizar pedido', 'Passer la commande', 'Effettua ordine', 'Złóż zamówienie',
@@ -58,11 +59,14 @@ FGC.run(async (task) => {
       'أوافق', 'أقبل', 'قبول', 'متابعة', 'استمرار', 'نعم، متابعة',
       'ฉันยอมรับ', 'ยอมรับ', 'ดำเนินการต่อ', 'ใช่ ดำเนินการต่อ', 'เข้าใจแล้ว',
     ]),
+    // The way out of a checkout that ended on a message (seen in English only). Never pressed.
+    leave: set(['Continue browsing']),
+    retry: set(['Try again']),
   };
   // "Not available in your region" on the page's gate: both words in one sentence, in either order.
   // The languages other than English are our own wording. An unknown text asks the user.
   const REGION_GATE = [
-    ['your (platform or )?region', '\\bunavailable|not available'],
+    ['your (platform or )?region', "\\bunavailable|(not|n['’]t) (currently )?available"],
     ['region', 'nicht (verfügbar|erhältlich)'],
     ['regi[oó]n', 'no (está |se encuentra )?disponible'],
     ['région', 'indisponible|pas (encore )?disponible'],
@@ -203,9 +207,14 @@ FGC.run(async (task) => {
     let pressAgainAt = 0;
     let paidSeenAt = 0;
     let unclearSince = 0;
+    let orderSeen = false;
+    let endedSince = 0;
     while (Date.now() < end + FGC.paused()) {
       // Solving the check sends the order on: pressing again right away would start it over.
-      if ((await FGC.handleCaptcha()) && clickedAt) pressAgainAt = Date.now() + FGC.AFTER_CAPTCHA_MS;
+      if (await FGC.handleCaptcha()) {
+        endedSince = 0;
+        if (clickedAt) pressAgainAt = Date.now() + FGC.AFTER_CAPTCHA_MS;
+      }
       if (LIMIT.test(text(document.body))) return limited;
       if (done.test(text(document.body))) return { status: 'claimed' };
       if (NEEDS_BASE.test(text(document.body))) {
@@ -262,6 +271,21 @@ FGC.run(async (task) => {
       const err = document.querySelector('.payment-alert--ERROR, [class*="payment-alert"][class*="error" i]');
       if (err && visible(err) && clickedAt && Date.now() - clickedAt > 5000) {
         return { status: 'error', message: text(err).slice(0, 200) };
+      }
+
+      // Epic ended the checkout on a message: a way out, and never an order button. Once one was
+      // there, this could be the page of a finished order, so then the time limit decides.
+      orderSeen ||= ordering;
+      if (orderSeen || !buttons.some((b) => L.leave.has(label(b)))) endedSince = 0;
+      else {
+        endedSince ||= Date.now();
+        if (Date.now() - endedSince > 15_000) {
+          // Only labels we know: the page's own text can hold the account name.
+          FGC.log(`no order button, buttons shown: ${buttons.filter((b) => L.leave.has(label(b)) || L.retry.has(label(b))).map(text).join(', ')}`);
+          const why = text(document.body);
+          if (REGION_GATE.some((re) => re.test(why))) return { status: 'unavailable', message: 'Not available in your region' };
+          return { status: 'error', message: "Epic ended the checkout without an order. Check it on Epic's page" };
+        }
       }
       await sleep(1000);
     }

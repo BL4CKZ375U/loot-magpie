@@ -785,6 +785,9 @@
   "noteRegion": {
     "message": "In deiner Region nicht verfügbar"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic hat den Bestellvorgang ohne Bestellung beendet. Sieh auf der Epic-Seite nach"
+  },
   "noteCheckoutUnfinished": {
     "message": "Der Bestellvorgang wurde nicht abgeschlossen"
   },

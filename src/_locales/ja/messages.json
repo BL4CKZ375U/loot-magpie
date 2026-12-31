@@ -767,6 +767,9 @@
   "noteRegion": {
     "message": "お住まいの地域では利用できません"
   },
+  "noteCheckoutEnded": {
+    "message": "注文されないまま、Epicの購入手続きが終了しました。Epicのページで確認してください"
+  },
   "noteCheckoutUnfinished": {
     "message": "購入手続きが完了しませんでした"
   },

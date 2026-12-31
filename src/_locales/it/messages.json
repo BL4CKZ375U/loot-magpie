@@ -785,6 +785,9 @@
   "noteRegion": {
     "message": "Non disponibile nella tua regione"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic ha chiuso la pagina dell'ordine senza ordinare nulla. Controlla sulla pagina di Epic"
+  },
   "noteCheckoutUnfinished": {
     "message": "L'ordine non è stato completato"
   },

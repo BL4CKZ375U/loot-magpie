@@ -857,6 +857,9 @@
   "noteRegion": {
     "message": "غير متاحة في منطقتك"
   },
+  "noteCheckoutEnded": {
+    "message": "أنهت Epic عملية الشراء دون إتمام أي طلب. تحقق من صفحة Epic"
+  },
   "noteCheckoutUnfinished": {
     "message": "لم تكتمل عملية الشراء"
   },

@@ -821,6 +821,9 @@
   "noteRegion": {
     "message": "Недоступно в вашем регионе"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic прервал оформление, заказ не создан. Проверьте на странице Epic"
+  },
   "noteCheckoutUnfinished": {
     "message": "Оформление заказа не завершилось"
   },

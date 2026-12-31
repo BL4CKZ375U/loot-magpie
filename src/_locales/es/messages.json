@@ -785,6 +785,9 @@
   "noteRegion": {
     "message": "No disponible en tu región"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic cerró el pago sin hacer ningún pedido. Compruébalo en la página de Epic"
+  },
   "noteCheckoutUnfinished": {
     "message": "El pedido no se completó"
   },

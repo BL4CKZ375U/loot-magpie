@@ -767,6 +767,9 @@
   "noteRegion": {
     "message": "현재 지역에서는 이용할 수 없습니다"
   },
+  "noteCheckoutEnded": {
+    "message": "Epic에서 주문 없이 결제 단계가 종료되었습니다. Epic 페이지에서 확인해 주세요"
+  },
   "noteCheckoutUnfinished": {
     "message": "결제 단계가 완료되지 않았습니다"
   },

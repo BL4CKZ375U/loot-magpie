@@ -577,6 +577,58 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, gate: 'Dieses Spiel ist in deiner Region ab 18 Jahren. Inhalte sind nicht für alle geeignet.' }); },
     expect: (s, st) => !s.attempts?.['epic:hollow-lantern'] && s.log.some((l) => /needs you: epicGate/.test(l.msg)),
   },
+  // Epic's checkout ends on a message, with no order button at all (seen in the wild with exactly these
+  // two buttons): said within half a minute, without pressing either.
+  epicended: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ended: { text: 'Something went wrong. Testperson, IP 10.20.30.40' } } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'error' &&
+      /ended the checkout without an order/.test(s.attempts['epic:hollow-lantern'].message) && !st.ordered && !st.accepted && secondsAfterGet(s) < 30 &&
+      s.log.some((l) => /Continue browsing, TRY AGAIN/.test(l.msg)) && !/Testperson|10\.20/.test(JSON.stringify(s.log)),
+  },
+  // The same page saying why: the region won't change by trying again.
+  epicendedregion: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ended: { text: "Sorry, this product isn't available in your region." } } }); },
+    expect: (s, st) => s.attempts['epic:hollow-lantern']?.status === 'unavailable' && /region/.test(s.attempts['epic:hollow-lantern'].message) && !st.ordered && !st.accepted,
+  },
+  // "Continue browsing" for a moment, then a slow page: the order button after 20 s is still pressed.
+  epicendedslow: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ended: { text: 'One moment', hide: 10_000, show: 14_000, order: 20_000 } } }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && !st.accepted,
+  },
+  // A captcha on top of such a page: the time it takes doesn't count.
+  epicendedcaptcha: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ended: { text: 'One moment', captcha: [5000, 17_000], order: 23_000 } } }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && !st.accepted,
+  },
+  // A finished order can have that button too, in a page whose words we don't know: not a failure.
+  epicendedafter: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { ended: { text: '', order: 0, after: 22_000 } } }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && !st.accepted && !s.log.some((l) => /without an order/.test(l.msg)),
+  },
+  // Epic's English page translated to Traditional Chinese by the browser: claimed when free…
+  epictranslated: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: { get: '取得', add: '加入資料庫', page: '$0.00' } }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // …and never ordered when there's a price.
+  epictranslatedpaid: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { get: '取得', add: '加入資料庫', page: '$19.99' } }); },
+    expect: (s, st) => !s.claimed['epic:hollow-lantern'] && !st.ordered && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || ''),
+  },
   // A confirmation nobody knows: not clicked, and the log names its buttons, but no account or card.
   epicunknown: {
     stores: ['epic'],
@@ -1408,9 +1460,15 @@ const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total',
 // The confirmation goes away by itself after a minute, as if the user had answered it.
 const UNKNOWN = { get: 'Get', add: 'Add to Library', total: 'Total', free: 'Free', price: '$19.99', ask: ['Zorbl'], closes: 60_000 };
 
+// How long the claim took from pressing Get to its last failure, by the activity log.
+const secondsAfterGet = (s) => {
+  const at = (re) => s.log.find((l) => re.test(l.msg))?.at;
+  return Math.abs(at(/failed "/) - at(/clicking Get/)) / 1000;
+};
+
 async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut }) {
   st.owned = false;
-  if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
+  if (frameCaptcha || local?.ended?.captcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
     if (u.pathname.includes('freeGamesPromotions')) {
@@ -1500,6 +1558,27 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
       st.ordered = true;
       if (!neverOwned) st.owned = true;
       return route.fulfill({ status: 204, body: '' });
+    }
+    if (local?.ended && u.pathname.startsWith('/store/purchase')) {
+      const { text, hide, show, order, captcha, after } = local.ended;
+      return route.fulfill(html(`<header><button>Testperson</button></header><p>${text}</p>
+        <div id="end"><button>Continue browsing</button><button>TRY AGAIN</button></div>
+        <script>
+          const end = document.getElementById('end');
+          for (const b of end.children) b.onclick = () => fetch('/__fgc/accepted');
+          const at = (ms, f) => { if (ms !== null) setTimeout(f, ms); };
+          at(${hide ?? null}, () => (end.hidden = true));
+          at(${show ?? null}, () => (end.hidden = false));
+          at(${captcha?.[0] ?? null}, () => { const f = document.createElement('iframe'); f.id = 'hc'; f.src = 'https://newassets.hcaptcha.com/captcha/v1/abc'; f.style.cssText = 'width:300px;height:300px'; document.body.append(f); });
+          at(${captcha?.[1] ?? null}, () => document.getElementById('hc').remove());
+          at(${order ?? null}, () => {
+            end.hidden = true;
+            const sum = document.createElement('div'); sum.innerHTML = '<span>Total</span><span>Free</span>';
+            const po = document.createElement('button'); po.textContent = 'Add to Library';
+            po.onclick = () => { fetch('/__fgc/ordered'); po.remove(); sum.remove(); end.hidden = false; setTimeout(() => parent.postMessage('done', '*'), ${after || 700}); };
+            document.body.append(sum, po);
+          });
+        </script>`));
     }
     if (local?.page && u.pathname.startsWith('/store/purchase')) {
       return route.fulfill(html(`<div id="purchase-app-root"><h1>Checkout</h1><div><span>A</span><span>EUR4CK94X</span></div>

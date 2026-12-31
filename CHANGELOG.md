@@ -8,6 +8,8 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ## [Unreleased]
 
 ### Fixed
+- Epic: when its checkout ends on a message without an order button, the claim stops after about 15 seconds and says so. Before, it waited 4 minutes, and so did every game after it. If the message says the game isn't sold in your region, the popup says that. Known in English only; in other languages the 4 minutes stay.
+- Epic: the order button is recognised when the browser translates Epic's page to Traditional Chinese. As always, it's only pressed when the order is clearly free.
 - Epic: a game whose name is only a number, such as "9", can no longer hide its own price. In a checkout without a "Total" line, "$9.99" could then count as free. We know of no such order; other names weren't affected. When Epic shows the amount right after such a name, a free game may now be left for you to claim on Epic's page.
 - Clicking a notification now leads somewhere. New games, claimed games, codes and the wheel open the popup (or its page in a tab, where the browser doesn't allow that); "link your account" opens the game's page. Before, those clicks only closed the message.
 
