@@ -36,6 +36,8 @@ The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.
    - The **extension ID**: the 32-letter ID on the item's page in the dashboard.
    - Your **publisher ID**: it's in the dashboard's address, or on its account page.
 3. **Create API access.** Follow [chrome-webstore-upload-keys](https://github.com/fregante/chrome-webstore-upload-keys) to get a **client ID**, a **client secret** and a **refresh token**. It takes about 10 minutes: you create a Google Cloud project, enable the Chrome Web Store API and create an OAuth client.
+   - **Publish the app first**: in the Google Cloud console, **Google Auth Platform → Audience** must say **In production**, not **Testing**. In testing, Google ends every refresh token after 7 days, and the next release fails with "Invalid grant" (2.5.0 did). Then make the refresh token, not before: an older one keeps its 7 days.
+   - To renew it, make a new refresh token with the same guide, replace the secret `CWS_REFRESH_TOKEN`, and in the failed release run choose **Re-run failed jobs**.
 4. **Save them as GitHub secrets.** In the repo, go to **Settings → Secrets and variables → Actions → New repository secret**:
 
    | Secret | Value |
