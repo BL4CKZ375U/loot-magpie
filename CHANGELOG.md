@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Added
+- For maintainers: a weekly check that the key for uploading to the Chrome Web Store still works (`.github/workflows/store-key.yml`). It reads our item's status and changes nothing.
+
 ## [2.5.0] — 2026-12-31
 
 ### Fixed

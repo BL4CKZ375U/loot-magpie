@@ -1,0 +1,47 @@
+# Chrome upload key check, once a week: signs in with the key the release uses and asks the
+# Chrome Web Store for our item's status. It uploads and changes nothing. The key stopped working
+# unnoticed before 2.5.0; GitHub emails the repo owner when a scheduled run fails.
+# How to renew the key: docs/PUBLISHING.md, "One-time setup: Chrome Web Store", step 3.
+name: Store key check
+
+on:
+  schedule:
+    - cron: '41 7 * * 1'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/store-key.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sign in and read the item's status
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$REFRESH_TOKEN" ]; then echo "::notice::Chrome Web Store secrets are not set: skipped."; exit 0; fi
+          answer=$(curl -s https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=$CLIENT_ID" --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" -d grant_type=refresh_token)
+          token=$(jq -r '.access_token // empty' <<< "$answer")
+          if [ -z "$token" ]; then
+            echo "::error::Google refuses the Chrome upload key ($(jq -r '.error // "no answer"' <<< "$answer")). Renew it: docs/PUBLISHING.md"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          code=$(curl -s -o status.json -w '%{http_code}' -H "Authorization: Bearer $token" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$PUBLISHER_ID/items/$EXTENSION_ID:fetchStatus")
+          if [ "$code" != 200 ]; then
+            echo "::error::The key works, but the store answered $code ($(jq -r '.error.status // "unknown"' status.json)): wrong Google account, or a wrong ID"
+            exit 1
+          fi
+          state=$(jq -r '[(.publishedItemRevisionStatus // empty | "public: " + ([.distributionChannels[]?.crxVersion] | join(", "))), (.submittedItemRevisionStatus // empty | "submitted: " + ([.distributionChannels[]?.crxVersion] | join(", ")) + " " + (.state // ""))] | join("; ")' status.json)
+          echo "::notice::The Chrome upload key works. $state"
