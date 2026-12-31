@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Fixed
+- Epic: a game whose name is only a number, such as "9", can no longer hide its own price. In a checkout without a "Total" line, "$9.99" could then count as free. We know of no such order; other names weren't affected. When Epic shows the amount right after such a name, a free game may now be left for you to claim on Epic's page.
+- Clicking a notification now leads somewhere. New games, claimed games, codes and the wheel open the popup (or its page in a tab, where the browser doesn't allow that); "link your account" opens the game's page. Before, those clicks only closed the message.
+
 ### Added
 - For maintainers: a weekly check that the key for uploading to the Chrome Web Store still works (`.github/workflows/store-key.yml`). It reads our item's status and changes nothing.
 

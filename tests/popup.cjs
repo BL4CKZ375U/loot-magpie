@@ -390,6 +390,37 @@ const check = (name, ok, detail = '') => {
   ask = await rateAsk();
   check('Reset keeps the answer, and unknown answers are refused', replies[0]?.ok === true && replies[1]?.ok === false && ask?.never === true && ask.asked === 1, JSON.stringify([replies, ask]));
 
+  // Clicking a notification leads to what it's about. openPopup is replaced: a headless browser has no toolbar.
+  const LUNA = 'https://luna.amazon.com/claims/linked-game/dp/1';
+  const click = (noteId, popupWorks = true) => sw.evaluate(async ({ noteId, popupWorks, LUNA }) => {
+    const went = [];
+    const was = { popup: chrome.action.openPopup, tab: chrome.tabs.create };
+    chrome.action.openPopup = async () => { if (!popupWorks) throw new Error('no window'); went.push('popup'); };
+    chrome.tabs.create = async ({ url }) => { went.push(url); };
+    await chrome.storage.local.set({ games: { prime: [
+      { key: 'prime:linked', store: 'prime', title: 'Linked Game', status: 'available', url: LUNA },
+      { key: 'prime:unsafe', store: 'prime', title: 'Unsafe', status: 'available', url: 'javascript:alert(1)' },
+    ] } });
+    await chrome.notifications.create(noteId, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon-128.png'), title: 't', message: 'm' });
+    chrome.notifications.onClicked.dispatch(noteId);
+    await new Promise((r) => setTimeout(r, 400));
+    const cleared = !(await chrome.notifications.getAll())[noteId];
+    Object.assign(chrome.action, { openPopup: was.popup });
+    Object.assign(chrome.tabs, { create: was.tab });
+    return { went: went.join(), cleared };
+  }, { noteId, popupWorks, LUNA });
+  const popupPage = `chrome-extension://${id}/popup/popup.html`;
+  for (const [noteId, target, popupWorks] of [
+    ['fgc-new', 'popup'], ['fgc-claimed', 'popup'], ['fgc-wheel', 'popup'], ['fgc-autoclaim', 'popup'], ['fgc-code-prime:linked', 'popup'],
+    ['fgc-new', popupPage, false], ['fgc-autoclaim', popupPage, false],
+    ['fgc-link-prime:linked', LUNA], ['fgc-link-prime:gone', 'popup'], ['fgc-link-prime:unsafe', 'popup'],
+    ['fgc-login-gog', 'https://www.gog.com/'], ['fgc-login-constructor', ''], ['fgc-attn-999999', ''], ['fgc-test', ''],
+  ]) {
+    const r = await click(noteId, popupWorks);
+    const right = noteId === 'fgc-login-gog' ? r.went.startsWith(target) : r.went === target;
+    check(`Clicking ${noteId}${popupWorks === false ? ' where the popup can\'t open' : ''} leads to ${target || 'nothing'}`, right && r.cleared, JSON.stringify(r));
+  }
+
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   const failed = results.filter((r) => !r).length;

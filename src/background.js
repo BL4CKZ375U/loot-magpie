@@ -1102,19 +1102,46 @@ async function notify(id, title, message) {
   }
 }
 
-api.notifications?.onClicked.addListener(async (id) => {
+/** Opens a page in a tab, also when no browser window is open. */
+async function openTab(url) {
+  try {
+    await api.tabs.create({ url });
+  } catch {
+    await api.windows?.create({ url });
+  }
+}
+
+/** Opens the popup, or its page in a tab where the browser doesn't let us (older versions, no window). */
+async function showPopup() {
+  try {
+    await api.action.openPopup();
+  } catch {
+    await openTab(api.runtime.getURL('popup/popup.html'));
+  }
+}
+
+/** Each notification leads to what it's about: the login page, the waiting tab, the game's page or the popup. */
+async function openNotification(id) {
+  if (id === 'fgc-test') return;
   if (id.startsWith('fgc-login-')) {
     const store = id.slice('fgc-login-'.length);
-    if (STORES[store]) await api.tabs.create({ url: STORES[store].loginUrl });
-  } else if (id === 'fgc-autoclaim') {
-    try {
-      await api.action.openPopup(); // where supported; otherwise the badge shows the waiting games
-    } catch {}
+    if (Object.hasOwn(STORES, store)) await openTab(STORES[store].loginUrl);
   } else if (id.startsWith('fgc-attn-')) {
-    try {
-      await focusTab(Number(id.slice('fgc-attn-'.length)));
-    } catch {}
+    await focusTab(Number(id.slice('fgc-attn-'.length)));
+  } else if (id.startsWith('fgc-link-')) {
+    const { games } = await getAll();
+    const key = id.slice('fgc-link-'.length);
+    const url = safeLink(Object.values(games).flat().find((g) => g.key === key)?.url);
+    await (url ? openTab(url) : showPopup());
+  } else {
+    await showPopup(); // new games, claimed games, codes, the wheel, "claim automatically?"
   }
+}
+
+api.notifications?.onClicked.addListener(async (id) => {
+  try {
+    await openNotification(id);
+  } catch {} // the tab is gone, for example
   api.notifications.clear(id);
 });
 

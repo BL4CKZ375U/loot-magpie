@@ -495,7 +495,6 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { ...DE, total: 'Unbekannt', price: '<i>€</i><b>19</b><sup>99</sup>', ask: null } }); },
     expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && /nothing was ordered/.test(s.attempts['epic:hollow-lantern']?.message || '') && !st.ordered,
   },
-  // The price only shows up after the button: not ordered in between.
   // Epic's page for free orders as it was on 31 December 2026: no "Total", only "$0.00". The account
   // name, the IP address and the names of other games hold numbers that aren't prices.
   epicfreepage: {
@@ -509,6 +508,19 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { add: 'Add to library', page: price } }); },
     expect: (s, st) => !s.claimed['epic:hollow-lantern'] && !st.hits.some((h) => h.endsWith('/__fgc/ordered')) && ['error', 'notFree'].includes(s.attempts['epic:hollow-lantern']?.status),
   }])),
+  // A game whose name is only a number ("20"): that number is still seen in its price.
+  ...Object.fromEntries([['dot', '20', '$20.00'], ['whole', '20', '₩20'], ['part', '9', '$9.99'], ['split', '19', '<i>$</i><b>19</b>']].map(([name, title, page]) => [`epicnumbertitle${name}`, {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, title, local: { add: 'Add to library', page } }); },
+    expect: (s, st) => !s.claimed['epic:hollow-lantern'] && !st.hits.some((h) => h.endsWith('/__fgc/ordered')) && ['error', 'notFree'].includes(s.attempts['epic:hollow-lantern']?.status),
+  }])),
+  // A free game with a number at the end of its name, right before the amount: "Lantern 2" and "0,00 €" isn't 20,00 €.
+  epictitlenumber: {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, title: 'Hollow Lantern 2', local: { add: 'Add to library', page: '0,00 €' } }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  // The price only shows up after the button: not ordered in between.
   epiclateprice: {
     stores: ['epic'],
     settings: { epicPace: false },
@@ -1369,7 +1381,7 @@ const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total',
 // The confirmation goes away by itself after a minute, as if the user had answered it.
 const UNKNOWN = { get: 'Get', add: 'Add to Library', total: 'Total', free: 'Free', price: '$19.99', ask: ['Zorbl'], closes: 60_000 };
 
-async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut }) {
+async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -1377,7 +1389,7 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
     if (u.pathname.includes('freeGamesPromotions')) {
       if (st.down) return route.fulfill({ status: 503, body: '' });
       return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [{
-        title: 'Hollow Lantern', id: 'off1', namespace: 'ns1', description: 'Drowned city.', offerType: 'BASE_GAME',
+        title, id: 'off1', namespace: 'ns1', description: 'Drowned city.', offerType: 'BASE_GAME',
         price: { totalPrice: { discountPrice: 0, originalPrice: 1999 } },
         catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
         keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.invalid/img.jpg' }],
@@ -1464,7 +1476,7 @@ async function epicRoutes(ctx, st, { paid, local, gate, base, limit = false, lim
     }
     if (local?.page && u.pathname.startsWith('/store/purchase')) {
       return route.fulfill(html(`<div id="purchase-app-root"><h1>Checkout</h1><div><span>A</span><span>EUR4CK94X</span></div>
-        <div><span>Hollow Lantern</span><span>${local.page}</span></div><p>This is free. Add it to your library to get started.</p>
+        <div><span>${title}</span><span>${local.page}</span></div><p>This is free. Add it to your library to get started.</p>
         <p>You may also like: Bloons TD 6, WRC 10</p><button id="po">${local.add}</button>
         <p><span>Session ID</span><span>: a725ffbdce03ad6d</span></p><p><span>IP Address</span><span>: 10.20.30.40</span></p></div>
         <script>document.getElementById('po').onclick = () => { fetch('/__fgc/ordered'); setTimeout(() => {

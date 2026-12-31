@@ -155,9 +155,11 @@ FGC.run(async (task) => {
     `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*(?:${CODE}(?!\\p{L})|円|元|원)` +
     `|(\\d[\\d.,'\\s]*[.,]\\d{2})(?![\\d.,]))`, 'gu');
   // Epic's checkout also shows your IP address, which can look like an amount ("10.20.30.40"),
-  // and the game's title, which can hold any number.
+  // and the game's title, which can hold any number. A title without letters stays in: taking the
+  // "9" of a game called "9" out of "$9.99" would hide its price.
   const IP = /(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])/g;
-  const title = (task.item?.title || '').replace(/\s+/g, ' ').trim();
+  const fullTitle = (task.item?.title || '').replace(/\s+/g, ' ').trim();
+  const title = /\p{L}/u.test(fullTitle) ? fullTitle : '';
   const withoutTitle = (s) => (title ? s.replace(/\s+/g, ' ').split(title).join(' | ') : s);
   const amountsIn = (s) => [...digits(withoutTitle(s || '')).replace(IP, ' | ').matchAll(AMOUNT)]
     .map((m) => ({ off: !!(m[1] || m[2] || m[4]), value: Number((m[3] || m[5] || m[6] || m[7] || m[8]).replace(/\D/g, '')) }));

@@ -60,6 +60,7 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 **Notifications**
 * When games are claimed or a code is ready, and optionally when new free games appear.
 * When a store needs a login, or a page needs you (a captcha, an age or parental-PIN gate, or Amazon account linking).
+* Click a notification to go to what it is about: the login page, the waiting tab, the game's page or the popup.
 
 **Reliability**
 * Epic claims are spaced 30–90 s apart, with at most 3 orders in 5 minutes (optional), which avoids most security checks.
