@@ -12,6 +12,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Changed
 - For maintainers: a Chrome build that isn't a version's own tagged commit adds its commit to the version's name, such as "2.6.0 (1a2b3c4)". Release builds keep the plain name.
+- For maintainers: Epic's own button labels in the store's languages, read from its pages, with the ones we don't know yet ([research](docs/research/epic-labels.md)). Nothing in the extension changes yet.
 
 ## [2.6.0] — 2027-01-01
 
