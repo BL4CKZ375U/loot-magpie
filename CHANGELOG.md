@@ -7,8 +7,26 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.7.0] — 2027-01-01
+
+### Fixed
+- Epic in Arabic and Thai: the "Get" button is recognised, so games can be claimed there. The words match Epic's real pages; a whole claim in those languages was only tried on copies of them. ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
+- Epic: prices written as "20 US$", with Arabic or Thai digits, or in currencies such as "د.ك." now count as prices in the checkout. Before, such an amount was overlooked when the word for "Total" wasn't known either, and the order could count as free. The same goes for an amount written right after a word, as in "価格2000円". We know of no such order. ([#118](https://github.com/BL4CKZ375U/loot-magpie/issues/118))
+- Epic: "not logged in" is reported only when it lasts. Epic's page can say so for a while when it only has to renew your login. The claim now waits up to 20 seconds, loads the page once more, and only then pauses Epic. Before, 5 seconds were enough to stop Epic for 12 hours. Tested on copies of Epic's page. ([#121](https://github.com/BL4CKZ375U/loot-magpie/issues/121))
+- Epic in Spanish (Spain), Italian, Korean and Traditional Chinese: a page that says the game isn't sold in your region is understood. Before, the claim asked you to answer that page and waited up to 10 minutes. ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
+- Epic: an add-on whose page says it needs the base game is shown as such, instead of as 'No "Get" button'. ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
+- Epic: a checkout that ends without an order, and a finished order, are now recognised in all 16 of Epic's languages, with the words from its product pages. ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
+
+### Added
+- Settings and **Copy diagnostics** say when the extension was loaded by hand instead of installed from a store. Both copies used to look the same in a problem report. ([#116](https://github.com/BL4CKZ375U/loot-magpie/issues/116))
+- Website: a page on claiming Prime Gaming's free games automatically: setting it up, linking Epic, and redeeming the codes. ([#119](https://github.com/BL4CKZ375U/loot-magpie/issues/119))
+
 ### Changed
 - All work is now tracked in [GitHub issues](https://github.com/BL4CKZ375U/loot-magpie/issues?q=is%3Aissue): what's planned, what's being fixed, and everything done since the first version. For maintainers: `tools/issue.mjs` opens issues, and a commit check asks for the issue's number. ([#140](https://github.com/BL4CKZ375U/loot-magpie/issues/140))
+- Privacy policy: says that IndieGala's security token can come from its `csrftoken` cookie, as it already said for Steam. What the extension reads hasn't changed. ([#120](https://github.com/BL4CKZ375U/loot-magpie/issues/120))
+- For maintainers: a Chrome build that isn't a version's own tagged commit adds its commit to the version's name, such as "2.6.0 (1a2b3c4)". Release builds keep the plain name. ([#116](https://github.com/BL4CKZ375U/loot-magpie/issues/116))
+- For maintainers: Epic's own button labels in the store's languages, read from its pages, with the ones 2.6.0 doesn't know ([research](docs/research/epic-labels.md)). ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
+- For maintainers: the tests use Epic's product page and checkout as they have been since October 2026, and the new `tests/epic-texts.cjs` runs Epic's own words in 16 languages and many ways of writing a price through the real script. ([#117](https://github.com/BL4CKZ375U/loot-magpie/issues/117))
 
 ## [2.7.0-rc.1] — 2027-01-01
 
