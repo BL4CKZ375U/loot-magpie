@@ -10,7 +10,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
 - [x] Chrome Web Store: 2.0.1 approved, [listing](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik) public
-- [x] Firefox Add-ons: 2.5.0 approved, [listing](https://addons.mozilla.org/firefox/addon/loot-magpie/) public
+- [x] Firefox Add-ons: 2.6.0 approved, [listing](https://addons.mozilla.org/firefox/addon/loot-magpie/) public
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub releases `v2.0.1` and `v2.1.0`
 - [x] Save the store API keys as repo secrets, so releases from 2.1.0 on reach the stores automatically
