@@ -1753,6 +1753,17 @@
    ],
    "milestone": "2.8.0",
    "body": "Adding `?lang=` to a product page's address shows it in that language, for example https://store.epicgames.com/p/payday-3?lang=ar-AR (also `th`, `ko`, `de` …). The extension opens its claim tabs in English, so such a claim can't be tried yet.\n\nSeen that way on 1 January 2027: the \"Get\" button in Arabic (اقتناء), Thai (ดาวน์โหลด) and Korean (받기) is what the extension looks for.\n\n**Done when**\n- a test build can open Epic's claim tabs in a chosen language; public builds can't, and the release refuses such a build\n- docs/TESTING.md says how\n- one real claim worked in Arabic or Thai, with the checkout in that language too"
+  },
+  {
+   "id": "clicking-a-notification-opens-the-popup-as-a-bare-page-in-a",
+   "title": "Clicking a notification opens the popup as a bare page in a corner",
+   "labels": [
+    "bug",
+    "area: notifications",
+    "area: popup"
+   ],
+   "milestone": "2.8.0",
+   "body": "Seen in Chrome on Windows with 2.7.0-rc.1, for the wheel's prize and for claimed games: the click opens the popup's page in a tab. It is a narrow column in the top left corner of an empty page, always on \"Free Games\", so what the notification was about isn't shown.\n\nThat page is the fallback for when the browser refuses to open the real popup. Chrome refuses when none of its windows is in front, which is usual when you click a notification on the desktop. That is the likely cause; still to be confirmed.\n\n**Done when**\n- a browser window is brought to the front first and the real popup opens there, wherever the browser allows it\n- otherwise the page in a tab looks like a page: in the middle, with a sensible width and height\n- the click leads to what the notification was about: claimed games to \"Claimed\", codes to the codes, new games to \"Free Games\"; the wheel's prize to where it can be seen\n- a second click uses the page that is already open instead of opening another\n- tried for real with Chrome in the background, not only in tests"
   }
  ]
 }
