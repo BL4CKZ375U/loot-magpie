@@ -1764,6 +1764,16 @@
    ],
    "milestone": "2.8.0",
    "body": "Seen in Chrome on Windows with 2.7.0-rc.1, for the wheel's prize and for claimed games: the click opens the popup's page in a tab. It is a narrow column in the top left corner of an empty page, always on \"Free Games\", so what the notification was about isn't shown.\n\nThat page is the fallback for when the browser refuses to open the real popup. Chrome refuses when none of its windows is in front, which is usual when you click a notification on the desktop. That is the likely cause; still to be confirmed.\n\n**Done when**\n- a browser window is brought to the front first and the real popup opens there, wherever the browser allows it\n- otherwise the page in a tab looks like a page: in the middle, with a sensible width and height\n- the click leads to what the notification was about: claimed games to \"Claimed\", codes to the codes, new games to \"Free Games\"; the wheel's prize to where it can be seen\n- a second click uses the page that is already open instead of opening another\n- tried for real with Chrome in the background, not only in tests"
+  },
+  {
+   "id": "website-both-stores-have-2-7-0",
+   "title": "Website: both stores have 2.7.0",
+   "labels": [
+    "documentation",
+    "area: website"
+   ],
+   "milestone": "2.8.0",
+   "body": "Chrome and Firefox approved 2.7.0 on 1 January 2027. The website still says that the Chrome Web Store has 2.6.0, and so does the roadmap for Firefox."
   }
  ]
 }
