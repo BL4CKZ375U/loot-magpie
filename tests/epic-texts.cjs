@@ -126,6 +126,7 @@ const check = (name, ok, seen) => {
     'US$13.99*', '$13,99*', '13,99 USD*', '13,99 $US*', 'USD 13.99*', 'US$ 13,99*', '13,99 $*', // seen on Epic's pages
     '20 US$', '20 $US', '20 CA$', '20 AU$', '20 SAR', '٢٠ US$', '١٩٫٩٩ US$', '\u200f١٬٩١٩٫٩٩\u00a0US$', '\u200f١٩٫٩٩\u00a0ر.س.\u200f', '\u200f٢٠\u00a0ج.م.\u200f',
     '\u200f١٫٥٠٠\u00a0د.ك.\u200f', '\u200f1.500\u00a0د.ك.\u200f', '\u200f20\u00a0د.ج.\u200f', '٢٠ ر.س', '\u200f\u06f2\u06f0\u00a0ر.س', '฿599.00', '599 บาท', '฿599', '๕๙๙ บาท', '฿๕๙๙.๐๐',
+    '20 US$ 0 US$', '20 \u200fUS$', '20 US\u200f$', 'ر.\u200fس ٢٠',
   ];
   for (const price of PRICES) {
     for (const [lang, add] of [['en', 'Add to Library'], ['ar', 'أضف إلى المكتبة'], ['th', 'เพิ่มไปยังไลบรารี']]) {
@@ -134,6 +135,13 @@ const check = (name, ok, seen) => {
       r = await run({ frame: true, total: ['Total', price], buttons: [add] });
       check(`${lang}: "${price}" as the total isn't free`, !r.clicked.length, r);
     }
+  }
+  // An amount right after a word, with nothing or only a direction mark between them.
+  for (const price of [
+    'Blirp\u200f20 SAR', 'المبلغ\u200f٢٠ ر.س', 'السعر٢٠ ر.س', 'ราคา599 บาท', 'ราคา๕๙๙บาท', 'ราคา20 US$', 'ราคาUSD 20', '価格2000円', '价格128元', '가격20000원',
+  ]) {
+    const r = await run({ frame: true, body: price, buttons: ['Add to Library'] });
+    check(`"${price}" isn't free`, !r.clicked.length, r);
   }
   for (const zero of ['$0.00', '0,00 €', '٠٫٠٠ US$', '\u200f٠٫٠٠\u00a0ر.س.\u200f', '฿0.00', 'US$0.00']) {
     const r = await run({ frame: true, total: ['Total', zero], buttons: ['Add to Library'], seconds: 10 });
@@ -146,6 +154,10 @@ const check = (name, ok, seen) => {
     check('a number in a name before a zero price', r.clicked[0] === 'Add to Library', r);
     const n = await run({ frame: true, body: 'You may also like: WRC 10 US$0.00. IP 10.20.30.40', buttons: ['Add to Library'], seconds: 15 });
     check('a number in a name isn\'t a price', n.clicked[0] === 'Add to Library', n);
+    for (const body of ['BL4CK 7', 'Player2 SAR', 'Игрок7 руб', 'أضف إلى المكتبة. في 20 لعبة']) {
+      const m = await run({ frame: true, body, buttons: ['Add to Library'], seconds: 15 });
+      check(`no price in "${body}"`, m.clicked[0] === 'Add to Library', m);
+    }
   }
 
   // A gate about age, with the word for the region in it: the user is asked, nothing is decided.

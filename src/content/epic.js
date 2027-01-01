@@ -137,15 +137,15 @@ FGC.run(async (task) => {
 
   /* ---------------------------------------------------------- checkout */
   // Arabic, Persian, Thai and full-width digits read as 0-9, and Arabic separators as "." and ",",
-  // so a price written with them still counts as a price. Invisible direction marks go.
-  const digits = (s) => s
+  // so a price written with them still counts as a price. Invisible direction marks become `mark`.
+  const digits = (s, mark = '') => s
     .replace(/[\u0660-\u0669\u06f0-\u06f9\u0e50-\u0e59\uff10-\uff19]/g, (d) => {
       const code = d.charCodeAt(0);
       return String(code - [0x660, 0x6f0, 0xe50, 0xff10].findLast((zero) => zero <= code));
     })
     .replace(/\u066b/g, '.')
     .replace(/\u066c/g, ',')
-    .replace(/[\u200e\u200f\u061c]/g, '');
+    .replace(/[\u200e\u200f\u061c]/g, mark);
   // The value next to a "Total" label: its own row first, then `levels` up.
   const totalRow = (el, levels = 2) => {
     for (let node = el.parentElement, i = 0; node && i < levels; node = node.parentElement, i++) {
@@ -180,14 +180,18 @@ FGC.run(async (task) => {
   // Every amount of money in the checkout, also in a folded-up order summary: with a currency
   // sign or a known currency code, or written with two decimals. Too much counted here only makes
   // the check stricter, but names must not count: "BL4CK" isn't 4 BL, and "Bloons TD 6" isn't 6 TD.
-  const CODE = `(?:${Intl.supportedValuesOf('currency').join('|')}|TL|RM|R[ps]|SFr|Fr|SR|QR|DH|KD|BD|[Kk]r|K[Čč]|zł|Ft|[Ll]ei|руб|р\\.|บาท|[\\u0621-\\u064a]{1,2}\\.\\s?[\\u0621-\\u064a]{1,2})`;
+  const CODES = `(?:${Intl.supportedValuesOf('currency').join('|')}|TL|RM|R[ps]|SFr|Fr|SR|QR|DH|KD|BD|[Kk]r|K[Čč]|zł|Ft|[Ll]ei|руб|р\\.|บาท)`;
+  const ARABIC_CODE = '[\\u0621-\\u064a]{1,2}\\.\\s?[\\u0621-\\u064a]{1,2}';
+  const CODE = `(?:${CODES}|${ARABIC_CODE})`;
+  // What makes the next number part of a name. Other scripts write an amount right after a word.
+  const IN_NAME = '(?<![\\p{Script=Latin}\\p{Script=Cyrillic}\\p{N}_])';
   const NUMBER = "(\\d[\\d.,'\\s]*)";
   const AMOUNT = new RegExp(
     `([-−–]\\s*)?(?:\\p{Sc}\\s*([-−–]\\s*)?${NUMBER}` +
-    `|(?<![\\p{L}\\p{N}_])${CODE}\\.?\\s*([-−–]\\s*)?${NUMBER}(?![\\p{L}\\p{N}_])` +
+    `|(?:${IN_NAME}${CODES}|(?<![\\p{L}\\p{N}_])${ARABIC_CODE})\\.?\\s*([-−–]\\s*)?${NUMBER}(?![\\p{L}\\p{N}_])` +
     `|${NUMBER}\\s*\\p{Sc}` +
-    `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*[A-Z]{1,3}\\p{Sc}(?!\\s*\\d)` + // "20 US$", but not the 10 of "WRC 10 US$0.00"
-    `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*(?:${CODE}(?!\\p{L})|円|元|원)` +
+    `|${IN_NAME}${NUMBER}\\s*[A-Z]{1,3}\\p{Sc}(?!\\d)` + // "20 US$", but not the 10 of "WRC 10 US$0.00"
+    `|${IN_NAME}${NUMBER}\\s*(?:${CODE}(?!\\p{L})|円|元|원)` +
     `|(\\d[\\d.,'\\s]*[.,]\\d{2})(?![\\d.,]))`, 'gu');
   // Epic's checkout also shows your IP address, which can look like an amount ("10.20.30.40"),
   // and the game's title, which can hold any number. A title without letters stays in: taking the
@@ -196,7 +200,8 @@ FGC.run(async (task) => {
   const fullTitle = (task.item?.title || '').replace(/\s+/g, ' ').trim();
   const title = /\p{L}/u.test(fullTitle) ? fullTitle : '';
   const withoutTitle = (s) => (title ? s.replace(/\s+/g, ' ').split(title).join(' | ') : s);
-  const amountsIn = (s) => [...digits(withoutTitle(s || '')).replace(IP, ' | ').matchAll(AMOUNT)]
+  // Read twice: a direction mark can stand inside an amount, or be all there is between it and a word.
+  const amountsIn = (s) => ['', ' '].flatMap((mark) => [...digits(withoutTitle(s || ''), mark).replace(IP, ' | ').matchAll(AMOUNT)])
     .map((m) => ({ off: !!(m[1] || m[2] || m[4]), value: Number((m[3] || m[5] || m[6] || m[7] || m[8] || m[9]).replace(/\D/g, '')) }));
   function amounts() {
     const found = [];
