@@ -1,0 +1,1858 @@
+{
+ "labels": {
+  "bug": {
+   "color": "d73a4a",
+   "description": "Something isn't working"
+  },
+  "feature": {
+   "color": "0e8a16",
+   "description": "Something new"
+  },
+  "enhancement": {
+   "color": "a2eeef",
+   "description": "Something that exists, made better"
+  },
+  "security": {
+   "color": "b60205",
+   "description": "Money, accounts, permissions or privacy"
+  },
+  "documentation": {
+   "color": "0075ca",
+   "description": "Texts for users and contributors"
+  },
+  "maintenance": {
+   "color": "cfd3d7",
+   "description": "Tests, builds, releases and other work behind the scenes"
+  },
+  "research": {
+   "color": "d4c5f9",
+   "description": "Finding out before building"
+  },
+  "help wanted": {
+   "color": "008672",
+   "description": "Extra attention is needed"
+  },
+  "good first issue": {
+   "color": "7057ff",
+   "description": "Good for newcomers"
+  },
+  "needs real claim": {
+   "color": "fbca04",
+   "description": "Done only after a real claim with this code"
+  },
+  "needs check": {
+   "color": "fbca04",
+   "description": "Not clear yet whether it is a problem"
+  },
+  "on hold": {
+   "color": "e4e669",
+   "description": "Not now; the issue says why"
+  },
+  "store: epic": {
+   "color": "1d76db",
+   "description": "Epic"
+  },
+  "store: steam": {
+   "color": "1d76db",
+   "description": "Steam"
+  },
+  "store: gog": {
+   "color": "1d76db",
+   "description": "GOG"
+  },
+  "store: indiegala": {
+   "color": "1d76db",
+   "description": "IndieGala"
+  },
+  "store: itch.io": {
+   "color": "1d76db",
+   "description": "itch.io"
+  },
+  "store: stove": {
+   "color": "1d76db",
+   "description": "STOVE"
+  },
+  "store: prime": {
+   "color": "1d76db",
+   "description": "Prime Gaming"
+  },
+  "store: fab": {
+   "color": "1d76db",
+   "description": "Fab"
+  },
+  "store: other": {
+   "color": "1d76db",
+   "description": "Stores that are only listed"
+  },
+  "area: claiming": {
+   "color": "5319e7",
+   "description": "Claim tabs, checkouts and the library check"
+  },
+  "area: popup": {
+   "color": "5319e7",
+   "description": "The popup"
+  },
+  "area: settings": {
+   "color": "5319e7",
+   "description": "Settings and defaults"
+  },
+  "area: notifications": {
+   "color": "5319e7",
+   "description": "Notifications and the badge"
+  },
+  "area: schedule": {
+   "color": "5319e7",
+   "description": "When checks run"
+  },
+  "area: diagnostics": {
+   "color": "5319e7",
+   "description": "Activity log and problem reports"
+  },
+  "area: translations": {
+   "color": "5319e7",
+   "description": "Languages"
+  },
+  "area: privacy": {
+   "color": "5319e7",
+   "description": "Data, permissions and network access"
+  },
+  "area: tests": {
+   "color": "5319e7",
+   "description": "Automated and live tests"
+  },
+  "area: build": {
+   "color": "5319e7",
+   "description": "Building the extension"
+  },
+  "area: release": {
+   "color": "5319e7",
+   "description": "Publishing versions"
+  },
+  "area: store listing": {
+   "color": "5319e7",
+   "description": "The pages in the browser stores"
+  },
+  "area: website": {
+   "color": "5319e7",
+   "description": "The website"
+  },
+  "area: brand": {
+   "color": "5319e7",
+   "description": "Name and logo"
+  },
+  "area: project": {
+   "color": "5319e7",
+   "description": "How this repository is run"
+  },
+  "area: platforms": {
+   "color": "5319e7",
+   "description": "Other browsers and devices"
+  }
+ },
+ "milestones": {
+  "2.0.0": {
+   "state": "closed",
+   "description": "Went out as part of 2.0.1"
+  },
+  "2.0.1": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1"
+  },
+  "2.1.0": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0"
+  },
+  "2.2.1": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.1"
+  },
+  "2.2.2": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.2"
+  },
+  "2.2.3": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.3"
+  },
+  "2.3.0": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.3.0"
+  },
+  "2.4.0": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0"
+  },
+  "2.5.0": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0"
+  },
+  "2.6.0": {
+   "state": "closed",
+   "description": "https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0"
+  },
+  "2.7.0": {
+   "state": "open",
+   "description": "Epic in more languages, and fewer false \"not logged in\""
+  },
+  "2.8.0": {
+   "state": "open",
+   "description": "Fab in the EU, and small things in the popup"
+  }
+ },
+ "issues": [
+  {
+   "id": "first-version-claim-free-games-from-five-stores-on-a-schedul",
+   "title": "First version: claim free games from five stores on a schedule",
+   "labels": [
+    "feature",
+    "area: claiming",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "A Chrome and Firefox extension that claims free games on Epic, Steam, GOG, IndieGala and Prime Gaming, with a schedule, a Steam review filter, and a popup with history and settings. Never published as 1.0.0.\n\nPart of 2.0.0. Commit: [`08c1b1c`](https://github.com/BL4CKZ375U/loot-magpie/commit/08c1b1cec4eab621b9e8532344f1ff881f483c53)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T00:58:47Z",
+   "closed": "2026-12-20T00:58:47Z"
+  },
+  {
+   "id": "fab-claim-the-limited-time-free-unreal-engine-assets",
+   "title": "Fab: claim the limited-time free Unreal Engine assets",
+   "labels": [
+    "feature",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "Fab as a store of its own, with the personal licence.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "other-stores-list-giveaways-on-ubisoft-battle-net-ea-and-mor",
+   "title": "Other stores: list giveaways on Ubisoft, Battle.net, EA and more",
+   "labels": [
+    "feature",
+    "store: other"
+   ],
+   "milestone": "2.0.0",
+   "body": "A list with links from GamerPower's public feed. These games are claimed by hand.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "epic-100-off-sales-and-the-weekly-mobile-games",
+   "title": "Epic: 100%-off sales and the weekly mobile games",
+   "labels": [
+    "feature",
+    "store: epic"
+   ],
+   "milestone": "2.0.0",
+   "body": "Also claims paid games that are 100% off outside the weekly giveaway and, as an option, the weekly Android and iOS games.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "prime-gaming-support-amazon-luna-and-choose-where-games-go",
+   "title": "Prime Gaming: support Amazon Luna and choose where games go",
+   "labels": [
+    "feature",
+    "store: prime"
+   ],
+   "milestone": "2.0.0",
+   "body": "Prime Gaming moved to Luna. Regional sites work too, you choose which kinds of games are claimed, and codes for other stores are saved.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "schedules-list-only-mode-and-an-ignore-list",
+   "title": "Schedules, list-only mode and an ignore list",
+   "labels": [
+    "feature",
+    "area: schedule"
+   ],
+   "milestone": "2.0.0",
+   "body": "Checks every 1, 3, 6 or 12 hours, daily at a chosen hour, at browser start or by hand. Games can be listed without claiming, and ignored for good.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "steam-filters-for-reviews-adult-content-and-generative-ai",
+   "title": "Steam: filters for reviews, adult content and generative AI",
+   "labels": [
+    "feature",
+    "store: steam"
+   ],
+   "milestone": "2.0.0",
+   "body": "A minimum share of positive reviews and number of reviews, and switches for adult content, games that disclose generative AI, DLC and soundtracks.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "popup-claim-history-with-search-and-csv-export-and-codes-to",
+   "title": "Popup: claim history with search and CSV export, and codes to redeem",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "A Claimed tab grouped by month, a box with codes to copy or redeem, and an activity log with Copy diagnostics, which goes to the clipboard only.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "gog-turn-off-marketing-emails-after-a-claim",
+   "title": "GOG: turn off marketing emails after a claim",
+   "labels": [
+    "feature",
+    "store: gog"
+   ],
+   "milestone": "2.0.0",
+   "body": "GOG switches its marketing emails on when you claim a giveaway. The extension can switch them off again.\n\nPart of 2.0.0. Commit: [`dfe5daf`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfe5daf3327b7781ca758b4db02c21a3179bd395)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:21:36Z",
+   "closed": "2026-12-20T01:21:36Z"
+  },
+  {
+   "id": "lock-network-access-to-the-stores-only",
+   "title": "Lock network access to the stores only",
+   "labels": [
+    "security",
+    "area: privacy"
+   ],
+   "milestone": "2.0.0",
+   "body": "A Content-Security-Policy lets the extension connect to store sites only. Background requests carry no cookies or referrer, except the checks of your own library, and page scripts can only contact the page they run on.\n\nPart of 2.0.0. Commit: [`04afdac`](https://github.com/BL4CKZ375U/loot-magpie/commit/04afdacf99a49ffebdc8a7a25fb7bd599e364702)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:38:23Z",
+   "closed": "2026-12-20T01:38:23Z"
+  },
+  {
+   "id": "never-confirm-a-checkout-that-costs-money",
+   "title": "Never confirm a checkout that costs money",
+   "labels": [
+    "security",
+    "area: claiming"
+   ],
+   "milestone": "2.0.0",
+   "body": "An Epic checkout with a total above zero is refused and shown as \"Not free for you\".\n\nPart of 2.0.0. Commit: [`04afdac`](https://github.com/BL4CKZ375U/loot-magpie/commit/04afdacf99a49ffebdc8a7a25fb7bd599e364702)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:38:23Z",
+   "closed": "2026-12-20T01:38:23Z"
+  },
+  {
+   "id": "websites-and-page-scripts-can-t-control-the-extension",
+   "title": "Websites and page scripts can't control the extension",
+   "labels": [
+    "security",
+    "area: privacy"
+   ],
+   "milestone": "2.0.0",
+   "body": "Popup commands are accepted from the popup only, a page script can't act for another tab or store, and results, links and stored data are checked before use.\n\nPart of 2.0.0. Commit: [`04afdac`](https://github.com/BL4CKZ375U/loot-magpie/commit/04afdacf99a49ffebdc8a7a25fb7bd599e364702)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T01:38:23Z",
+   "closed": "2026-12-20T01:38:23Z"
+  },
+  {
+   "id": "steam-reviews-and-end-dates-were-missing",
+   "title": "Steam: reviews and end dates were missing",
+   "labels": [
+    "bug",
+    "store: steam"
+   ],
+   "milestone": "2.0.0",
+   "body": "Steam's lookup for a single game now redirects to the store's front page. Reviews, AI notices and end dates come from one batch lookup instead. A missing app no longer hangs, and the age check is passed.\n\nPart of 2.0.0. Commit: [`45775b5`](https://github.com/BL4CKZ375U/loot-magpie/commit/45775b5b4f05c22e86abe33617414075461f5a01)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T19:16:50Z",
+   "closed": "2026-12-20T19:16:50Z"
+  },
+  {
+   "id": "prime-gaming-being-signed-out-took-over-a-minute-to-notice",
+   "title": "Prime Gaming: being signed out took over a minute to notice",
+   "labels": [
+    "bug",
+    "store: prime"
+   ],
+   "milestone": "2.0.0",
+   "body": "It took about 67 seconds and was still reported as \"ok\". Now it takes about 7, and \"No Prime\" is only reported for signed-in accounts.\n\nPart of 2.0.0. Commit: [`45775b5`](https://github.com/BL4CKZ375U/loot-magpie/commit/45775b5b4f05c22e86abe33617414075461f5a01)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T19:16:50Z",
+   "closed": "2026-12-20T19:16:50Z"
+  },
+  {
+   "id": "indiegala-wrong-product-id-and-a-refused-request-read-as-log",
+   "title": "IndieGala: wrong product id, and a refused request read as \"logged out\"",
+   "labels": [
+    "bug",
+    "store: indiegala"
+   ],
+   "milestone": "2.0.0",
+   "body": "Found in live tests. A freebie that is gone is now reported, and a failed scan no longer empties the list.\n\nPart of 2.0.0. Commit: [`45775b5`](https://github.com/BL4CKZ375U/loot-magpie/commit/45775b5b4f05c22e86abe33617414075461f5a01)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T19:16:50Z",
+   "closed": "2026-12-20T19:16:50Z"
+  },
+  {
+   "id": "bringing-a-claim-tab-to-the-front-changed-the-size-of-the-wi",
+   "title": "Bringing a claim tab to the front changed the size of the window",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.0.0",
+   "body": "The window is no longer un-maximized, and a solved captcha gets time to finish.\n\nPart of 2.0.0. Commit: [`45775b5`](https://github.com/BL4CKZ375U/loot-magpie/commit/45775b5b4f05c22e86abe33617414075461f5a01)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T19:16:50Z",
+   "closed": "2026-12-20T19:16:50Z"
+  },
+  {
+   "id": "fab-the-licence-wasn-t-picked-on-the-real-page",
+   "title": "Fab: the licence wasn't picked on the real page",
+   "labels": [
+    "bug",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "The licence is chosen through Fab's own button. A missing claim button is now a visible failure that is tried again.\n\nPart of 2.0.0. Commit: [`a2abc0c`](https://github.com/BL4CKZ375U/loot-magpie/commit/a2abc0c86f2041619f4ae39c1e94f4a2fd36af9e)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T19:34:47Z",
+   "closed": "2026-12-20T19:34:47Z"
+  },
+  {
+   "id": "chrome-showed-a-warning-about-externally-connectable",
+   "title": "Chrome showed a warning about externally_connectable",
+   "labels": [
+    "bug",
+    "area: build"
+   ],
+   "milestone": "2.0.0",
+   "body": "The empty manifest key is gone. Websites and other extensions still can't message the extension; a test checks this.\n\nPart of 2.0.0. Commit: [`5faeb00`](https://github.com/BL4CKZ375U/loot-magpie/commit/5faeb0008cb6927c53fee71521eef8cfe1d09dac)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T22:04:31Z",
+   "closed": "2026-12-20T22:04:31Z"
+  },
+  {
+   "id": "version-numbers-and-a-changelog-the-build-insists-on",
+   "title": "Version numbers and a changelog the build insists on",
+   "labels": [
+    "maintenance",
+    "area: build"
+   ],
+   "milestone": "2.0.0",
+   "body": "Semantic versions with release candidates. The build stops when the changelog has no entry for the version.\n\nPart of 2.0.0. Commit: [`7af29ec`](https://github.com/BL4CKZ375U/loot-magpie/commit/7af29ec2b1e050af78334c7961de074e28c1a26d)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T22:08:39Z",
+   "closed": "2026-12-20T22:08:39Z"
+  },
+  {
+   "id": "steam-a-licence-steam-refuses-was-retried-again-and-again",
+   "title": "Steam: a licence Steam refuses was retried again and again",
+   "labels": [
+    "bug",
+    "store: steam"
+   ],
+   "milestone": "2.0.0",
+   "body": "Steam's \"Oops, sorry!\" page now marks the game as unavailable, with Steam's own message.\n\nPart of 2.0.0. Commits: [`0ef81a2`](https://github.com/BL4CKZ375U/loot-magpie/commit/0ef81a2d2d680b6661d87ec1c7f90cdfba799b06), [`1e84764`](https://github.com/BL4CKZ375U/loot-magpie/commit/1e8476404e70e1ea0669ebbcd802ac8a99c8e212)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T22:50:51Z",
+   "closed": "2026-12-20T22:51:41Z"
+  },
+  {
+   "id": "fab-free-assets-weren-t-claimed-after-fab-changed-its-checko",
+   "title": "Fab: free assets weren't claimed after Fab changed its checkout",
+   "labels": [
+    "bug",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "Fab sells them as a 100% discount with \"Buy now\" and a checkout frame on fab.com. The claim goes through that checkout and confirms only an order that is free.\n\nPart of 2.0.0. Commits: [`7caeef2`](https://github.com/BL4CKZ375U/loot-magpie/commit/7caeef247c744b31c92784e99059caa3fe9b2cf8), [`33d10c7`](https://github.com/BL4CKZ375U/loot-magpie/commit/33d10c7c8b64451f405c9a5ce2ffe7265a649e52)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T23:05:25Z",
+   "closed": "2026-12-21T00:32:50Z"
+  },
+  {
+   "id": "fab-accept-the-licence-agreement-automatically-as-an-option",
+   "title": "Fab: accept the licence agreement automatically, as an option",
+   "labels": [
+    "feature",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "Fab shows its agreement once per account. Only the required box is ticked, never the ones for news and offers.\n\nPart of 2.0.0. Commits: [`4544026`](https://github.com/BL4CKZ375U/loot-magpie/commit/45440265da98f95f61c7786162bfb2603532557e), [`2d9a1cd`](https://github.com/BL4CKZ375U/loot-magpie/commit/2d9a1cd6e3ca2b7bfe6a95ab70f4ecc200b29b05)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-20T23:16:15Z",
+   "closed": "2026-12-20T23:50:55Z"
+  },
+  {
+   "id": "popup-try-anyway-on-games-marked-as-unavailable",
+   "title": "Popup: \"Try anyway\" on games marked as unavailable",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "The button on a game that is not available or not free now says what it does.\n\nPart of 2.0.0. Commit: [`503544c`](https://github.com/BL4CKZ375U/loot-magpie/commit/503544c843530c9eec4045c141ddfe7ff81b87b7)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T00:40:17Z",
+   "closed": "2026-12-21T00:40:17Z"
+  },
+  {
+   "id": "i-ve-logged-in-continue-checks-one-store-again-right-away",
+   "title": "\"I've logged in, continue\" checks one store again right away",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "Before, the store stayed paused for 12 hours or needed a check of every store.\n\nPart of 2.0.0. Commit: [`0509973`](https://github.com/BL4CKZ375U/loot-magpie/commit/05099732e011e2a882b4140937f5e91f27b43441)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T00:59:45Z",
+   "closed": "2026-12-21T00:59:45Z"
+  },
+  {
+   "id": "fab-assets-already-owned-weren-t-recognised",
+   "title": "Fab: assets already owned weren't recognised",
+   "labels": [
+    "bug",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "The claim failed with \"No free claim button found\". Fab's own data is now asked whether you own the asset.\n\nPart of 2.0.0. Commit: [`480986c`](https://github.com/BL4CKZ375U/loot-magpie/commit/480986ce9b32532326abbd49cf3882452996595a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T01:09:25Z",
+   "closed": "2026-12-21T01:09:25Z"
+  },
+  {
+   "id": "steam-too-many-requests-marked-a-game-as-unavailable",
+   "title": "Steam: \"too many requests\" marked a game as unavailable",
+   "labels": [
+    "bug",
+    "store: steam"
+   ],
+   "milestone": "2.0.0",
+   "body": "It now counts as temporary, and the game is tried again on a later check.\n\nPart of 2.0.0. Commit: [`480986c`](https://github.com/BL4CKZ375U/loot-magpie/commit/480986ce9b32532326abbd49cf3882452996595a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T01:09:25Z",
+   "closed": "2026-12-21T01:09:25Z"
+  },
+  {
+   "id": "fab-a-pause-between-claims-and-patience-after-the-rotation",
+   "title": "Fab: a pause between claims, and patience after the rotation",
+   "labels": [
+    "enhancement",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "A pause of 10 to 25 seconds between claims. New free assets that still show their full price are looked at again later.\n\nPart of 2.0.0. Commit: [`958877d`](https://github.com/BL4CKZ375U/loot-magpie/commit/958877d63070acdd281e9d09d8aec8e081b34756)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T01:30:18Z",
+   "closed": "2026-12-21T01:30:18Z"
+  },
+  {
+   "id": "epic-add-ons-without-their-base-game-were-retried-every-day",
+   "title": "Epic: add-ons without their base game were retried every day",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.0.0",
+   "body": "They are marked \"Not available\" with the reason.\n\nPart of 2.0.0. Commit: [`958877d`](https://github.com/BL4CKZ375U/loot-magpie/commit/958877d63070acdd281e9d09d8aec8e081b34756)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T01:30:18Z",
+   "closed": "2026-12-21T01:30:18Z"
+  },
+  {
+   "id": "closing-a-claim-tab-yourself-no-longer-counts-as-a-failure",
+   "title": "Closing a claim tab yourself no longer counts as a failure",
+   "labels": [
+    "enhancement",
+    "area: claiming"
+   ],
+   "milestone": "2.0.0",
+   "body": "Before, three closed tabs meant waiting a day.\n\nPart of 2.0.0. Commit: [`958877d`](https://github.com/BL4CKZ375U/loot-magpie/commit/958877d63070acdd281e9d09d8aec8e081b34756)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-21T01:30:18Z",
+   "closed": "2026-12-21T01:30:18Z"
+  },
+  {
+   "id": "indiegala-reported-as-logged-out-while-signed-in",
+   "title": "IndieGala: reported as logged out while signed in",
+   "labels": [
+    "bug",
+    "store: indiegala"
+   ],
+   "milestone": "2.0.0",
+   "body": "The page's own login flag is trusted now, and the page is loaded once more before giving up.\n\nPart of 2.0.0. Commit: [`4cffb53`](https://github.com/BL4CKZ375U/loot-magpie/commit/4cffb53a615a01b4e77ed18dd28c2f57d819183e)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T09:47:16Z",
+   "closed": "2026-12-23T09:47:16Z"
+  },
+  {
+   "id": "fab-a-captcha-in-the-checkout-went-unnoticed",
+   "title": "Fab: a captcha in the checkout went unnoticed",
+   "labels": [
+    "bug",
+    "store: fab"
+   ],
+   "milestone": "2.0.0",
+   "body": "The order button was pressed every 10 seconds until time ran out. Now the tab comes to the front and waits for you.\n\nPart of 2.0.0. Commit: [`4cffb53`](https://github.com/BL4CKZ375U/loot-magpie/commit/4cffb53a615a01b4e77ed18dd28c2f57d819183e)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T09:47:16Z",
+   "closed": "2026-12-23T09:47:16Z"
+  },
+  {
+   "id": "log-lines-written-at-the-same-moment-got-lost",
+   "title": "Log lines written at the same moment got lost",
+   "labels": [
+    "bug",
+    "area: diagnostics"
+   ],
+   "milestone": "2.0.0",
+   "body": "They are now written one at a time.\n\nPart of 2.0.0. Commit: [`4cffb53`](https://github.com/BL4CKZ375U/loot-magpie/commit/4cffb53a615a01b4e77ed18dd28c2f57d819183e)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T09:47:16Z",
+   "closed": "2026-12-23T09:47:16Z"
+  },
+  {
+   "id": "tests-in-the-repo-run-on-github-for-every-push",
+   "title": "Tests in the repo, run on GitHub for every push",
+   "labels": [
+    "maintenance",
+    "area: tests"
+   ],
+   "milestone": "2.0.0",
+   "body": "End-to-end scenarios against copies of store pages, security checks, ESLint, type checking and Mozilla's add-on linter.\n\nPart of 2.0.0. Commits: [`da10606`](https://github.com/BL4CKZ375U/loot-magpie/commit/da106066de0c1bec870bf4598b89348b974cf6cb), [`e9a628c`](https://github.com/BL4CKZ375U/loot-magpie/commit/e9a628cfe25be5a81354424fcd496dd6e538b1f4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T10:21:13Z",
+   "closed": "2026-12-23T11:47:20Z"
+  },
+  {
+   "id": "look-up-all-stores-at-the-same-time",
+   "title": "Look up all stores at the same time",
+   "labels": [
+    "enhancement",
+    "area: schedule"
+   ],
+   "milestone": "2.0.0",
+   "body": "A check no longer waits for one store before asking the next. Claims still happen one by one.\n\nPart of 2.0.0. Commit: [`e9a628c`](https://github.com/BL4CKZ375U/loot-magpie/commit/e9a628cfe25be5a81354424fcd496dd6e538b1f4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T11:47:20Z",
+   "closed": "2026-12-23T11:47:20Z"
+  },
+  {
+   "id": "keep-claim-tabs-loaded-when-chrome-saves-memory",
+   "title": "Keep claim tabs loaded when Chrome saves memory",
+   "labels": [
+    "enhancement",
+    "area: claiming"
+   ],
+   "milestone": "2.0.0",
+   "body": "Chrome's Memory Saver could unload a tab in the middle of a claim.\n\nPart of 2.0.0. Commit: [`e9a628c`](https://github.com/BL4CKZ375U/loot-magpie/commit/e9a628cfe25be5a81354424fcd496dd6e538b1f4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T11:47:20Z",
+   "closed": "2026-12-23T11:47:20Z"
+  },
+  {
+   "id": "a-claim-could-hang-for-two-minutes-with-a-blank-tab",
+   "title": "A claim could hang for two minutes with a blank tab",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.0.0",
+   "body": "On a slow computer the blank page could cancel the store page. The tab is now sent to the store again.\n\nPart of 2.0.0. Commit: [`2fb0a21`](https://github.com/BL4CKZ375U/loot-magpie/commit/2fb0a214897da0def3d358eba22969776f891cdf)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T12:33:21Z",
+   "closed": "2026-12-23T12:33:21Z"
+  },
+  {
+   "id": "one-allow-all-for-access-to-every-store",
+   "title": "One \"Allow all\" for access to every store",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "Before, the browser's question closed the popup for every single store.\n\nPart of 2.0.0. Commit: [`8e26302`](https://github.com/BL4CKZ375U/loot-magpie/commit/8e2630299e2efb909c00f0d3feb592aede03ff5c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:03:16Z",
+   "closed": "2026-12-23T14:03:16Z"
+  },
+  {
+   "id": "a-live-countdown-for-the-pause-between-claims",
+   "title": "A live countdown for the pause between claims",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "\"Waiting 69 s before the next Epic claim\" now counts down.\n\nPart of 2.0.0. Commit: [`8e26302`](https://github.com/BL4CKZ375U/loot-magpie/commit/8e2630299e2efb909c00f0d3feb592aede03ff5c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:03:16Z",
+   "closed": "2026-12-23T14:03:16Z"
+  },
+  {
+   "id": "show-each-store-s-games-as-soon-as-they-are-found",
+   "title": "Show each store's games as soon as they are found",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "Lists appear within seconds instead of when that store's turn to claim comes.\n\nPart of 2.0.0. Commit: [`8d8622e`](https://github.com/BL4CKZ375U/loot-magpie/commit/8d8622e36fe792c03bf6a9a4e532a0bb59f7b732)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:12:16Z",
+   "closed": "2026-12-23T14:12:16Z"
+  },
+  {
+   "id": "move-claimed-games-to-a-done-section",
+   "title": "Move claimed games to a \"Done\" section",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "\"Free now\" shows only what is left to do.\n\nPart of 2.0.0. Commit: [`82abc8d`](https://github.com/BL4CKZ375U/loot-magpie/commit/82abc8ddedae5d94c6a191a4d8dace02cfba3145)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:27:54Z",
+   "closed": "2026-12-23T14:27:54Z"
+  },
+  {
+   "id": "settings-showed-the-word-null-under-stores",
+   "title": "Settings showed the word \"null\" under Stores",
+   "labels": [
+    "bug",
+    "area: popup"
+   ],
+   "milestone": "2.0.0",
+   "body": "It appeared once every switched-on store had access.\n\nPart of 2.0.0. Commit: [`d42ae64`](https://github.com/BL4CKZ375U/loot-magpie/commit/d42ae646458b1aed2a3e17b17892be2f1a03f25b)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:56:40Z",
+   "closed": "2026-12-23T14:56:40Z"
+  },
+  {
+   "id": "store-listing-texts-pictures-and-the-mit-licence",
+   "title": "Store listing texts, pictures and the MIT licence",
+   "labels": [
+    "documentation",
+    "area: store listing"
+   ],
+   "milestone": "2.0.0",
+   "body": "With a guide for publishing in both stores.\n\nPart of 2.0.0. Commit: [`d42ae64`](https://github.com/BL4CKZ375U/loot-magpie/commit/d42ae646458b1aed2a3e17b17892be2f1a03f25b)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:56:40Z",
+   "closed": "2026-12-23T14:56:40Z"
+  },
+  {
+   "id": "releases-that-reach-github-and-both-browser-stores-by-themse",
+   "title": "Releases that reach GitHub and both browser stores by themselves",
+   "labels": [
+    "maintenance",
+    "area: release"
+   ],
+   "milestone": "2.0.0",
+   "body": "A version tag runs every check, creates the GitHub release and submits it to the Chrome Web Store and Firefox Add-ons. It can be started by hand too.\n\nPart of 2.0.0. Commits: [`d42ae64`](https://github.com/BL4CKZ375U/loot-magpie/commit/d42ae646458b1aed2a3e17b17892be2f1a03f25b), [`3abbec5`](https://github.com/BL4CKZ375U/loot-magpie/commit/3abbec500ec0800cc49c7baf52e31cfa7675b5fe), [`69f7e36`](https://github.com/BL4CKZ375U/loot-magpie/commit/69f7e36150642d5324eb2b410226db1730f684b9), [`38bb3bb`](https://github.com/BL4CKZ375U/loot-magpie/commit/38bb3bbbf7af4cad9f34ca2b8edebfe6a1a2baee)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T14:56:40Z",
+   "closed": "2026-12-23T20:09:31Z"
+  },
+  {
+   "id": "ask-before-claiming-automatically",
+   "title": "Ask before claiming automatically",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.0.1",
+   "body": "New installs only list games at first. The popup asks once whether to claim them, with \"Not now\" and \"Don't ask again\".\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`eca668c`](https://github.com/BL4CKZ375U/loot-magpie/commit/eca668c82f1d9e97de50a2b7a96aa5f6bbe2d723)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T15:58:57Z",
+   "closed": "2026-12-23T15:58:57Z"
+  },
+  {
+   "id": "safer-defaults-for-new-installs",
+   "title": "Safer defaults for new installs",
+   "labels": [
+    "enhancement",
+    "area: settings"
+   ],
+   "milestone": "2.0.1",
+   "body": "Claiming automatically starts off, Steam's filters start on, and GOG's marketing emails are switched off after a claim. Existing installs keep their settings.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`eca668c`](https://github.com/BL4CKZ375U/loot-magpie/commit/eca668c82f1d9e97de50a2b7a96aa5f6bbe2d723)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T15:58:57Z",
+   "closed": "2026-12-23T15:58:57Z"
+  },
+  {
+   "id": "store-icon-with-the-padding-chrome-asks-for",
+   "title": "Store icon with the padding Chrome asks for",
+   "labels": [
+    "enhancement",
+    "area: store listing"
+   ],
+   "milestone": "2.0.1",
+   "body": "128x128 with 16 pixels of transparent space.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`ee7dd06`](https://github.com/BL4CKZ375U/loot-magpie/commit/ee7dd06024ebdfdd89557e1d9f673cd58ddd71b4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T16:02:11Z",
+   "closed": "2026-12-23T16:02:11Z"
+  },
+  {
+   "id": "a-button-that-sends-a-test-notification",
+   "title": "A button that sends a test notification",
+   "labels": [
+    "feature",
+    "area: notifications"
+   ],
+   "milestone": "2.0.1",
+   "body": "If none appears, the note below says where the system's setting is.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`eb2d0ab`](https://github.com/BL4CKZ375U/loot-magpie/commit/eb2d0ab8a954cd65c488a523450d6a0c939f51a5)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T16:52:19Z",
+   "closed": "2026-12-23T16:52:19Z"
+  },
+  {
+   "id": "epic-show-mystery-games-under-upcoming",
+   "title": "Epic: show mystery games under Upcoming",
+   "labels": [
+    "feature",
+    "store: epic"
+   ],
+   "milestone": "2.0.1",
+   "body": "They were left out, so Upcoming stayed empty during Epic's holiday sale.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`eb2d0ab`](https://github.com/BL4CKZ375U/loot-magpie/commit/eb2d0ab8a954cd65c488a523450d6a0c939f51a5)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T16:52:19Z",
+   "closed": "2026-12-23T16:52:19Z"
+  },
+  {
+   "id": "a-repeated-notification-replaced-the-old-one-silently",
+   "title": "A repeated notification replaced the old one silently",
+   "labels": [
+    "bug",
+    "area: notifications"
+   ],
+   "milestone": "2.0.1",
+   "body": "It pops up again now, and one that can't be shown is written to the log.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`eb2d0ab`](https://github.com/BL4CKZ375U/loot-magpie/commit/eb2d0ab8a954cd65c488a523450d6a0c939f51a5)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T16:52:19Z",
+   "closed": "2026-12-23T16:52:19Z"
+  },
+  {
+   "id": "a-website-with-support-privacy-policy-and-changelog",
+   "title": "A website with support, privacy policy and changelog",
+   "labels": [
+    "feature",
+    "area: website"
+   ],
+   "milestone": "2.0.1",
+   "body": "Built from the same files as the repo, on GitHub Pages.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`d3f968e`](https://github.com/BL4CKZ375U/loot-magpie/commit/d3f968eb739ab37689ef78073c6eb9a93bed1483)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T17:30:11Z",
+   "closed": "2026-12-23T17:30:11Z"
+  },
+  {
+   "id": "epic-the-checkout-was-only-understood-in-three-languages",
+   "title": "Epic: the checkout was only understood in three languages",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.0.1",
+   "body": "Labels and prices are read in all 16 of Epic's store languages, so a checkout with a price is refused in any of them.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`ecde0d6`](https://github.com/BL4CKZ375U/loot-magpie/commit/ecde0d6ea9f924340b996c61e34608f93edf7c56)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T17:38:40Z",
+   "closed": "2026-12-23T17:38:40Z"
+  },
+  {
+   "id": "report-a-problem-in-the-popup",
+   "title": "\"Report a problem\" in the popup",
+   "labels": [
+    "feature",
+    "area: diagnostics"
+   ],
+   "milestone": "2.0.1",
+   "body": "Copies the diagnostics and opens an empty form on GitHub. Nothing about you is in the link.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`ecde0d6`](https://github.com/BL4CKZ375U/loot-magpie/commit/ecde0d6ea9f924340b996c61e34608f93edf7c56)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T17:38:40Z",
+   "closed": "2026-12-23T17:38:40Z"
+  },
+  {
+   "id": "what-s-new-after-an-update",
+   "title": "\"What's new\" after an update",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.0.1",
+   "body": "One line that links to the changelog.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`ecde0d6`](https://github.com/BL4CKZ375U/loot-magpie/commit/ecde0d6ea9f924340b996c61e34608f93edf7c56)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T17:38:40Z",
+   "closed": "2026-12-23T17:38:40Z"
+  },
+  {
+   "id": "a-test-that-stops-new-permissions-from-slipping-in",
+   "title": "A test that stops new permissions from slipping in",
+   "labels": [
+    "security",
+    "area: tests"
+   ],
+   "milestone": "2.0.1",
+   "body": "The build fails when it asks for a permission, site or network destination that isn't on the agreed list.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`ecde0d6`](https://github.com/BL4CKZ375U/loot-magpie/commit/ecde0d6ea9f924340b996c61e34608f93edf7c56)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T17:38:40Z",
+   "closed": "2026-12-23T17:38:40Z"
+  },
+  {
+   "id": "chrome-rejected-2-0-0-for-a-list-of-store-names",
+   "title": "Chrome rejected 2.0.0 for a list of store names",
+   "labels": [
+    "bug",
+    "area: store listing"
+   ],
+   "milestone": "2.0.1",
+   "body": "The descriptions and the first picture no longer list stores in a row.\n\nReleased in [2.0.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.0.1). Commit: [`60907ab`](https://github.com/BL4CKZ375U/loot-magpie/commit/60907ab0c18e8650d8ea6aaeeb940a54fe11d8b3)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T18:23:50Z",
+   "closed": "2026-12-23T18:23:50Z"
+  },
+  {
+   "id": "games-counted-as-claimed-without-being-in-the-library",
+   "title": "Games counted as claimed without being in the library",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.1.0",
+   "body": "After a claim the library is checked. If the game isn't there, it isn't marked as claimed and is tried again. Checked claims say so in the Claimed tab.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`3804b9f`](https://github.com/BL4CKZ375U/loot-magpie/commit/3804b9f3e6596863cc00479e7de8519ce688a231)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T19:29:01Z",
+   "closed": "2026-12-23T19:29:01Z"
+  },
+  {
+   "id": "update-the-github-actions-to-current-versions",
+   "title": "Update the GitHub Actions to current versions",
+   "labels": [
+    "maintenance",
+    "area: build"
+   ],
+   "milestone": "2.1.0",
+   "body": "GitHub is retiring the Node version the old ones used.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`8dd697c`](https://github.com/BL4CKZ375U/loot-magpie/commit/8dd697cdb1a44ecf4fb33ab77810023333080450)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T20:07:30Z",
+   "closed": "2026-12-23T20:07:30Z"
+  },
+  {
+   "id": "check-the-live-stores-on-a-schedule",
+   "title": "Check the live stores on a schedule",
+   "labels": [
+    "maintenance",
+    "area: tests"
+   ],
+   "milestone": "2.1.0",
+   "body": "Runs the extension's own lookups against the real stores and fails when one answers differently, so a change is seen before people report it. Four times a day since 30 December.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`0ddf5e8`](https://github.com/BL4CKZ375U/loot-magpie/commit/0ddf5e89d3300b476d9ddfa013b2ac2ff3361f65), [`2eb5dd5`](https://github.com/BL4CKZ375U/loot-magpie/commit/2eb5dd5ddd943c7ef8ca302a0e0d14e9e205babf)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T20:08:49Z",
+   "closed": "2026-12-30T14:30:55Z"
+  },
+  {
+   "id": "a-marquee-picture-for-the-chrome-web-store",
+   "title": "A marquee picture for the Chrome Web Store",
+   "labels": [
+    "enhancement",
+    "area: store listing"
+   ],
+   "milestone": "2.1.0",
+   "body": "1400x560, used if the listing is featured.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`8ab96af`](https://github.com/BL4CKZ375U/loot-magpie/commit/8ab96af5fd3d437fa7a94fe4e363b46875827cb4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T20:11:39Z",
+   "closed": "2026-12-23T20:11:39Z"
+  },
+  {
+   "id": "tests-that-failed-by-chance-on-slow-machines",
+   "title": "Tests that failed by chance on slow machines",
+   "labels": [
+    "bug",
+    "area: tests"
+   ],
+   "milestone": "2.1.0",
+   "body": "Browser crashes and a race in the blank-tab test. Improved in several steps.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`1f053ac`](https://github.com/BL4CKZ375U/loot-magpie/commit/1f053ac086f7f51ba376a4e893f64f65b4ede3bc), [`5ac0b31`](https://github.com/BL4CKZ375U/loot-magpie/commit/5ac0b31fe868e8ef1cd1fecf6fb230b0ccafb376), [`7138190`](https://github.com/BL4CKZ375U/loot-magpie/commit/7138190787b0fa93480de6cd959705340285a020), [`b051e24`](https://github.com/BL4CKZ375U/loot-magpie/commit/b051e24d85ca166ff3bf1311a295f229159b02be), [`9704b2e`](https://github.com/BL4CKZ375U/loot-magpie/commit/9704b2e37488c1126711223f7e6693b01ee2a48d), [`026b3bb`](https://github.com/BL4CKZ375U/loot-magpie/commit/026b3bb8d8f21180aaecd80b46522839ff52b33c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T20:15:21Z",
+   "closed": "2026-12-26T22:21:35Z"
+  },
+  {
+   "id": "test-that-an-update-keeps-all-saved-data",
+   "title": "Test that an update keeps all saved data",
+   "labels": [
+    "maintenance",
+    "area: tests"
+   ],
+   "milestone": "2.1.0",
+   "body": "Installs the last release with a user's data, updates it, and fails if anything is lost.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`bf4f51b`](https://github.com/BL4CKZ375U/loot-magpie/commit/bf4f51b9976787b2722531351b76dcfd445de5b5)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T20:23:22Z",
+   "closed": "2026-12-23T20:23:22Z"
+  },
+  {
+   "id": "the-build-and-the-update-test-failed-on-windows",
+   "title": "The build and the update test failed on Windows",
+   "labels": [
+    "bug",
+    "area: build"
+   ],
+   "milestone": "2.1.0",
+   "body": "Windows has no zip command.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`40b868a`](https://github.com/BL4CKZ375U/loot-magpie/commit/40b868aa30ffabc51607c3060cf01ca7d6eec975)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-23T23:35:10Z",
+   "closed": "2026-12-23T23:35:10Z"
+  },
+  {
+   "id": "explain-the-access-to-amazon-s-website",
+   "title": "Explain the access to Amazon's website",
+   "labels": [
+    "documentation",
+    "area: privacy"
+   ],
+   "milestone": "2.1.0",
+   "body": "Prime Gaming makes Chrome grant access to all of www.amazon.com. The privacy policy says what it is used for.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`de23553`](https://github.com/BL4CKZ375U/loot-magpie/commit/de235539fea2cefe665ea1788f659e3447b9bbd0)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T00:00:09Z",
+   "closed": "2026-12-24T00:00:09Z"
+  },
+  {
+   "id": "epic-skip-games-that-aren-t-sold-in-your-region",
+   "title": "Epic: skip games that aren't sold in your region",
+   "labels": [
+    "feature",
+    "store: epic"
+   ],
+   "milestone": "2.1.0",
+   "body": "Asked before a tab opens, without cookies, and the country isn't saved. If the lookup fails, the log says so.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`d45bbce`](https://github.com/BL4CKZ375U/loot-magpie/commit/d45bbcea2d1282976d36a93855f1ce0782acad93), [`d3c311c`](https://github.com/BL4CKZ375U/loot-magpie/commit/d3c311c50a0926f8bdbdca5f8c65fde791c240c3)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:00:11Z",
+   "closed": "2026-12-24T01:09:29Z"
+  },
+  {
+   "id": "claims-stopped-after-cloudflare-s-full-page-check",
+   "title": "Claims stopped after Cloudflare's full-page check",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.1.0",
+   "body": "The page is recognised in every language, and the claim starts again once it has passed.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`9ebdfe6`](https://github.com/BL4CKZ375U/loot-magpie/commit/9ebdfe6366d3d073d31018abc4e44232777ad9d6)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:24:11Z",
+   "closed": "2026-12-24T01:24:11Z"
+  },
+  {
+   "id": "epic-a-security-check-in-the-checkout-got-4-minutes-instead",
+   "title": "Epic: a security check in the checkout got 4 minutes instead of 10",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.1.0",
+   "body": "The page around the checkout gave up too early.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`9ebdfe6`](https://github.com/BL4CKZ375U/loot-magpie/commit/9ebdfe6366d3d073d31018abc4e44232777ad9d6)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:24:11Z",
+   "closed": "2026-12-24T01:24:11Z"
+  },
+  {
+   "id": "a-quiet-request-for-a-rating",
+   "title": "A quiet request for a rating",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.1.0",
+   "body": "Only after several claims over at least a week. \"Don't ask again\" is for good, and nothing is sent anywhere.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`9b91039`](https://github.com/BL4CKZ375U/loot-magpie/commit/9b9103965fde17682066b5e6ad8b9574a5f70087)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:24:11Z",
+   "closed": "2026-12-24T01:24:11Z"
+  },
+  {
+   "id": "a-bar-on-the-store-page-that-says-what-is-needed",
+   "title": "A bar on the store page that says what is needed",
+   "labels": [
+    "feature",
+    "area: claiming"
+   ],
+   "milestone": "2.1.0",
+   "body": "Shown during a security check, an age check or a licence agreement, and gone afterwards.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`9ebdfe6`](https://github.com/BL4CKZ375U/loot-magpie/commit/9ebdfe6366d3d073d31018abc4e44232777ad9d6), [`c48e7ff`](https://github.com/BL4CKZ375U/loot-magpie/commit/c48e7ff255d9b5c8e34d5075f6d5cef94e633e58)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:24:11Z",
+   "closed": "2026-12-24T01:25:57Z"
+  },
+  {
+   "id": "12-more-languages",
+   "title": "12 more languages",
+   "labels": [
+    "feature",
+    "area: translations"
+   ],
+   "milestone": "2.1.0",
+   "body": "German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and Arabic, in the popup, the notifications and the store listings.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`aace438`](https://github.com/BL4CKZ375U/loot-magpie/commit/aace4386bed879e982d3cc2be95cd5c8e8bd4a94), [`d379f32`](https://github.com/BL4CKZ375U/loot-magpie/commit/d379f32db7e7972ef32905fc7659e5f9f3c95a15), [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:24:11Z",
+   "closed": "2026-12-24T03:23:01Z"
+  },
+  {
+   "id": "alert-for-repeated-problem-reports-and-hide-scam-comments",
+   "title": "Alert for repeated problem reports, and hide scam comments",
+   "labels": [
+    "maintenance",
+    "area: project"
+   ],
+   "milestone": "2.1.0",
+   "body": "Three reports about the same store and version open an alert. \"Download this fix\" comments are hidden, not deleted.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`4e4ab07`](https://github.com/BL4CKZ375U/loot-magpie/commit/4e4ab07ece8097c3493eaaef57b41c0a194a1257)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T01:25:57Z",
+   "closed": "2026-12-24T01:25:57Z"
+  },
+  {
+   "id": "research-activate-steam-keys-and-redeem-prime-codes-automati",
+   "title": "Research: activate Steam keys and redeem Prime codes automatically?",
+   "labels": [
+    "research",
+    "store: steam",
+    "store: prime"
+   ],
+   "milestone": "2.1.0",
+   "body": "Looked at and refused. The reasons are in docs/research. Copy and Open stay.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`dfcc897`](https://github.com/BL4CKZ375U/loot-magpie/commit/dfcc89753806e6effdd9bcf0a9f311dfca781f6b)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:00:44Z",
+   "closed": "2026-12-24T02:00:44Z"
+  },
+  {
+   "id": "research-a-server-version-edge-add-ons-and-meta-quest",
+   "title": "Research: a server version, Edge Add-ons and Meta Quest",
+   "labels": [
+    "research",
+    "area: platforms",
+    "store: other"
+   ],
+   "milestone": "2.1.0",
+   "body": "What each would take, and what speaks against it. The notes are in docs/research.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`ec32129`](https://github.com/BL4CKZ375U/loot-magpie/commit/ec32129de615f448b21b2935c71ef3d01a45edc9), [`fa073b3`](https://github.com/BL4CKZ375U/loot-magpie/commit/fa073b3f141a050960bc121d5a3b1262202df9ec)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:00:44Z",
+   "closed": "2026-12-24T02:05:07Z"
+  },
+  {
+   "id": "itch-io-claim-paid-games-that-are-free-for-a-while",
+   "title": "itch.io: claim paid games that are free for a while",
+   "labels": [
+    "feature",
+    "store: itch.io"
+   ],
+   "milestone": "2.1.0",
+   "body": "Off at first. Up to 10 games per check, and never through the payment buttons.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`2550153`](https://github.com/BL4CKZ375U/loot-magpie/commit/25501537bc446be24cdfe9ae1682057c111a329e), [`5054cab`](https://github.com/BL4CKZ375U/loot-magpie/commit/5054cabcc55e4b83b63ed462298739a857a29db4), [`d14cfa2`](https://github.com/BL4CKZ375U/loot-magpie/commit/d14cfa21ffc6b636153305ba49813a962e73a70f), [`d5d35b0`](https://github.com/BL4CKZ375U/loot-magpie/commit/d5d35b0df01b1f1c5d807ce00974d98908d6f4e9)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:00:57Z",
+   "closed": "2026-12-24T02:20:54Z"
+  },
+  {
+   "id": "stove-list-and-claim-paid-games-that-are-free-for-a-while",
+   "title": "STOVE: list and claim paid games that are free for a while",
+   "labels": [
+    "feature",
+    "store: stove"
+   ],
+   "milestone": "2.1.0",
+   "body": "Ordered only when the page, the final amount and the button all say 0. Off at first.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`fa073b3`](https://github.com/BL4CKZ375U/loot-magpie/commit/fa073b3f141a050960bc121d5a3b1262202df9ec), [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d), [`00c0374`](https://github.com/BL4CKZ375U/loot-magpie/commit/00c0374941b387c8528cb14d424d5216a9e29974)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:05:07Z",
+   "closed": "2026-12-25T03:36:51Z"
+  },
+  {
+   "id": "popup-buttons-were-stacked-below-the-blue-notes",
+   "title": "Popup: buttons were stacked below the blue notes",
+   "labels": [
+    "bug",
+    "area: popup"
+   ],
+   "milestone": "2.1.0",
+   "body": "They sit next to the text again.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`eff0280`](https://github.com/BL4CKZ375U/loot-magpie/commit/eff02807b5bdcbf569fd26c8d91a7a8af2f3d74c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:27:56Z",
+   "closed": "2026-12-24T02:27:56Z"
+  },
+  {
+   "id": "steam-off-by-default-with-a-warning",
+   "title": "Steam: off by default, with a warning",
+   "labels": [
+    "enhancement",
+    "store: steam"
+   ],
+   "milestone": "2.1.0",
+   "body": "Steam's agreement bans automated tools, and Valve can restrict or close accounts. Existing installs keep their setting.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`c9e2a1a`](https://github.com/BL4CKZ375U/loot-magpie/commit/c9e2a1a544ccb844430d4112ad15ccefc52892be), [`9a0e966`](https://github.com/BL4CKZ375U/loot-magpie/commit/9a0e9660930251cc94b874d50769170b0202d216)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:33:51Z",
+   "closed": "2026-12-24T02:58:47Z"
+  },
+  {
+   "id": "settings-changed-during-a-check-weren-t-saved",
+   "title": "Settings changed during a check weren't saved",
+   "labels": [
+    "bug",
+    "area: settings"
+   ],
+   "milestone": "2.1.0",
+   "body": "They are kept now.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`9a0e966`](https://github.com/BL4CKZ375U/loot-magpie/commit/9a0e9660930251cc94b874d50769170b0202d216)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T02:58:47Z",
+   "closed": "2026-12-24T02:58:47Z"
+  },
+  {
+   "id": "indiegala-the-daily-wheel-of-fortune",
+   "title": "IndieGala: the daily Wheel of Fortune",
+   "labels": [
+    "feature",
+    "store: indiegala"
+   ],
+   "milestone": "2.1.0",
+   "body": "One free spin a day, off at first.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:23:01Z",
+   "closed": "2026-12-24T03:23:01Z"
+  },
+  {
+   "id": "other-stores-vr-humble-bundle-mobile-and-console-giveaways",
+   "title": "Other stores: VR, Humble Bundle, mobile and console giveaways",
+   "labels": [
+    "feature",
+    "store: other"
+   ],
+   "milestone": "2.1.0",
+   "body": "Listed with a link. Key giveaways are no longer listed.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:23:01Z",
+   "closed": "2026-12-24T03:23:01Z"
+  },
+  {
+   "id": "a-weekly-check-and-catching-up-on-missed-ones",
+   "title": "A weekly check, and catching up on missed ones",
+   "labels": [
+    "feature",
+    "area: schedule"
+   ],
+   "milestone": "2.1.0",
+   "body": "On a day and time you pick. A check that was due while the browser was closed is made up for.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:23:01Z",
+   "closed": "2026-12-24T03:23:01Z"
+  },
+  {
+   "id": "epic-pause-for-a-day-when-it-gives-no-more-free-games",
+   "title": "Epic: pause for a day when it gives no more free games",
+   "labels": [
+    "enhancement",
+    "store: epic"
+   ],
+   "milestone": "2.1.0",
+   "body": "The library is checked first, because Epic can say so about an order that went through.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`4602cad`](https://github.com/BL4CKZ375U/loot-magpie/commit/4602cad8538a5ace785107f1285243642656804d), [`d6fa51e`](https://github.com/BL4CKZ375U/loot-magpie/commit/d6fa51e21bd5e94c5646bc271a71566e01c10809)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:23:01Z",
+   "closed": "2026-12-25T03:18:20Z"
+  },
+  {
+   "id": "itch-io-a-game-was-never-claimed-in-a-later-sale",
+   "title": "itch.io: a game was never claimed in a later sale",
+   "labels": [
+    "bug",
+    "store: itch.io"
+   ],
+   "milestone": "2.1.0",
+   "body": "This happened when its earlier sale had ended. Games also listed by Other stores are shown once.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`6b34030`](https://github.com/BL4CKZ375U/loot-magpie/commit/6b340307e4177b2657619ca694797c5ed01ba5c4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:30:40Z",
+   "closed": "2026-12-24T03:30:40Z"
+  },
+  {
+   "id": "a-daily-or-weekly-check-could-be-lost-while-the-browser-was",
+   "title": "A daily or weekly check could be lost while the browser was closed",
+   "labels": [
+    "bug",
+    "area: schedule"
+   ],
+   "milestone": "2.1.0",
+   "body": "Found in a code review.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`6b34030`](https://github.com/BL4CKZ375U/loot-magpie/commit/6b340307e4177b2657619ca694797c5ed01ba5c4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-24T03:30:40Z",
+   "closed": "2026-12-24T03:30:40Z"
+  },
+  {
+   "id": "try-a-build-on-the-real-stores",
+   "title": "Try a build on the real stores",
+   "labels": [
+    "maintenance",
+    "area: tests"
+   ],
+   "milestone": "2.1.0",
+   "body": "npm run live uses a browser profile of its own, outside the repo.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commits: [`1bfe888`](https://github.com/BL4CKZ375U/loot-magpie/commit/1bfe8887d9ca4145bbd55231586d8ae511930dbc), [`e9ea391`](https://github.com/BL4CKZ375U/loot-magpie/commit/e9ea3913df54d595f38a3dc0e238e823c3017ab5)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T03:46:16Z",
+   "closed": "2026-12-25T04:00:03Z"
+  },
+  {
+   "id": "stove-being-signed-out-wasn-t-noticed-in-a-narrow-window",
+   "title": "STOVE: being signed out wasn't noticed in a narrow window",
+   "labels": [
+    "bug",
+    "store: stove"
+   ],
+   "milestone": "2.1.0",
+   "body": "The page hides its \"Log In\" button there.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`f7f2750`](https://github.com/BL4CKZ375U/loot-magpie/commit/f7f2750be2c9bcbb304b65560f969edf4317cf30)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T04:08:29Z",
+   "closed": "2026-12-25T04:08:29Z"
+  },
+  {
+   "id": "a-security-check-that-keeps-coming-back-held-up-the-other-st",
+   "title": "A security check that keeps coming back held up the other stores",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.1.0",
+   "body": "After three times the extension leaves that store for this check.\n\nReleased in [2.1.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.1.0). Commit: [`0c56155`](https://github.com/BL4CKZ375U/loot-magpie/commit/0c56155cab553a808bd4995e56098f72e2083f35)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T05:00:13Z",
+   "closed": "2026-12-25T05:00:13Z"
+  },
+  {
+   "id": "website-and-readme-rewritten-easier-to-find",
+   "title": "Website and README rewritten, easier to find",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "milestone": "2.2.1",
+   "body": "Every store, current pictures, a sitemap, a description for search engines and a contributing guide.\n\nReleased in [2.2.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.1). Commits: [`95bf8f0`](https://github.com/BL4CKZ375U/loot-magpie/commit/95bf8f0357638273f383f67981f48497f9d1c71a), [`bb74dd1`](https://github.com/BL4CKZ375U/loot-magpie/commit/bb74dd1afc6b238062febeeda3799077ec867a0a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T18:37:56Z",
+   "closed": "2026-12-25T18:50:30Z"
+  },
+  {
+   "id": "new-name-loot-magpie",
+   "title": "New name: Loot Magpie",
+   "labels": [
+    "enhancement",
+    "area: brand"
+   ],
+   "milestone": "2.2.1",
+   "body": "Another extension had nearly the same name. The repo, the website and the Firefox ID changed too, and the old addresses redirect.\n\nReleased in [2.2.1](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.1). Commits: [`b47ea44`](https://github.com/BL4CKZ375U/loot-magpie/commit/b47ea441b846642c74a00a31f39295bfcc77ea07), [`b800ff0`](https://github.com/BL4CKZ375U/loot-magpie/commit/b800ff07b93bb4b40d51448d961542d7c88ac34c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T22:00:36Z",
+   "closed": "2026-12-25T22:13:55Z"
+  },
+  {
+   "id": "new-logo-a-crowned-magpie-with-a-gold-gem",
+   "title": "New logo: a crowned magpie with a gold gem",
+   "labels": [
+    "enhancement",
+    "area: brand"
+   ],
+   "milestone": "2.2.2",
+   "body": "The toolbar uses a close-up that stays readable at 16 pixels.\n\nReleased in [2.2.2](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.2). Commit: [`a1e7af3`](https://github.com/BL4CKZ375U/loot-magpie/commit/a1e7af32f34c9ce261af7d555eaca809983203e9)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T22:50:36Z",
+   "closed": "2026-12-25T22:50:36Z"
+  },
+  {
+   "id": "a-promo-video-and-a-readme-animation",
+   "title": "A promo video and a README animation",
+   "labels": [
+    "feature",
+    "area: website"
+   ],
+   "milestone": "2.2.2",
+   "body": "Made from the real popup with made-up games. It plays muted on the website.\n\nReleased in [2.2.2](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.2). Commits: [`abc5096`](https://github.com/BL4CKZ375U/loot-magpie/commit/abc50965d9faee75a267da30cfaef9b7ebed156d), [`625f3fb`](https://github.com/BL4CKZ375U/loot-magpie/commit/625f3fbae4bebf8cc7b614110764945d9dd03dbc)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-25T23:43:04Z",
+   "closed": "2026-12-26T00:16:57Z"
+  },
+  {
+   "id": "store-pictures-in-13-languages",
+   "title": "Store pictures in 13 languages",
+   "labels": [
+    "enhancement",
+    "area: store listing",
+    "area: translations"
+   ],
+   "milestone": "2.2.3",
+   "body": "They no longer show the row of store buttons.\n\nReleased in [2.2.3](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.3). Commit: [`d6d5552`](https://github.com/BL4CKZ375U/loot-magpie/commit/d6d5552358a34e27f5150849c684daac68725ad1)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-26T01:44:15Z",
+   "closed": "2026-12-26T01:44:15Z"
+  },
+  {
+   "id": "arabic-the-store-s-name-stood-in-the-middle-of-the-date",
+   "title": "Arabic: the store's name stood in the middle of the date",
+   "labels": [
+    "bug",
+    "area: translations"
+   ],
+   "milestone": "2.2.3",
+   "body": "In the Claimed tab.\n\nReleased in [2.2.3](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.2.3). Commit: [`d6d5552`](https://github.com/BL4CKZ375U/loot-magpie/commit/d6d5552358a34e27f5150849c684daac68725ad1)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-26T01:44:15Z",
+   "closed": "2026-12-26T01:44:15Z"
+  },
+  {
+   "id": "a-two-minute-guide-to-every-step-and-setting",
+   "title": "A two-minute guide to every step and setting",
+   "labels": [
+    "feature",
+    "area: website"
+   ],
+   "milestone": "2.3.0",
+   "body": "A video, a page with a clip per step, and a link in the popup.\n\nReleased in [2.3.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.3.0). Commit: [`921dbeb`](https://github.com/BL4CKZ375U/loot-magpie/commit/921dbebc027311b2abfdf18826db2e54f91a8c32)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-26T02:20:43Z",
+   "closed": "2026-12-26T02:20:43Z"
+  },
+  {
+   "id": "link-to-firefox-add-ons",
+   "title": "Link to Firefox Add-ons",
+   "labels": [
+    "enhancement",
+    "area: store listing"
+   ],
+   "milestone": "2.4.0",
+   "body": "On the website, in the README and in the popup's rating card.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commit: [`7f16bfc`](https://github.com/BL4CKZ375U/loot-magpie/commit/7f16bfcd36ef2f17178bc98ab8311a5db3d5511e)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T01:52:16Z",
+   "closed": "2026-12-30T01:52:16Z"
+  },
+  {
+   "id": "filters-for-all-stores-normal-price-rating-and-18",
+   "title": "Filters for all stores: normal price, rating and 18+",
+   "labels": [
+    "feature",
+    "area: settings"
+   ],
+   "milestone": "2.4.0",
+   "body": "Off at first. A skipped game stays listed with the reason and can be claimed by hand.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commit: [`43ad4e6`](https://github.com/BL4CKZ375U/loot-magpie/commit/43ad4e6341beafa4ae6e714115401ab0a2010cd7)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T02:13:14Z",
+   "closed": "2026-12-30T02:13:14Z"
+  },
+  {
+   "id": "epic-confirmations-around-an-order-were-understood-in-englis",
+   "title": "Epic: confirmations around an order were understood in English only",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.4.0",
+   "body": "They are recognised in 16 languages, and never answered while a price shows. The cookie banner is left alone.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commits: [`05b3248`](https://github.com/BL4CKZ375U/loot-magpie/commit/05b3248e5d9f60c46dbc39b43750b11be9d3cf2a), [`f9b600f`](https://github.com/BL4CKZ375U/loot-magpie/commit/f9b600f2f26b4bbac45498c977248a49584ff5d4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T17:37:43Z",
+   "closed": "2026-12-30T18:02:30Z"
+  },
+  {
+   "id": "the-log-names-the-buttons-when-a-claim-gets-stuck",
+   "title": "The log names the buttons when a claim gets stuck",
+   "labels": [
+    "enhancement",
+    "area: diagnostics"
+   ],
+   "milestone": "2.4.0",
+   "body": "Only dialog and order buttons, because others could show an account name.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commits: [`05b3248`](https://github.com/BL4CKZ375U/loot-magpie/commit/05b3248e5d9f60c46dbc39b43750b11be9d3cf2a), [`f9b600f`](https://github.com/BL4CKZ375U/loot-magpie/commit/f9b600f2f26b4bbac45498c977248a49584ff5d4)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T17:37:43Z",
+   "closed": "2026-12-30T18:02:30Z"
+  },
+  {
+   "id": "website-is-it-safe-to-claim-free-games-automatically",
+   "title": "Website: is it safe to claim free games automatically?",
+   "labels": [
+    "documentation",
+    "area: website"
+   ],
+   "milestone": "2.4.0",
+   "body": "Answers about bans, passwords, money and data, for any claimer.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commit: [`cd0d92e`](https://github.com/BL4CKZ375U/loot-magpie/commit/cd0d92e6455e377386dbac018afca3c96ab59689)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T18:27:00Z",
+   "closed": "2026-12-30T18:27:00Z"
+  },
+  {
+   "id": "website-a-page-on-epic-s-free-games-and-better-data-for-sear",
+   "title": "Website: a page on Epic's free games, and better data for search engines",
+   "labels": [
+    "documentation",
+    "area: website"
+   ],
+   "milestone": "2.5.0",
+   "body": "Also lets Google Search Console list the site, with no script or tracking.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commits: [`1ff3b3d`](https://github.com/BL4CKZ375U/loot-magpie/commit/1ff3b3df0e079e6e4afa8979f6cb6bbcc7d53e3f), [`1bec30b`](https://github.com/BL4CKZ375U/loot-magpie/commit/1bec30b92a0aa00590f5a6f5ef1e326b68f0910f)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T20:08:36Z",
+   "closed": "2026-12-30T20:57:00Z"
+  },
+  {
+   "id": "epic-an-order-could-be-placed-when-the-word-for-total-wasn-t",
+   "title": "Epic: an order could be placed when the word for \"Total\" wasn't known",
+   "labels": [
+    "security",
+    "store: epic"
+   ],
+   "milestone": "2.4.0",
+   "body": "Found in our own review on a made-up page; nobody reported it. Now an order is placed only when it is clearly free.\n\nReleased in [2.4.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.4.0). Commit: [`a049b27`](https://github.com/BL4CKZ375U/loot-magpie/commit/a049b277a7379add7da4f14a22e02ad7116c0f73)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T20:22:46Z",
+   "closed": "2026-12-30T20:22:46Z"
+  },
+  {
+   "id": "epic-a-hint-for-people-who-keep-getting-signed-out",
+   "title": "Epic: a hint for people who keep getting signed out",
+   "labels": [
+    "enhancement",
+    "store: epic"
+   ],
+   "milestone": "2.5.0",
+   "body": "Tick \"Remember me\" on Epic's sign-in page.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`869cdd3`](https://github.com/BL4CKZ375U/loot-magpie/commit/869cdd3909e570789a1cb5dc66b5928874f84cd0)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T21:11:25Z",
+   "closed": "2026-12-30T21:11:25Z"
+  },
+  {
+   "id": "epic-check-when-an-announced-free-game-starts",
+   "title": "Epic: check when an announced free game starts",
+   "labels": [
+    "feature",
+    "store: epic",
+    "area: schedule"
+   ],
+   "milestone": "2.5.0",
+   "body": "So a game that is free for one day isn't missed between two checks.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commits: [`b686dec`](https://github.com/BL4CKZ375U/loot-magpie/commit/b686dec84e07c3243f3972590118b8ce34458b67), [`7b7fab0`](https://github.com/BL4CKZ375U/loot-magpie/commit/7b7fab0076f7b477e15af3497a8be7394a6314f3)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T21:27:43Z",
+   "closed": "2026-12-30T21:37:15Z"
+  },
+  {
+   "id": "epic-at-most-3-orders-in-5-minutes",
+   "title": "Epic: at most 3 orders in 5 minutes",
+   "labels": [
+    "enhancement",
+    "store: epic"
+   ],
+   "milestone": "2.5.0",
+   "body": "Caution: Epic's real limit isn't known.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`151ea7b`](https://github.com/BL4CKZ375U/loot-magpie/commit/151ea7bf7ac999397c2c15def07ba8fb6a01a1c3)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T22:09:27Z",
+   "closed": "2026-12-30T22:09:27Z"
+  },
+  {
+   "id": "a-game-ignored-during-a-pause-was-still-claimed-after-it",
+   "title": "A game ignored during a pause was still claimed after it",
+   "labels": [
+    "bug",
+    "area: claiming"
+   ],
+   "milestone": "2.5.0",
+   "body": "The same when automatic claiming was switched off during the pause.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commits: [`38f8b0c`](https://github.com/BL4CKZ375U/loot-magpie/commit/38f8b0c60e82e283d13b1413035efb738e13ccbc), [`6e87154`](https://github.com/BL4CKZ375U/loot-magpie/commit/6e871548a61dfec2ed7b379cd338dc165ff4566c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-30T22:17:32Z",
+   "closed": "2026-12-31T15:31:23Z"
+  },
+  {
+   "id": "the-order-button-was-pressed-again-right-after-a-solved-capt",
+   "title": "The order button was pressed again right after a solved captcha",
+   "labels": [
+    "bug",
+    "store: epic",
+    "store: fab"
+   ],
+   "milestone": "2.5.0",
+   "body": "That could bring up the next captcha. The order now gets 30 seconds.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`a1869e9`](https://github.com/BL4CKZ375U/loot-magpie/commit/a1869e97e6d4abe473b91d360e04d1316416776c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T02:45:20Z",
+   "closed": "2026-12-31T02:45:20Z"
+  },
+  {
+   "id": "prime-gaming-link-your-account-was-reported-as-luna-did-not",
+   "title": "Prime Gaming: \"link your account\" was reported as \"Luna did not respond\"",
+   "labels": [
+    "bug",
+    "store: prime"
+   ],
+   "milestone": "2.5.0",
+   "body": "Amazon asks in a dialog now. One tab opens for it instead of one per game.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`a1869e9`](https://github.com/BL4CKZ375U/loot-magpie/commit/a1869e97e6d4abe473b91d360e04d1316416776c)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T02:45:20Z",
+   "closed": "2026-12-31T02:45:20Z"
+  },
+  {
+   "id": "fab-a-failed-order-kept-the-claim-waiting-for-minutes",
+   "title": "Fab: a failed order kept the claim waiting for minutes",
+   "labels": [
+    "bug",
+    "store: fab"
+   ],
+   "milestone": "2.5.0",
+   "body": "It is reported at once, and the next asset gets its turn.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`5512d70`](https://github.com/BL4CKZ375U/loot-magpie/commit/5512d7033262a41192a35bb4d6ca3eab35a080ff)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T03:05:12Z",
+   "closed": "2026-12-31T03:05:12Z"
+  },
+  {
+   "id": "epic-free-games-weren-t-claimed-on-some-accounts",
+   "title": "Epic: free games weren't claimed on some accounts",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.5.0",
+   "body": "Since 2.4.0. Part of the account name or the IP address in the checkout was taken for an amount of money. Every real price still stops the order.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`5926c7b`](https://github.com/BL4CKZ375U/loot-magpie/commit/5926c7b6ae92ee562fb1c80bd2fc3aef565237b8)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T03:20:56Z",
+   "closed": "2026-12-31T03:20:56Z"
+  },
+  {
+   "id": "no-release-without-a-real-claim",
+   "title": "No release without a real claim",
+   "labels": [
+    "maintenance",
+    "area: release"
+   ],
+   "milestone": "2.5.0",
+   "body": "2.4.0 passed every test and still missed real orders. Now real games have to be claimed with exactly the code of the release. The claims are in docs/live-proof.json.\n\nReleased in [2.5.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.5.0). Commit: [`a544a53`](https://github.com/BL4CKZ375U/loot-magpie/commit/a544a531b4676dabf4abaf6a2b20f96d2d495960)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T03:41:27Z",
+   "closed": "2026-12-31T03:41:27Z"
+  },
+  {
+   "id": "a-weekly-check-of-the-key-for-the-chrome-web-store",
+   "title": "A weekly check of the key for the Chrome Web Store",
+   "labels": [
+    "maintenance",
+    "area: release"
+   ],
+   "milestone": "2.6.0",
+   "body": "The key ended after 7 days without anyone noticing.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commits: [`03e089b`](https://github.com/BL4CKZ375U/loot-magpie/commit/03e089baf226095c813c09bc40570926d9d02b04), [`8f9d314`](https://github.com/BL4CKZ375U/loot-magpie/commit/8f9d314b820f3ccf0e16c4c9fc1771808c8842e6)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T04:02:00Z",
+   "closed": "2026-12-31T04:18:03Z"
+  },
+  {
+   "id": "epic-a-game-named-with-only-a-number-could-hide-its-own-pric",
+   "title": "Epic: a game named with only a number could hide its own price",
+   "labels": [
+    "security",
+    "store: epic"
+   ],
+   "milestone": "2.6.0",
+   "body": "In a checkout without a \"Total\" line, \"$9.99\" could count as free for a game called \"9\". We know of no such order.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commit: [`5e79c1c`](https://github.com/BL4CKZ375U/loot-magpie/commit/5e79c1ce33fdb4dbabf5e7d4f065cb499d393740)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T09:15:56Z",
+   "closed": "2026-12-31T09:15:56Z"
+  },
+  {
+   "id": "clicking-a-notification-did-nothing",
+   "title": "Clicking a notification did nothing",
+   "labels": [
+    "bug",
+    "area: notifications"
+   ],
+   "milestone": "2.6.0",
+   "body": "It opens the popup or the game's page now.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commit: [`5e79c1c`](https://github.com/BL4CKZ375U/loot-magpie/commit/5e79c1ce33fdb4dbabf5e7d4f065cb499d393740)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T09:15:56Z",
+   "closed": "2026-12-31T09:15:56Z"
+  },
+  {
+   "id": "only-list-don-t-claim-for-each-store",
+   "title": "\"Only list, don't claim\" for each store",
+   "labels": [
+    "feature",
+    "area: settings"
+   ],
+   "milestone": "2.6.0",
+   "body": "The store is still checked, but only \"Claim now\" claims its games.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commit: [`94dbd96`](https://github.com/BL4CKZ375U/loot-magpie/commit/94dbd96a900792b50ff078c18a1db926ca161d6a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T15:17:54Z",
+   "closed": "2026-12-31T15:17:54Z"
+  },
+  {
+   "id": "epic-a-checkout-that-ends-without-an-order-held-everything-u",
+   "title": "Epic: a checkout that ends without an order held everything up for 4 minutes",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.6.0",
+   "body": "It is noticed after about 15 seconds, with a clear message.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commit: [`8e09b94`](https://github.com/BL4CKZ375U/loot-magpie/commit/8e09b94e8754e666f066422317e437bb5939b50a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T21:18:38Z",
+   "closed": "2026-12-31T21:18:38Z"
+  },
+  {
+   "id": "epic-the-order-button-wasn-t-recognised-on-pages-the-browser",
+   "title": "Epic: the order button wasn't recognised on pages the browser translates",
+   "labels": [
+    "bug",
+    "store: epic",
+    "area: translations"
+   ],
+   "milestone": "2.6.0",
+   "body": "Seen with Traditional Chinese.\n\nReleased in [2.6.0](https://github.com/BL4CKZ375U/loot-magpie/releases/tag/v2.6.0). Commit: [`8e09b94`](https://github.com/BL4CKZ375U/loot-magpie/commit/8e09b94e8754e666f066422317e437bb5939b50a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2026-12-31T21:18:38Z",
+   "closed": "2026-12-31T21:18:38Z"
+  },
+  {
+   "id": "say-when-the-extension-was-loaded-by-hand",
+   "title": "Say when the extension was loaded by hand",
+   "labels": [
+    "enhancement",
+    "area: diagnostics"
+   ],
+   "milestone": "2.7.0",
+   "body": "In Settings and Copy diagnostics. Test builds also name their commit.\n\nDone, and part of the next version, 2.7.0. Commit: [`4172e3c`](https://github.com/BL4CKZ375U/loot-magpie/commit/4172e3c3f7d09ebc7acececce07307678af672e1)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T03:13:59Z",
+   "closed": "2027-01-01T03:13:59Z"
+  },
+  {
+   "id": "epic-games-can-t-be-claimed-in-arabic-and-thai",
+   "title": "Epic: games can't be claimed in Arabic and Thai",
+   "labels": [
+    "bug",
+    "store: epic",
+    "area: translations"
+   ],
+   "milestone": "2.7.0",
+   "body": "The \"Get\" button wasn't recognised. Epic's own words are now known in all 16 languages, also for region pages, missing base games and finished orders. Tested on copies of the pages, not yet with a real account in those languages.\n\nDone, and part of the next version, 2.7.0. Commits: [`1926f6c`](https://github.com/BL4CKZ375U/loot-magpie/commit/1926f6c294b074e0e0ace3aec6c9754eb6cdf72d), [`e230a0a`](https://github.com/BL4CKZ375U/loot-magpie/commit/e230a0a1734cd2bc4e1b4071ba13396cb2605e0a)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T05:11:33Z",
+   "closed": "2027-01-01T09:18:06Z"
+  },
+  {
+   "id": "epic-some-ways-of-writing-a-price-were-overlooked",
+   "title": "Epic: some ways of writing a price were overlooked",
+   "labels": [
+    "security",
+    "store: epic"
+   ],
+   "milestone": "2.7.0",
+   "body": "Such as \"20 US$\", Arabic and Thai digits, or an amount right after a word. It only mattered when the word for \"Total\" wasn't known either. We know of no such order.\n\nDone, and part of the next version, 2.7.0. Commits: [`e230a0a`](https://github.com/BL4CKZ375U/loot-magpie/commit/e230a0a1734cd2bc4e1b4071ba13396cb2605e0a), [`8446ca7`](https://github.com/BL4CKZ375U/loot-magpie/commit/8446ca76d08837113996cea69597fed9519ea974)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T09:18:06Z",
+   "closed": "2027-01-01T09:27:41Z"
+  },
+  {
+   "id": "website-a-page-on-prime-gaming-s-free-games",
+   "title": "Website: a page on Prime Gaming's free games",
+   "labels": [
+    "documentation",
+    "area: website",
+    "store: prime"
+   ],
+   "milestone": "2.7.0",
+   "body": "Setting it up, linking Epic and redeeming the codes.\n\nDone, and part of the next version, 2.7.0. Commit: [`8f90efa`](https://github.com/BL4CKZ375U/loot-magpie/commit/8f90efa13cdc8ef15f2bd634f927ec8c626c0e6b)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T14:19:38Z",
+   "closed": "2027-01-01T14:19:38Z"
+  },
+  {
+   "id": "be-exact-about-cookies-in-the-privacy-policy-and-on-the-webs",
+   "title": "Be exact about cookies in the privacy policy and on the website",
+   "labels": [
+    "documentation",
+    "area: privacy"
+   ],
+   "milestone": "2.7.0",
+   "body": "One new page said the extension can't read cookies. On Steam and IndieGala it may read a security token from one, and only that store gets it back.\n\nDone, and part of the next version, 2.7.0. Commit: [`95424b0`](https://github.com/BL4CKZ375U/loot-magpie/commit/95424b005c3cf66579b5cac302919ae193f8d537)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T14:29:10Z",
+   "closed": "2027-01-01T14:29:10Z"
+  },
+  {
+   "id": "epic-not-logged-in-was-reported-too-early",
+   "title": "Epic: \"not logged in\" was reported too early",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.7.0",
+   "body": "Epic's page can say so while it renews your login. It is believed only when it lasts, also after loading the page once more. Tested on copies of the page.\n\nDone, and part of the next version, 2.7.0. Commit: [`e3c936f`](https://github.com/BL4CKZ375U/loot-magpie/commit/e3c936fc8984a8d03a03594d26893811327eb618)\n\n<sub>Recorded on 1 January 2027 from the changelog and the git history. The dates are those of the work.</sub>",
+   "created": "2027-01-01T15:13:46Z",
+   "closed": "2027-01-01T15:13:46Z"
+  },
+  {
+   "id": "release-2-7-0-claim",
+   "title": "2.7.0: claim a real Epic game with the new code",
+   "labels": [
+    "maintenance",
+    "area: release",
+    "needs real claim"
+   ],
+   "milestone": "2.7.0",
+   "body": "No version goes out without a real claim made with exactly its code.\n\n- [ ] Claim a free game on Epic with 2.7.0-rc.1 and see it in the library\n- [ ] Write the claim down in docs/live-proof.json\n\nAn account set to Arabic or Thai would test the most."
+  },
+  {
+   "id": "fab-eu-withdrawal",
+   "title": "Fab: nobody answers the EU's question about the right of withdrawal",
+   "labels": [
+    "bug",
+    "store: fab",
+    "needs real claim"
+   ],
+   "milestone": "2.8.0",
+   "body": "In the EU, Epic's checkout asks after \"Add to library\" to give up the 14-day right of withdrawal. The extension answers it on Epic but not on Fab, so the claim waits until time runs out. Found by reading our code.\n\n**Done when**\n- a free Fab order with this question goes through, in a test that fails on the old code\n- the question is never answered on an order with a price, and no other question is answered by it\n- the README says that the extension presses \"I accept\" there, for Epic and Fab\n- a real Fab claim worked with this code"
+  },
+  {
+   "id": "fab-checkout-closes",
+   "title": "Fab: say so at once when its checkout closes without an order",
+   "labels": [
+    "bug",
+    "store: fab",
+    "needs real claim"
+   ],
+   "milestone": "2.8.0",
+   "body": "The claim doesn't notice that the checkout is gone: it waits up to 4 minutes and then says \"Fab did not confirm the claim\".\n\nCheck first whether the checkout also disappears for a moment in a claim that works. If so, only a long absence may count."
+  },
+  {
+   "id": "fab-other-languages",
+   "title": "Fab: claims when Fab isn't shown in English",
+   "labels": [
+    "enhancement",
+    "store: fab",
+    "area: translations"
+   ],
+   "milestone": "2.8.0",
+   "body": "The Fab script knows English labels only. Check first whether Fab shows translated pages at the addresses we open. If it always stays English, close this as not planned.\n\nAn order is never confirmed unless it is known to be free."
+  },
+  {
+   "id": "total-value",
+   "title": "Show the total value of claimed games",
+   "labels": [
+    "feature",
+    "area: popup"
+   ],
+   "milestone": "2.8.0",
+   "body": "In the Claimed tab, as \"about $X\", and as a column in the CSV export. Only games the extension claimed count. It says how many games the sum covers, because older claims and some stores have no price."
+  },
+  {
+   "id": "steam-wait-after-refusal",
+   "title": "Steam: wait a day after Steam refuses a check",
+   "labels": [
+    "enhancement",
+    "store: steam"
+   ],
+   "milestone": "2.8.0",
+   "body": "After a 403 or 429 from Steam's search, automatic Steam checks stop for 23 hours. \"Check now\" still asks once, and the popup says why."
+  },
+  {
+   "id": "nothing-free-line",
+   "title": "Popup: say when a store has nothing free right now",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.8.0",
+   "body": "A missing store looks like a fault. One quiet line names the stores that were checked and have nothing free."
+  },
+  {
+   "id": "ending-soon-reminder",
+   "title": "A reminder before an unclaimed game stops being free",
+   "labels": [
+    "feature",
+    "area: notifications"
+   ],
+   "body": "One notification per game, at the first check less than 24 hours before the end, unless it is claimed, ignored or skipped."
+  },
+  {
+   "id": "epic-add-ons",
+   "title": "Epic: claim free add-ons, as an option",
+   "labels": [
+    "feature",
+    "store: epic"
+   ],
+   "body": "Off at first, and only add-ons that normally cost money. Count first how many real add-ons there are: if it is mostly in-game packs, close this as not planned."
+  },
+  {
+   "id": "steam-login-lapse",
+   "title": "Steam: is a login that lapsed after 24 hours mistaken for \"logged out\"?",
+   "labels": [
+    "bug",
+    "store: steam",
+    "needs check"
+   ],
+   "body": "Steam's web login is said to lapse after 24 hours and to be renewed by opening a page. Test it with a login older than a day before changing anything."
+  },
+  {
+   "id": "epic-remembered-account",
+   "title": "Epic: sign in again with the account Epic remembers, as an option",
+   "labels": [
+    "feature",
+    "store: epic",
+    "on hold"
+   ],
+   "body": "Would help people who keep getting signed out, without a password. On hold: the extension doesn't sign in for anyone so far, and it may bring up more security checks. First see how much the later \"not logged in\" message helps."
+  },
+  {
+   "id": "firefox-android",
+   "title": "Firefox for Android: test it on a real phone",
+   "labels": [
+    "feature",
+    "area: platforms",
+    "help wanted"
+   ],
+   "body": "It should install on Firefox 142 or newer but was never tried on a phone. Needs someone with a phone or an emulator."
+  },
+  {
+   "id": "server-mode",
+   "title": "Run it on a server with Docker",
+   "labels": [
+    "feature",
+    "area: platforms",
+    "on hold"
+   ],
+   "body": "Researched in docs/research/server-mode.md. The prototype was never run. Decide after a trial at home."
+  },
+  {
+   "id": "edge-add-ons",
+   "title": "Publish on Microsoft Edge Add-ons",
+   "labels": [
+    "enhancement",
+    "area: store listing",
+    "on hold"
+   ],
+   "body": "The steps and a draft release job are ready, see docs/research/edge-addons.md. Needs a Partner Center account."
+  },
+  {
+   "id": "native-translations",
+   "title": "Native speakers wanted for the 12 translations",
+   "labels": [
+    "documentation",
+    "area: translations",
+    "help wanted",
+    "good first issue"
+   ],
+   "body": "They were made with machine help. The popup's texts are in src/_locales. CONTRIBUTING.md says how to send a correction; an issue with the wrong text and a better one is enough."
+  },
+  {
+   "id": "humble-bundle-claims",
+   "title": "Humble Bundle: claim giveaways",
+   "labels": [
+    "feature",
+    "store: other",
+    "on hold"
+   ],
+   "body": "Listed only for now. Its robots.txt forbids automated tools and there is no list of giveaways. See docs/research/humble-bundle.md."
+  },
+  {
+   "id": "meta-quest-claims",
+   "title": "Meta Quest: claim giveaways",
+   "labels": [
+    "feature",
+    "store: other",
+    "on hold"
+   ],
+   "body": "Listed only for now. Meta's terms forbid automated access, and accounts can be disabled. See docs/research/meta-quest.md."
+  },
+  {
+   "id": "fab-captcha-live",
+   "title": "Fab: see a real captcha in the checkout",
+   "labels": [
+    "maintenance",
+    "store: fab",
+    "area: tests",
+    "needs check"
+   ],
+   "body": "Waiting for it is tested on copies only. It can't be brought up on purpose, so this is done when one is met and solved in a real claim."
+  },
+  {
+   "id": "issue-tracker",
+   "title": "Keep track of all work in GitHub issues",
+   "labels": [
+    "maintenance",
+    "area: project"
+   ],
+   "body": "Everything we fix, add or improve gets an issue with labels and a milestone, and the commit that does it names the issue.\n\n- The work since the first version is recorded as closed issues, with its real dates.\n- `tools/issue.mjs` opens issues, through the `tracker` branch and a workflow, so nobody needs a token.\n- A commit check asks for \"Fixes #12\" or \"Part of #12\"."
+  }
+ ]
+}

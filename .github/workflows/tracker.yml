@@ -1,0 +1,37 @@
+# Makes the issues, labels and milestones in tracker.json. The script is the one on `main`.
+name: Issue tracker
+
+on:
+  push:
+    branches: [tracker]
+
+permissions: {}
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: tracker-setup
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: tracker
+          path: tracker
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Make the issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/github/sync-issues.mjs tracker/tracker.json
