@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.7.0-rc.1] — 2027-01-01
+
+A test version for one real Epic claim before 2.7.0.
+
 ### Fixed
 - Epic in Arabic and Thai: the "Get" button is recognised, so games can be claimed there. Tested on copies of Epic's pages, not yet with a real account in those languages.
 - Epic: prices written as "20 US$", with Arabic or Thai digits, or in currencies such as "د.ك." now count as prices in the checkout. Before, such an amount was overlooked when the word for "Total" wasn't known either, and the order could count as free. The same goes for an amount written right after a word, as in "価格2000円". We know of no such order.
