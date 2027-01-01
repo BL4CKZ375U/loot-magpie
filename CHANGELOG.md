@@ -7,6 +7,8 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.8.0-rc.1] — 2027-01-02
+
 ### Fixed
 - Fab in the EU: after a free order, the checkout can ask you to give up the 14-day right of withdrawal. The extension now presses "I accept" there, as it already did on Epic. Before, the claim waited until its time ran out. Only on an order that costs nothing, and only when the text names that right. Tested on copies, from what users of another tool reported; not yet seen on a real order. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
 - Fab: when its checkout closes without an order, that is reported after half a minute and the next asset gets its turn, instead of waiting 4 minutes. The library is checked first. Tested on copies. ([#124](https://github.com/BL4CKZ375U/loot-magpie/issues/124))
