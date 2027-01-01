@@ -122,6 +122,7 @@ fs.writeFileSync(
 for (const [dir, file, title, description] of [
   ['is-it-safe', 'safety.html', 'Is it safe to auto-claim free games? Bans, passwords, money', 'Can Steam or Epic ban you for using a free game claimer? Can it see your passwords or spend money? Honest answers, and five checks before you install one.'],
   ['epic-free-games', 'epic.html', "Claim Epic's free games automatically, every week", "Never miss a free Epic Games Store game: when they change, how to claim them automatically with a free browser extension, and what to do when a claim fails."],
+  ['prime-gaming-games', 'prime.html', "Claim Prime Gaming's free games automatically (Luna)", 'Amazon Prime includes free PC games, now on Luna. How to claim them automatically with a free browser extension, link Epic, and redeem the GOG codes.'],
 ]) {
   fs.mkdirSync(path.join(OUT, dir), { recursive: true });
   fs.writeFileSync(path.join(OUT, dir, 'index.html'), page(title, description, fill(fs.readFileSync(path.join(ROOT, 'site', file), 'utf8'), vars), `${dir}/`));
@@ -169,7 +170,7 @@ const changed = (file) => {
     return '';
   }
 };
-const urls = Object.entries({ '': 'site/index.html', 'epic-free-games/': 'site/epic.html', 'guide/': 'site/guide.html', 'is-it-safe/': 'site/safety.html', 'privacy/': 'PRIVACY.md', 'changelog/': 'CHANGELOG.md' })
+const urls = Object.entries({ '': 'site/index.html', 'epic-free-games/': 'site/epic.html', 'prime-gaming-games/': 'site/prime.html', 'guide/': 'site/guide.html', 'is-it-safe/': 'site/safety.html', 'privacy/': 'PRIVACY.md', 'changelog/': 'CHANGELOG.md' })
   .map(([dir, file]) => [SITE + dir, changed(file)]);
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),

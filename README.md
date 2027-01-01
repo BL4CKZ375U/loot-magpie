@@ -122,7 +122,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
 * **Epic** sometimes demands a captcha, especially for many claims in a row. Solve it when the notification appears.
   If your Epic account has parental controls, you'll be asked for the PIN.
   If Epic keeps signing you out, tick *Remember me* on its sign-in page.
-* **Prime Gaming** needs an active Prime membership. For games that go to Epic, link your Epic account to Amazon once; the popup says so when it's needed.
+* **Prime Gaming** needs an active Prime membership. Only games for the Amazon Games app are claimed at first: switch on Epic, GOG and the others under Prime Gaming in Settings ([how to set it up](https://bl4ckz375u.github.io/loot-magpie/prime-gaming-games/)). For games that go to Epic, link your Epic account to Amazon once; the popup says so when it's needed.
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
 * **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: the extension accepts it for you (*Accept Fab's licence agreement for me*, on by default). Turn that off under Fab in Settings to accept it yourself.
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Report a problem** copies a report and opens a GitHub issue form for you to paste it into. The per-store logic lives in `src/content/<store>.js`.
