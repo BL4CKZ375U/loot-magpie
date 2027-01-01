@@ -1740,7 +1740,7 @@
     "bug",
     "area: tests"
    ],
-   "body": "In a full run a scenario sometimes fails once and passes when it is run again alone. On 1 January 2027 it was `epicaddhalf` (the test browser crashed) and `epicfreepagekr` (cause unknown, because the log of the failed try wasn't kept). Repeated 12 and 6 times, three at once, both always passed.\n\n**Done when**\n- the log of a failed first try is kept and shown at the end of a full run\n- the cause is known, and fixed if it is in our code or tests"
+   "body": "In a full run a scenario sometimes fails once and passes when it is run again alone, each time a different one. Seen on 1 January 2027:\n\n- `epicaddhalf`: the test browser crashed (\"Target crashed\")\n- `epicfreepagekr`: cause unknown, because the log of the failed try wasn't kept; then passed 6 of 6, three at once\n- `steambusy`: cause unknown, for the same reason\n\n**Done when**\n- the log of a failed first try is kept and shown at the end of a full run\n- the cause is known, and fixed if it is in our code or tests"
   },
   {
    "id": "epic-try-a-real-claim-with-the-page-in-another-language",
