@@ -1741,6 +1741,18 @@
     "area: tests"
    ],
    "body": "In a full run a scenario sometimes fails once and passes when it is run again alone. On 1 January 2027 it was `epicaddhalf` (the test browser crashed) and `epicfreepagekr` (cause unknown, because the log of the failed try wasn't kept). Repeated 12 and 6 times, three at once, both always passed.\n\n**Done when**\n- the log of a failed first try is kept and shown at the end of a full run\n- the cause is known, and fixed if it is in our code or tests"
+  },
+  {
+   "id": "epic-try-a-real-claim-with-the-page-in-another-language",
+   "title": "Epic: try a real claim with the page in another language",
+   "labels": [
+    "maintenance",
+    "store: epic",
+    "area: tests",
+    "area: translations"
+   ],
+   "milestone": "2.8.0",
+   "body": "Adding `?lang=` to a product page's address shows it in that language, for example https://store.epicgames.com/p/payday-3?lang=ar-AR (also `th`, `ko`, `de` …). The extension opens its claim tabs in English, so such a claim can't be tried yet.\n\nSeen that way on 1 January 2027: the \"Get\" button in Arabic (اقتناء), Thai (ดาวน์โหลด) and Korean (받기) is what the extension looks for.\n\n**Done when**\n- a test build can open Epic's claim tabs in a chosen language; public builds can't, and the release refuses such a build\n- docs/TESTING.md says how\n- one real claim worked in Arabic or Thai, with the checkout in that language too"
   }
  ]
 }
