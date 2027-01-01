@@ -1,0 +1,12 @@
+#!/bin/sh
+# Every commit names its issue, so GitHub links the two: "Fixes #12" closes it, "Part of #12" doesn't.
+# Switch this check on once per copy of the repo: git config core.hooksPath .githooks
+# Not needed for a version ("2.7.0: …"), a recorded claim ("Proof: …") or a merge.
+first=$(head -n 1 "$1")
+case "$first" in
+  [0-9]*.[0-9]*.[0-9]*|"Proof: "*|"Merge "*|"Revert "*) exit 0 ;;
+esac
+if grep -v '^#' "$1" | grep -Eqi '(fixes|closes|part of|see) #[0-9]+'; then exit 0; fi
+echo 'This commit names no issue. Add a line such as "Fixes #12" or "Part of #12".' >&2
+echo 'No issue yet? node tools/issue.mjs new "Title" --label bug --body "Text"' >&2
+exit 1

@@ -1,6 +1,10 @@
 // Checks the scripts behind the issue workflows (tools/github/) with made-up issues and
 // comments. Nothing is sent to GitHub. Usage: node tests/github-automation.cjs
 const assert = require('assert/strict');
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const NOW = Date.parse('2026-01-10T12:00:00Z');
 const HOUR = 60 * 60_000;
@@ -9,6 +13,24 @@ const BOT = { login: 'github-actions[bot]', id: 41898282, type: 'Bot' };
 /** An issue body as GitHub renders it from .github/ISSUE_TEMPLATE/problem-report.yml. */
 const form = (store = 'Epic Games', version = '2.0.2', what = 'The weekly game shows Failed.') =>
   `### Store\n\n${store}\n\n### What happened, and what did you expect?\n\n${what}\n\n### Diagnostics\n\n\`\`\`text\nLoot Magpie ${version}\nBrowser: Mozilla/5.0\nRecent log:\n\`\`\`\n\n### Browser\n\nChrome`;
+
+/** GitHub's issues, labels and milestones in memory. */
+function fakeIssues() {
+  const gh = { issues: [], comments: [], labels: [], milestones: [], writes: 0 };
+  gh.rest = async (method, url, body) => {
+    const [, kind, number, sub] = url.split('?')[0].split('/').map(decodeURIComponent);
+    if (method !== 'GET') gh.writes++;
+    if (gh.fails?.(method, number)) throw new Error('GitHub answered HTTP 502');
+    if (sub === 'comments') return gh.comments.push(body);
+    const list = gh[kind];
+    if (method === 'GET') return structuredClone(list);
+    if (method === 'PATCH') return Object.assign(list.find((x) => x.name === number || x.number === Number(number)), body);
+    const made = { number: list.length + 1, state: 'open', user: BOT, ...body };
+    list.push(made);
+    return made;
+  };
+  return gh;
+}
 
 const report = (number, user, hoursAgo, body = form(), more = {}) => ({
   number, body, user: { login: `user${user}`, id: user, type: 'User' }, labels: [{ name: 'bug' }], state: 'open',
@@ -58,6 +80,8 @@ const REAL = {
 (async () => {
   const alert = await import('../tools/github/report-alert.mjs');
   const guard = await import('../tools/github/comment-guard.mjs');
+  const tracker = await import('../tools/github/sync-issues.mjs');
+  const tool = await import('../tools/issue.mjs');
   const { decideAlerts, parseReport, parseAlert, alertBody } = alert;
   const decide = (issues, alerts = []) => decideAlerts(issues, alerts, NOW);
   const alertIssue = (reports, more = {}) => ({
@@ -182,6 +206,68 @@ const REAL = {
           assert.ok(ms < 1000, `${JSON.stringify(s)} took ${Math.round(ms)} ms`);
         }
       }
+    },
+
+    async 'tracker: creates what is missing once, in order, and changes only what changed'() {
+      const gh = fakeIssues();
+      const file = {
+        labels: { bug: { color: 'd73a4a', description: 'Broken' }, 'store: epic': { color: '1d76db', description: 'Epic' } },
+        milestones: { '2.6.0': { state: 'closed', description: 'Out' }, '2.7.0': { state: 'open', description: 'Next' } },
+        issues: [
+          { id: 'old', title: 'Old fault', labels: ['bug'], milestone: '2.6.0', body: 'Was broken.', done: true },
+          { id: 'new', title: 'New fault', labels: ['bug', 'store: epic'], milestone: '2.7.0', body: 'Is broken.' },
+        ],
+      };
+      const run = () => tracker.sync(structuredClone(file), gh, async () => {});
+      // GitHub fails between opening and closing the first one: the next run finishes it, without a second copy.
+      gh.fails = (method, number) => method === 'PATCH' && number === '1';
+      await assert.rejects(run());
+      assert.equal(gh.issues[0].state, 'open');
+      gh.fails = null;
+      await run();
+      assert.deepEqual(gh.issues.map((i) => [i.number, i.title, i.state, i.state_reason, i.milestone]), [[1, 'Old fault', 'closed', 'completed', 1], [2, 'New fault', 'open', undefined, 2]]);
+      // Nothing changed: nothing is sent, and a title edited on GitHub stays.
+      gh.issues[1].title = 'Edited by hand';
+      gh.writes = 0;
+      await run();
+      assert.equal(gh.writes, 0);
+      file.issues[1].body = 'Is still broken.';
+      await run();
+      assert.equal(gh.issues[1].title, 'New fault');
+      assert.match(gh.issues[1].body, /^Is still broken\./);
+      assert.equal(gh.issues.length, 2);
+      // Refused: one comment and closed, also when the run is repeated.
+      file.issues[1].reason = 'Not worth it.';
+      await run();
+      await run();
+      assert.deepEqual([gh.issues[1].state, gh.issues[1].state_reason, gh.comments.length], ['closed', 'not_planned', 1]);
+    },
+
+    'tracker: a marker in an issue someone else wrote is ignored'() {
+      const entry = { id: 'new', title: 'New fault', labels: ['bug'], body: 'x' };
+      const body = tracker.bodyOf(entry);
+      assert.deepEqual(tracker.plan([entry], [{ number: 7, state: 'open', body, user: BOT }]), { create: [], update: [] });
+      assert.equal(tracker.plan([entry], [{ number: 7, state: 'open', body, user: { login: 'someone', type: 'User' } }]).create.length, 1);
+    },
+
+    'tracker: mistakes in the file are named'() {
+      const wrong = tracker.problems({ labels: {}, milestones: {}, issues: [{ id: 'a', title: 'A', labels: ['bug'], body: 'x', milestone: '9' }, { id: 'a', title: '', labels: [], body: '' }] });
+      for (const part of ['unknown label "bug"', 'unknown milestone "9"', 'used twice', 'title', 'no text', 'no labels']) assert.ok(wrong.some((w) => w.includes(part)), part);
+      assert.equal(tool.newId("Epic: it's late!", new Set(['epic-it-s-late'])), 'epic-it-s-late-2');
+      assert.equal(tool.newId('無料', new Set()), 'issue');
+    },
+
+    'commit check: an issue is named, except for versions and proofs'() {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lm-commit-')), 'message');
+      const passes = (message) => {
+        fs.writeFileSync(file, message);
+        // Git brings its own sh, also on Windows, and runs hooks with it.
+        const r = spawnSync('git', ['-c', `alias.hook-test=!sh .githooks/commit-msg "${file.replaceAll('\\', '/')}"`, 'hook-test'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' });
+        return r.status === 0;
+      };
+      for (const m of ['Epic: a fix\n\nFixes #12', 'Docs: more\n\nPart of #3', '2.7.0: what it brings', '2.7.0-rc.2: a test version', 'Proof: a real claim', "Merge branch 'x'"]) assert.ok(passes(m), m);
+      for (const m of ['Epic: a fix', 'Epic: a fix #', 'Color #123456', '# Fixes #12\n', 'Epic: a fix\n\n# Fixes #12']) assert.ok(!passes(m), m);
+      fs.rmSync(path.dirname(file), { recursive: true });
     },
   };
 

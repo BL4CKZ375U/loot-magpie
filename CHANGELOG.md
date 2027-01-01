@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Changed
+- All work is now tracked in [GitHub issues](https://github.com/BL4CKZ375U/loot-magpie/issues?q=is%3Aissue): what's planned, what's being fixed, and everything done since the first version. For maintainers: `tools/issue.mjs` opens issues, and a commit check asks for the issue's number. ([#140](https://github.com/BL4CKZ375U/loot-magpie/issues/140))
+
 ## [2.7.0-rc.1] — 2027-01-01
 
 A test version for one real Epic claim before 2.7.0.

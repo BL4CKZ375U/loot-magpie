@@ -1,6 +1,6 @@
 # Roadmap
 
-What's left to do, so the owner and contributors can follow along. Finished work moves to [CHANGELOG.md](../CHANGELOG.md).
+The big picture. Each piece of work has its own [issue](https://github.com/BL4CKZ375U/loot-magpie/issues), with a milestone for the version it's planned for. Finished work moves to [CHANGELOG.md](../CHANGELOG.md).
 
 ## Next, in this order
 
