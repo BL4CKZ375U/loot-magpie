@@ -32,7 +32,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Translations: the store listing (2.1.0). The long texts need a native check and are pasted into the store dashboards by hand
 - [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
 - [x] Epic: confirmations and region pages in its 16 languages. Still to confirm with an account that isn't in English
-- [ ] Epic: use its own labels in every language. Arabic and Thai don't have the right "Get" yet ([research](research/epic-labels.md))
+- [x] Epic: its own labels in every language, Arabic and Thai included ([research](research/epic-labels.md)). Still to confirm with an account in one of those languages
 - [ ] Native speakers check the 12 translations: popup, store name and description, long store texts
 - [x] Filters for all stores: a minimum normal price, a minimum rating, and skipping games rated 18+
 - [ ] Idea from user requests: Firefox for Android ([research](research/user-requests.md))

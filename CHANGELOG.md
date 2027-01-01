@@ -7,12 +7,20 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Fixed
+- Epic in Arabic and Thai: the "Get" button is recognised, so games can be claimed there. Tested on copies of Epic's pages, not yet with a real account in those languages.
+- Epic: prices written as "20 US$", with Arabic or Thai digits, or in currencies such as "د.ك." now count as prices in the checkout. Before, such an amount was overlooked when the word for "Total" wasn't known either, and the order could count as free. We know of no such order.
+- Epic in Spanish (Spain), Italian, Korean and Traditional Chinese: a page that says the game isn't sold in your region is understood. Before, the claim asked you to answer that page and waited up to 10 minutes.
+- Epic: an add-on whose page says it needs the base game is shown as such, instead of as 'No "Get" button'.
+- Epic: a checkout that ends without an order, and a finished order, are now recognised in all 16 of Epic's languages, with the words from its product pages.
+
 ### Added
 - Settings and **Copy diagnostics** say when the extension was loaded by hand instead of installed from a store. Both copies used to look the same in a problem report.
 
 ### Changed
 - For maintainers: a Chrome build that isn't a version's own tagged commit adds its commit to the version's name, such as "2.6.0 (1a2b3c4)". Release builds keep the plain name.
-- For maintainers: Epic's own button labels in the store's languages, read from its pages, with the ones we don't know yet ([research](docs/research/epic-labels.md)). Nothing in the extension changes yet.
+- For maintainers: Epic's own button labels in the store's languages, read from its pages, with the ones 2.6.0 doesn't know ([research](docs/research/epic-labels.md)).
+- For maintainers: the tests use Epic's product page and checkout as they have been since October 2026, and the new `tests/epic-texts.cjs` runs Epic's own words in 16 languages and many ways of writing a price through the real script.
 
 ## [2.6.0] — 2027-01-01
 

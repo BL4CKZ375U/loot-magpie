@@ -4,6 +4,8 @@ Read on 2027-01-01 from Epic's public store pages, signed out. Nothing was claim
 
 Epic puts its translations in every product page: a script fills `__reactRouterContext.state.loaderData.root.messages` with about 740 texts under fixed names. `?lang=de` on a product page's address picks the language. So the labels in `src/content/epic.js` don't have to be guesses.
 
+All of these are in `src/content/epic.js` since the version after 2.6.0, and `tests/epic-texts.cjs` runs them through it.
+
 The button names below start with `epic.purchase.action.`; the region text is `epic.pdp.content_gate.region.title`.
 
 | Language | `get` | `in_library` | `buy_now` | `add_to_library` | `continue_browsing` |
@@ -35,9 +37,36 @@ The button names below start with `epic.purchase.action.`; the region text is `e
 | zh-Hant | 此內容目前並未在你所使用的平台或你所在的地區中開放。 | **no** |
 | the other 12 | | yes |
 
-More labels we don't know: the licence agreement's `epic.eula.action.accept` in ja (承諾), pl (Zaakceptuj) and th (ตอบรับ), and the price word `epic.purchase.price.free` in ar (مجانية).
+More labels we don't know: the licence agreement's `epic.eula.action.accept` in ja (承諾), pl (Zaakceptuj) and th (ตอบรับ), and the price word `epic.purchase.price.free` in ar (مجانية) and pl (Bezpłatne).
 
-## What it means
+## Needs the base game, and a finished order
+
+Read the same way, later on 2027-01-01: `epic.purchase.action.base_required` and `epic.purchase.post_purchase.free.body`. None but the English thanks were in 2.6.0.
+
+| Language | `base_required` | `post_purchase.free.body` |
+|---|---|---|
+| en | Requires Base Game | Thanks for your order. |
+| ar | يتطلب اللعبة الأساسية | شكرًا لك على طلبك. |
+| de | Erfordert das Basisspiel | Vielen Dank für deine Bestellung. |
+| es-ES | Se requiere el juego base | Gracias por tu pedido. |
+| es-MX | Requiere el juego base | Gracias por tu pedido. |
+| fr | Requiert le jeu de base | Merci pour votre commande. |
+| it | Richiede il gioco base | Ti ringraziamo per il tuo ordine. |
+| ja | ゲーム本編が必要です | ご注文いただきありがとうございます。 |
+| ko | 기본 게임 필요 | 주문해 주셔서 감사합니다. |
+| pl | Wymagana podstawowa wersja gry | Dziękujemy za zamówienie. |
+| pt-BR | É necessário ter o jogo base | Agradecemos seu pedido. |
+| ru | Необходима базовая версия игры | Спасибо за заказ. |
+| th | ต้องมีตัวเกมหลัก | ขอบคุณสำหรับคำสั่งซื้อ |
+| tr | Temel Oyun gerekir | Siparişin için teşekkürler. |
+| zh-CN | 需要基础游戏 | 谢谢您的购买。 |
+| zh-Hant | 需要主遊戲 | 感謝訂購。 |
+
+`post_purchase.title` ("It's all yours") isn't used outside English: in Polish it is "Gotowe" ("Done"), in Italian "Ecco fatto".
+
+Prices on the same pages: `US$13.99` (th, ko, zh-Hant), `$13,99` (tr), `13,99 USD` (pl), `13,99 $US` (fr), `USD 13.99` (es-MX), `US$ 13,99` (pt-BR), `13,99 $` (de, ru), `$13.99` (ja). Arabic wasn't seen; browsers write it as `19.99 US$` or `١٩٫٩٩ US$`.
+
+## What it means in 2.6.0
 - **Arabic and Thai: our script doesn't find "Get"**, so a claim on such a page ends with 'No "Get" button'. Both buttons were seen on the live PAYDAY 3 page. Claim tabs ask for English, but signed-in accounts can get the account's language.
 - On the four region pages above, the claim asks the user to answer the page and waits up to 10 minutes, instead of saying "not available in your region".
 - A checkout that ends on a message is only noticed in English.

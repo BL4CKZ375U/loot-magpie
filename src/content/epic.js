@@ -13,26 +13,35 @@ FGC.run(async (task) => {
   // so the labels cover the store's 16 languages (en, de, es, fr, it, pl, pt-BR, ru, tr,
   // zh-CN, zh-Hant, ja, ko, ar, th). A label missing here means no click, never a wrong one;
   // a paid-order or "Total" label added here only makes the price check stricter.
+  // Epic's own words, read from its product pages: docs/research/epic-labels.md. The others were
+  // guesses or older labels, and stay in case the checkout still uses them.
   const L = {
     get: set([
       'Get', 'Holen', 'Erhalten', 'Obtener', 'Obtenir', 'Ottieni', 'Zdobądź', 'Pobierz', 'Obter', 'Получить', 'Al', 'Ücretsiz Al',
-      '获取', '獲取', '取得', '入手', '入手する', '받기', 'احصل عليه', 'รับ',
+      '获取', '獲取', '取得', '入手', '入手する', '받기', 'احصل عليه', 'اقتناء', 'รับ',
+      'ดาวน์โหลด', // also Thai for "Download", so only ever looked for in the buy area (findGet)
     ]),
     owned: set([
       'In Library', 'Owned', 'In der Bibliothek', 'En la biblioteca', 'Dans la bibliothèque', 'Nella libreria',
       'W bibliotece', 'Na Biblioteca', 'В библиотеке', 'Kütüphanede', '已在库中', '库中', '在收藏庫中', 'ライブラリに所有',
-      'ライブラリ内', '라이브러리에 있음', 'في المكتبة', 'อยู่ในคลัง',
+      'ライブラリ内', '라이브러리에 있음', 'في المكتبة', 'อยู่ในคลัง', 'ในไลบรารี',
     ]),
     buyNow: set([
       'Buy Now', 'Jetzt kaufen', 'Comprar ahora', 'Acheter', 'Acheter maintenant', 'Compra ora', 'Acquista ora', 'Kup teraz',
       'Compre agora', 'Comprar agora', 'Купить сейчас', 'Şimdi Satın Al', '立即购买', '立即購買', '今すぐ購入', '지금 구매',
-      'اشترِ الآن', 'ซื้อเลย',
+      'اشترِ الآن', 'ซื้อเลย', 'ซื้อเลยตอนนี้', 'Cómpralo ya', 'Hemen Kap',
+    ]),
+    // An add-on whose base game isn't in the library.
+    needsBase: set([
+      'Requires Base Game', 'Erfordert das Basisspiel', 'Se requiere el juego base', 'Requiere el juego base', 'Requiert le jeu de base',
+      'Richiede il gioco base', 'Wymagana podstawowa wersja gry', 'É necessário ter o jogo base', 'Необходима базовая версия игры',
+      'Temel Oyun gerekir', '需要基础游戏', '需要主遊戲', 'ゲーム本編が必要です', '기본 게임 필요', 'يتطلب اللعبة الأساسية', 'ต้องมีตัวเกมหลัก',
     ]),
     freeOrder: set([
       'Add to Library', 'Zur Bibliothek hinzufügen', 'Añadir a la biblioteca', 'Agregar a la biblioteca',
       'Ajouter à la bibliothèque', 'Aggiungi alla libreria', 'Dodaj do biblioteki', 'Adicionar à Biblioteca',
       'Добавить в библиотеку', 'Kütüphaneye Ekle', '添加到库', '新增至收藏庫', 'ライブラリに追加', '라이브러리에 추가',
-      'إضافة إلى المكتبة', 'เพิ่มไปยังคลัง',
+      'إضافة إلى المكتبة', 'أضف إلى المكتبة', 'เพิ่มไปยังคลัง', 'เพิ่มไปยังไลบรารี',
       '加入資料庫', // not Epic's own: a browser's translation of the English page
     ]),
     paidOrder: set([
@@ -41,43 +50,51 @@ FGC.run(async (task) => {
       'تقديم الطلب', 'สั่งซื้อ',
     ]),
     // Confirmations around the order: the EU's right of withdrawal, "Device not supported",
-    // mature content. The languages other than English are our own translations, not
-    // confirmed on Epic's pages. "OK", "Confirm" and "Next" stay out: they could mean anything.
+    // mature content. Most of the languages other than English are our own
+    // translations, not confirmed on Epic's pages. "OK", "Confirm" and "Next" stay out: they could mean anything.
     accept: set([
       'I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it',
       'Ich akzeptiere', 'Ich stimme zu', 'Akzeptieren', 'Zustimmen', 'Weiter', 'Fortfahren', 'Ja, fortfahren', 'Verstanden',
       'Acepto', 'Estoy de acuerdo', 'Aceptar', 'Continuar', 'Sí, continuar', 'Entendido',
       "J'accepte", 'J’accepte', 'Accepter', 'Continuer', 'Oui, continuer', "J'ai compris", 'J’ai compris',
       'Accetto', 'Accetta', 'Continua', 'Sì, continua', 'Ho capito',
-      'Akceptuję', 'Zgadzam się', 'Akceptuj', 'Kontynuuj', 'Tak, kontynuuj', 'Rozumiem',
+      'Akceptuję', 'Zgadzam się', 'Akceptuj', 'Zaakceptuj', 'Kontynuuj', 'Tak, kontynuuj', 'Rozumiem',
       'Aceito', 'Eu aceito', 'Concordo', 'Aceitar', 'Sim, continuar', 'Entendi',
       'Я принимаю', 'Принимаю', 'Я согласен', 'Принять', 'Продолжить', 'Да, продолжить', 'Понятно',
       'Kabul Ediyorum', 'Kabul Et', 'Devam Et', 'Evet, devam et', 'Anladım',
       '我接受', '我同意', '接受', '同意', '继续', '是，继续', '知道了', '繼續', '是，繼續',
-      '同意する', '同意します', '続行', '続行する', '続ける', 'はい、続行する',
+      '同意する', '同意します', '承諾', '続行', '続行する', '続ける', 'はい、続行する',
       '동의합니다', '동의함', '동의', '수락', '계속', '계속하기', '예, 계속',
       'أوافق', 'أقبل', 'قبول', 'متابعة', 'استمرار', 'نعم، متابعة',
-      'ฉันยอมรับ', 'ยอมรับ', 'ดำเนินการต่อ', 'ใช่ ดำเนินการต่อ', 'เข้าใจแล้ว',
+      'ฉันยอมรับ', 'ยอมรับ', 'ตอบรับ', 'ดำเนินการต่อ', 'ใช่ ดำเนินการต่อ', 'เข้าใจแล้ว',
     ]),
-    // The way out of a checkout that ended on a message (seen in English only). Never pressed.
-    leave: set(['Continue browsing']),
+    // The way out of a checkout that ended on a message (seen in English only; the others are the
+    // product page's words for it). Never pressed.
+    leave: set([
+      'Continue browsing', 'Weiterstöbern', 'Seguir explorando', 'Continuar explorando', 'Rester dans la boutique',
+      'Continua a esplorare', 'Kontynuuj przeglądanie', 'Continuar navegando', 'Посмотреть ещё', 'Göz atmaya devam et',
+      '继续浏览', '繼續瀏覽', '閲覧を続ける', '둘러보기', 'مواصلة التصفح', 'เรียกดูต่อ',
+    ]),
     retry: set(['Try again']),
   };
   // "Not available in your region" on the page's gate: both words in one sentence, in either order.
-  // The languages other than English are our own wording. An unknown text asks the user.
+  // They match Epic's own sentence in its 16 languages (tests/epic-texts.cjs) and our guesses at
+  // others. An unknown text asks the user.
   const REGION_GATE = [
     ['your (platform or )?region', "\\bunavailable|(not|n['’]t) (currently )?available"],
     ['region', 'nicht (verfügbar|erhältlich)'],
-    ['regi[oó]n', 'no (está |se encuentra )?disponible'],
+    ['regi[oó]n', 'no (está |se encuentra )?(actualmente )?disponible'],
     ['région', 'indisponible|pas (encore )?disponible'],
-    ['regione|area geografica', 'non (è |sono )?(ancora )?disponibil'],
+    ['regione|area geografica', 'non (è |sono )?(ancora |attualmente )?disponibil'],
     ['region', 'niedostępn|nie jest dostępn'],
     ['região', 'indisponível|não (está |se encontra )?disponível'],
     ['регион', 'недоступ|не доступ'],
     ['bölge', 'kullanılamıyor|kullanılabilir değil|mevcut değil|sunulmuyor'],
     ['地区|地區|区域|區域', '不可用|不提供|无法使用|無法使用|不支持|不支援|无法提供|無法提供'],
+    ['地區中開放', '並未'],
     ['地域', '利用できません|利用いただけません|利用になれません|入手できません|提供されていません'],
     ['지역', '(이용|사용|구매)(할|하실) 수 없|제공되지 않'],
+    ['대한민국', '출시 절차'], // Korean only: the game's release in Korea is still being prepared
     ['منطقت', 'غير (متوفر|متاح)'],
     ['ภูมิภาค', 'ไม่พร้อม|ไม่สามารถ|ไม่มีให้'],
   ].map(([region, no]) => new RegExp(`(${region})[^.!?。]{0,60}(${no})|(${no})[^.!?。]{0,60}(${region})`, 'i'));
@@ -102,7 +119,14 @@ FGC.run(async (task) => {
   // by retrying, so it's "unavailable" (you can still use "Try anyway").
   const NEEDS_BASE =
     /(you )?(must|need to) own the base game|requires? (you to own )?the base game (to|in order to) (purchase|get|buy|claim)|base game (is )?required to (purchase|get|claim)/i;
-  const done = /thanks for your order|thank you for your order|it[’']s all yours|has been added to your library|order (is )?complete/i;
+  // Other languages: only the whole "Thanks for your order". Their "It's all yours" can be as short
+  // as "Done", or be part of a game's description.
+  const done = new RegExp([
+    "thanks for your order|thank you for your order|it[’']s all yours|has been added to your library|order (is )?complete",
+    'vielen dank für deine bestellung|gracias por tu pedido|merci pour votre commande|ti ringraziamo per il tuo ordine',
+    'dziękujemy za zamówienie|agradecemos seu pedido|спасибо за заказ|siparişin için teşekkürler',
+    '谢谢您的购买|感謝訂購|ご注文いただきありがとうございます|주문해 주셔서 감사합니다|شكرًا لك على طلبك|ขอบคุณสำหรับคำสั่งซื้อ',
+  ].join('|'), 'i');
   const launcherPrompt =
     '#launcher-onboard-install-prompt-title, #launcher-onboard-rewards-intro-title, #launcher-onboard-install-retry-title';
 
@@ -112,10 +136,16 @@ FGC.run(async (task) => {
   }
 
   /* ---------------------------------------------------------- checkout */
-  // Arabic-script digits read as 0-9, so a price in them still counts as a price.
+  // Arabic, Persian, Thai and full-width digits read as 0-9, and Arabic separators as "." and ",",
+  // so a price written with them still counts as a price. Invisible direction marks go.
   const digits = (s) => s
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+    .replace(/[\u0660-\u0669\u06f0-\u06f9\u0e50-\u0e59\uff10-\uff19]/g, (d) => {
+      const code = d.charCodeAt(0);
+      return String(code - [0x660, 0x6f0, 0xe50, 0xff10].findLast((zero) => zero <= code));
+    })
+    .replace(/\u066b/g, '.')
+    .replace(/\u066c/g, ',')
+    .replace(/[\u200e\u200f\u061c]/g, '');
   // The value next to a "Total" label: its own row first, then `levels` up.
   const totalRow = (el, levels = 2) => {
     for (let node = el.parentElement, i = 0; node && i < levels; node = node.parentElement, i++) {
@@ -132,7 +162,7 @@ FGC.run(async (task) => {
     '合計|合計金額|お支払い金額|ご請求額', '合计|总计|总额|订单总额|应付总额|應付總額|總計|總額|訂單總額', '총계|합계|총액|총 금액|결제 금액|총 결제 금액',
     'الإجمالي|المجموع|المبلغ الإجمالي|إجمالي الطلب', 'ยอดรวม|รวม|รวมทั้งหมด|ยอดรวมทั้งหมด|ยอดชำระ',
   ].join('|')})(\\s*\\([^)]{1,20}\\))?\\s*[:：]?$`, 'i');
-  const FREE_WORD = /^(free|kostenlos|gratis|gratuit|gratuito|grátis|darmowe|bezpłatnie|za darmo|бесплатно|ücretsiz|免费|免費|無料|무료|مجاني|مجانًا|ฟรี)$/i;
+  const FREE_WORD = /^(free|kostenlos|gratis|gratuit|gratuito|grátis|darmowe|bezpłatnie|bezpłatne|za darmo|бесплатно|ücretsiz|免费|免費|無料|무료|مجاني|مجانية|مجانًا|ฟรี)$/i;
   const totalLabels = () => [...document.querySelectorAll('body *')].filter((el) => !el.children.length && TOTAL.test(text(el)));
   const paidTotal = () => {
     for (const el of totalLabels()) {
@@ -150,12 +180,13 @@ FGC.run(async (task) => {
   // Every amount of money in the checkout, also in a folded-up order summary: with a currency
   // sign or a known currency code, or written with two decimals. Too much counted here only makes
   // the check stricter, but names must not count: "BL4CK" isn't 4 BL, and "Bloons TD 6" isn't 6 TD.
-  const CODE = `(?:${Intl.supportedValuesOf('currency').join('|')}|TL|RM|R[ps]|SFr|Fr|SR|QR|DH|KD|BD|[Kk]r|K[Čč]|zł|Ft|[Ll]ei|руб|р\\.|บาท|ر\\.س|د\\.إ)`;
+  const CODE = `(?:${Intl.supportedValuesOf('currency').join('|')}|TL|RM|R[ps]|SFr|Fr|SR|QR|DH|KD|BD|[Kk]r|K[Čč]|zł|Ft|[Ll]ei|руб|р\\.|บาท|[\\u0621-\\u064a]{1,2}\\.\\s?[\\u0621-\\u064a]{1,2})`;
   const NUMBER = "(\\d[\\d.,'\\s]*)";
   const AMOUNT = new RegExp(
     `([-−–]\\s*)?(?:\\p{Sc}\\s*([-−–]\\s*)?${NUMBER}` +
     `|(?<![\\p{L}\\p{N}_])${CODE}\\.?\\s*([-−–]\\s*)?${NUMBER}(?![\\p{L}\\p{N}_])` +
     `|${NUMBER}\\s*\\p{Sc}` +
+    `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*[A-Z]{1,3}\\p{Sc}(?!\\s*\\d)` + // "20 US$", but not the 10 of "WRC 10 US$0.00"
     `|(?<![\\p{L}\\p{N}_])${NUMBER}\\s*(?:${CODE}(?!\\p{L})|円|元|원)` +
     `|(\\d[\\d.,'\\s]*[.,]\\d{2})(?![\\d.,]))`, 'gu');
   // Epic's checkout also shows your IP address, which can look like an amount ("10.20.30.40"),
@@ -166,7 +197,7 @@ FGC.run(async (task) => {
   const title = /\p{L}/u.test(fullTitle) ? fullTitle : '';
   const withoutTitle = (s) => (title ? s.replace(/\s+/g, ' ').split(title).join(' | ') : s);
   const amountsIn = (s) => [...digits(withoutTitle(s || '')).replace(IP, ' | ').matchAll(AMOUNT)]
-    .map((m) => ({ off: !!(m[1] || m[2] || m[4]), value: Number((m[3] || m[5] || m[6] || m[7] || m[8]).replace(/\D/g, '')) }));
+    .map((m) => ({ off: !!(m[1] || m[2] || m[4]), value: Number((m[3] || m[5] || m[6] || m[7] || m[8] || m[9]).replace(/\D/g, '')) }));
   function amounts() {
     const found = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -316,6 +347,7 @@ FGC.run(async (task) => {
   // Wait for the page to settle into a known state.
   let state = null;
   let signedOutSince = 0;
+  let needsBaseSince = 0;
   await waitFor(
     () => {
       if (FGC.detectCaptcha()) return (state = 'captcha');
@@ -333,6 +365,12 @@ FGC.run(async (task) => {
       if (document.querySelector('[data-testid="content-gate-loading"]')) return null;
       if (findGet()) return (state = 'get');
       if (ownedCount()) return (state = 'owned');
+      // Believed after 5 s only: the page may not know your library yet.
+      if (buyButtons().some((b) => L.needsBase.has(label(b)))) {
+        needsBaseSince ||= Date.now();
+        return Date.now() - needsBaseSince > 5000 ? (state = 'needsBase') : null;
+      }
+      needsBaseSince = 0;
       if (buyButtons().some((b) => L.buyNow.has(label(b)))) return (state = 'priced');
       return null;
     },
@@ -352,6 +390,7 @@ FGC.run(async (task) => {
   }
   if (state === 'signedOut') return { status: 'notLoggedIn' };
   if (state === 'owned') return { status: 'owned' };
+  if (state === 'needsBase') return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
   if (state === 'priced') return { status: 'notFree', message: 'No longer free (the store shows "Buy Now")' };
   if (state === 'gate') {
     const gate = document.querySelector('section[data-testid="content-gate"]');

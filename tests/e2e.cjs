@@ -449,7 +449,7 @@ const scenarios = {
     },
     async after(page, sw, st) { st.notes = await sw.evaluate(() => self.__notes); },
     expect: (s, st) => s.storeStatus.epic?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length &&
-      !st.hits.some((h) => /purchase|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
+      !st.hits.some((h) => /purchase|checkout|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
   },
 
   // Epic in Japanese (signed-in accounts get the account's language).
@@ -466,6 +466,45 @@ const scenarios = {
     expect: (s) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && /¥2,050/.test(s.attempts['epic:hollow-lantern']?.message || ''),
   },
 
+  // Epic's page as it was until October 2026: its own container, and a checkout on www.epicgames.com.
+  epicoldlayout: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, oldLayout: true }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.endsWith('/store/purchase')),
+  },
+  // Epic in Arabic and in Thai, claimed when free…
+  epicar: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: AR }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.claimed['epic:hollow-lantern'].verified === true,
+  },
+  epicth: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, local: TH }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.accepted === 1,
+  },
+  // …and never ordered with a price, whether or not we know the word for "Total".
+  ...Object.fromEntries([
+    ['epicarpaid', () => AR], ['epicarnototal', () => ({ ...AR, total: 'Zorbl' })],
+    ['epicthpaid', () => ({ ...TH, ask: null })], ['epicthnototal', () => ({ ...TH, ask: null, total: 'Zorbl' })],
+  ].map(([name, words]) => [name, {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: words() }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && !st.ordered && st.hits.some((h) => h.endsWith('/checkout')) &&
+      (/nototal$/.test(name) ? /nothing was ordered/ : /Not free for you/).test(s.attempts['epic:hollow-lantern']?.message || ''),
+  }])),
+  // A price whose label and order button we don't know, next to a dialog with an "Accept" we do: not answered.
+  ...Object.fromEntries([['ja', '承諾'], ['pl', 'Zaakceptuj'], ['th', 'ตอบรับ']].map(([name, accept]) => [`epicunknownpaid${name}`, {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    maxWait: 35_000,
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, local: { get: 'Get', add: 'Zorbl', total: 'Blirp', price: '20,00 €', ask: ['Frumm', accept] } }); },
+    expect: (s, st) => !s.claimed?.['epic:hollow-lantern'] && !st.ordered && !st.accepted && st.hits.some((h) => h.endsWith('/checkout')),
+  }])),
   // The EU's right-of-withdrawal confirmation after the order, for a German account.
   epicde: {
     stores: ['epic'],
@@ -1034,7 +1073,7 @@ const scenarios = {
   epicorderafter: {
     stores: ['epic'],
     settings: { epicPace: false },
-    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); await orderAfterCaptcha(ctx, st, /epicgames\.com\/store\/purchase/); },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); await orderAfterCaptcha(ctx, st, /epicgames\.com\/checkout/); },
     expect: (s, st) => st.presses === 1 && s.claimed['epic:hollow-lantern']?.how === 'claimed',
   },
   faborderafter: {
@@ -1456,6 +1495,10 @@ const bannerOk = (s, st) =>
 
 // Epic's pages in the account's language. `ask` is a confirmation in the checkout, `device` one on the page.
 const DE = { get: 'Holen', add: 'Zur Bibliothek hinzufügen', total: 'Gesamt', free: 'Kostenlos', price: '19,99 €', ask: ['Abbrechen', 'Ich akzeptiere'] };
+// Arabic and Thai with Epic's own words (docs/research/epic-labels.md). The word for "Total" is our guess.
+// Arabic: the checkout says thanks, and the page around it stays as it was.
+const AR = { get: 'اقتناء', owned: 'في المكتبة', add: 'أضف إلى المكتبة', total: 'الإجمالي', free: 'مجانية', price: '١٩٫٩٩ US$', thanks: 'شكرًا لك على طلبك.' };
+const TH = { get: 'ดาวน์โหลด', owned: 'ในไลบรารี', add: 'เพิ่มไปยังไลบรารี', total: 'ยอดรวม', free: 'ฟรี', price: '฿599.00', ask: ['ยกเลิก', 'ตอบรับ'] };
 const FR = { get: 'Obtenir', add: 'Ajouter à la bibliothèque', total: 'Total', free: 'Gratuit', price: '19,99 €', device: ['Annuler', 'Continuer'], cookies: 'Accepter' };
 // The confirmation goes away by itself after a minute, as if the user had answered it.
 const UNKNOWN = { get: 'Get', add: 'Add to Library', total: 'Total', free: 'Free', price: '$19.99', ask: ['Zorbl'], closes: 60_000 };
@@ -1466,11 +1509,12 @@ const secondsAfterGet = (s) => {
   return Math.abs(at(/failed "/) - at(/clicking Get/)) / 1000;
 };
 
-async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut }) {
+async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, oldLayout }) {
   st.owned = false;
   if (frameCaptcha || local?.ended?.captcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    const isCheckout = u.pathname === (oldLayout ? '/store/purchase' : '/checkout');
     if (u.pathname.includes('freeGamesPromotions')) {
       if (st.down) return route.fulfill({ status: 503, body: '' });
       return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [{
@@ -1526,13 +1570,15 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
       return route.fulfill({ status: 204, body: '' });
     }
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
+      const OWNED_OR_LOADING = st.owned ? local?.owned || 'In Library' : 'Loading';
       return route.fulfill(html(`<egs-navigation isloggedin="${flip || loggedOut ? 'false' : 'true'}"></egs-navigation>
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
-        <div id="webPurchaseContainer"></div>
-        <aside><button data-testid="purchase-cta-button">${st.owned ? 'In Library' : 'Loading'}</button></aside>
+        ${oldLayout
+          ? `<div id="webPurchaseContainer"></div><aside><button id="buy" data-testid="purchase-cta-button">${OWNED_OR_LOADING}</button></aside>`
+          : `<main><section class="_sidebar_i0oc6_7"><div><div><button id="buy" class="_sidebarBuyButton_i0oc6_33">${OWNED_OR_LOADING}</button></div></div></section></main>`}
         ${local?.cookies ? `<div id="onetrust-banner-sdk" role="dialog"><button onclick="fetch('/__fgc/cookies')">${local.cookies}</button></div>` : ''}
         <script>
-          const b = document.querySelector('[data-testid="purchase-cta-button"]');
+          const b = document.getElementById('buy');
           const GET = ${JSON.stringify(ja ? '入手する' : local?.get || 'Get')};
           const DEVICE = ${JSON.stringify(local?.device || null)};
           setTimeout(() => { if (b.textContent === 'Loading') b.textContent = GET; }, 800);
@@ -1546,11 +1592,17 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
           });
           function openCheckout() {
             const f = document.createElement('iframe');
-            f.src = 'https://www.epicgames.com/store/purchase?offers=1-ns1-off1';
             f.style.width = '600px'; f.style.height = '400px';
-            document.getElementById('webPurchaseContainer').append(f);
+            if (${!!oldLayout}) {
+              f.src = 'https://www.epicgames.com/store/purchase?offers=1-ns1-off1';
+              return document.getElementById('webPurchaseContainer').append(f);
+            }
+            f.title = 'Checkout';
+            f.src = 'https://store.epicgames.com/checkout?purchaseToken=abc123&locale=en-US#/free-checkout';
+            const s = document.createElement('section'); s.setAttribute('role', 'dialog');
+            s.append(f); document.body.append(s);
           }
-          window.addEventListener('message', (e) => { if (e.data === 'done') b.textContent = 'In Library'; });
+          window.addEventListener('message', (e) => { if (e.data === 'done') b.textContent = ${JSON.stringify(local?.owned || 'In Library')}; });
         </script>`));
     }
     // The order reaches "Epic": the game is in the library from now on (unless the scenario says it never arrives).
@@ -1559,7 +1611,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
       if (!neverOwned) st.owned = true;
       return route.fulfill({ status: 204, body: '' });
     }
-    if (local?.ended && u.pathname.startsWith('/store/purchase')) {
+    if (local?.ended && isCheckout) {
       const { text, hide, show, order, captcha, after } = local.ended;
       return route.fulfill(html(`<header><button>Testperson</button></header><p>${text}</p>
         <div id="end"><button>Continue browsing</button><button>TRY AGAIN</button></div>
@@ -1580,7 +1632,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
           });
         </script>`));
     }
-    if (local?.page && u.pathname.startsWith('/store/purchase')) {
+    if (local?.page && isCheckout) {
       return route.fulfill(html(`<div id="purchase-app-root"><h1>Checkout</h1><div><span>A</span><span>EUR4CK94X</span></div>
         <div><span>${title}</span><span>${local.page}</span></div><p>This is free. Add it to your library to get started.</p>
         <p>You may also like: Bloons TD 6, WRC 10</p><button id="po">${local.add}</button>
@@ -1588,7 +1640,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
         <script>document.getElementById('po').onclick = () => { fetch('/__fgc/ordered'); setTimeout(() => {
           document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
     }
-    if (local && u.pathname.startsWith('/store/purchase')) {
+    if (local && isCheckout) {
       const ask = local.ask ? `<div role="dialog" id="ask" ${paid ? '' : 'hidden'}>${local.ask.map((l) => `<button>${l}</button>`).join('')}</div>` : '';
       return route.fulfill(html(`<header><button>Testperson</button></header><button>Testperson Zwei</button><button>Visa 4242</button>
         ${(local.rows || []).map(([name, amount]) => `<div><span>${name}</span><span>${amount}</span></div>`).join('')}
@@ -1597,7 +1649,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
           const late = ${local.late || 0};
           if (late) { const sum = document.getElementById('sum'); const was = sum.innerHTML; sum.textContent = ''; setTimeout(() => (sum.innerHTML = was), late); }
           const ask = document.getElementById('ask');
-          const order = () => { fetch('/__fgc/ordered'); setTimeout(() => { document.body.innerHTML = '<h1>OK</h1>'; parent.postMessage('done', '*'); }, 700); };
+          const order = () => { fetch('/__fgc/ordered'); setTimeout(() => { document.body.innerHTML = '<h1>${local.thanks || 'OK'}</h1>'; ${local.thanks ? '' : "parent.postMessage('done', '*');"} }, 700); };
           document.getElementById('po').onclick = () => {
             if (!ask) return order();
             if (!ask.hidden) return;
@@ -1607,7 +1659,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
           if (ask) ask.lastChild.onclick = () => { fetch('/__fgc/accepted'); ask.remove(); order(); };
         </script>`));
     }
-    if (u.pathname.startsWith('/store/purchase')) {
+    if (isCheckout) {
       const body = ja
         // Japanese account. Paid: the order button still says "add to library", so only the total can tell.
         ? `<h2>購入手続き</h2><div class="order-summary"><span>合計</span><span>${paid ? '¥2,050' : '無料'}</span></div><button id="po">ライブラリに追加</button>`
