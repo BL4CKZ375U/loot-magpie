@@ -629,6 +629,9 @@
   "version": {
     "message": "Sürüm $1"
   },
+  "loadedByHand": {
+    "message": "elle yüklendi"
+  },
   "privacyText": {
     "message": "Gizlilik temel alınarak tasarlandı: her şey bu tarayıcıda kalır. Geliştiriciye veya başka birine asla veri gönderilmez (analiz yok, sunucu yok). Uzantının çerez izni yoktur; parolalarınızı ve oturum çerezlerinizi göremez. Yalnızca mağaza siteleriyle (ve “Diğer mağazalar” için gamerpower.com ile) iletişim kurar; mağaza sayfalarında yalnızca kendi açtığı sekmelerde betik çalıştırır."
   },

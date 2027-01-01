@@ -629,6 +629,9 @@
   "version": {
     "message": "Versione $1"
   },
+  "loadedByHand": {
+    "message": "caricata manualmente"
+  },
   "privacyText": {
     "message": "Privacy fin dalla progettazione: tutto resta in questo browser. Nessun dato viene mai inviato allo sviluppatore o a chiunque altro (nessuno strumento di analisi, nessun server). L'estensione non ha il permesso di accedere ai cookie e non può vedere le tue password né i tuoi cookie di accesso. Comunica solo con i siti degli store (più gamerpower.com per «Altri store») ed esegue script sulle pagine degli store solo nelle schede che apre lei stessa."
   },

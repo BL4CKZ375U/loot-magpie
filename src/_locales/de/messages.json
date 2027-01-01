@@ -629,6 +629,9 @@
   "version": {
     "message": "Version $1"
   },
+  "loadedByHand": {
+    "message": "von Hand geladen"
+  },
   "privacyText": {
     "message": "Von Grund auf privat: Alles bleibt in diesem Browser. Es werden nie Daten an den Entwickler oder an andere gesendet (keine Analysedienste, kein Server). Die Erweiterung hat keine Cookie-Berechtigung und kann weder deine Passwörter noch deine Anmelde-Cookies sehen. Sie kommuniziert nur mit den Websites der Stores (und mit gamerpower.com für „Andere Stores“) und führt Skripte auf Store-Seiten nur in Tabs aus, die sie selbst öffnet."
   },

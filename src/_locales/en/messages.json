@@ -712,6 +712,9 @@
   "version": {
     "message": "Version $1"
   },
+  "loadedByHand": {
+    "message": "loaded by hand"
+  },
   "privacyText": {
     "message": "Private by design: everything stays in this browser. No data is ever sent to the developer or anyone else (no analytics, no server). It has no cookie permission and cannot see your passwords or login cookies. It talks only to the store websites (plus gamerpower.com for \"Other stores\"), and scripts store pages only in tabs it opens itself."
   },

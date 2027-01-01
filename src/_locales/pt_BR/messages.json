@@ -629,6 +629,9 @@
   "version": {
     "message": "Versão $1"
   },
+  "loadedByHand": {
+    "message": "carregada manualmente"
+  },
   "privacyText": {
     "message": "Privacidade desde a concepção: tudo fica neste navegador. Nenhum dado jamais é enviado ao desenvolvedor nem a qualquer outra pessoa (sem análise de uso, sem servidor). A extensão não tem permissão de cookies e não consegue ver suas senhas nem seus cookies de login. Ela só se comunica com os sites das lojas (e com gamerpower.com, para “Outras lojas”) e só executa scripts em páginas de lojas nas abas que ela mesma abre."
   },

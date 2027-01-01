@@ -32,6 +32,7 @@ let state = null;
 let filter = 'all';
 let access = {}; // store -> has site access
 let historyQuery = '';
+let installType = 'unknown'; // 'development' when loaded by hand, 'normal' from a store
 
 /* ------------------------------------------------------------ helpers */
 
@@ -877,6 +878,7 @@ function renderSettings() {
     ),
     el('p', { class: 'fine' },
       t('version', api.runtime.getManifest().version_name || api.runtime.getManifest().version), ' · ',
+      ...(installType === 'development' ? [t('loadedByHand'), ' · '] : []),
       guideLink()
     ),
     el('p', { class: 'fine', text: t('privacyText') })
@@ -913,11 +915,15 @@ const scrub = (line) =>
     .replace(/\b[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){2,5}\b/g, '[code removed]') // game keys
     .replace(/([?&][^=\s&]+=)[^\s&]+/g, '$1…'); // query strings in URLs
 
+const INSTALLED = { development: 'loaded by hand', normal: 'normally, as from a store' };
+
 async function copyDiagnostics() {
   const m = api.runtime.getManifest();
   const settings = state.settings;
   const lines = [
     `Loot Magpie ${m.version_name || m.version}`,
+    // On its own line: tools/github/report-alert.mjs reads the version from the line above.
+    `Installed: ${INSTALLED[installType] || installType}`,
     `Browser: ${navigator.userAgent}`,
     `Language: ${LANG}`,
     `Settings: ${JSON.stringify(settings)}`,
@@ -974,7 +980,9 @@ $('reportBtn').addEventListener('click', reportProblem);
 (async () => {
   translatePage(document);
   bindTabs();
-  await loadState();
+  // Needs no permission. A browser that won't say must not keep the popup from opening.
+  installType = (await api.management?.getSelf?.().catch(() => null))?.installType || 'unknown';
+  await loadState(); // last: what changes between this and the listener below isn't shown
   render();
   renderSettings();
 

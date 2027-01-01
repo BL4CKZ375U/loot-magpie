@@ -653,6 +653,9 @@
   "version": {
     "message": "Wersja $1"
   },
+  "loadedByHand": {
+    "message": "wczytane ręcznie"
+  },
   "privacyText": {
     "message": "Prywatność w założeniu: wszystko zostaje w tej przeglądarce. Żadne dane nigdy nie są wysyłane do twórcy ani do nikogo innego (bez analityki, bez serwera). Rozszerzenie nie ma uprawnienia do plików cookie i nie widzi Twoich haseł ani plików cookie logowania. Łączy się tylko ze stronami sklepów (oraz z gamerpower.com dla listy „Inne sklepy”), a skrypty na stronach sklepów uruchamia tylko w kartach, które samo otwiera."
   },

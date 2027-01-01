@@ -629,6 +629,9 @@
   "version": {
     "message": "Version $1"
   },
+  "loadedByHand": {
+    "message": "chargée manuellement"
+  },
   "privacyText": {
     "message": "Privé dès la conception : tout reste dans ce navigateur. Aucune donnée n'est jamais envoyée au développeur ni à qui que ce soit d'autre (aucun outil d'analyse, aucun serveur). L'extension n'a pas l'autorisation d'accéder aux cookies et ne peut voir ni vos mots de passe ni vos cookies de connexion. Elle ne communique qu'avec les sites des boutiques (ainsi que gamerpower.com pour « Autres boutiques ») et n'exécute des scripts sur les pages des boutiques que dans les onglets qu'elle ouvre elle-même."
   },

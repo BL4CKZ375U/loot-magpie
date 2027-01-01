@@ -4,8 +4,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Diagnostics that say whether the extension comes from a store or was loaded by hand.
-2. The total value of the games it claimed.
+1. The total value of the games it claimed.
 
 ## Owner steps (store publishing)
 
@@ -26,6 +25,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Epic: a clear message when its checkout ends without an order. Still to be seen on a real one
 - [x] Clicking a notification opens the right place
 - [x] "Only list, don't claim" for each store
+- [x] Settings and diagnostics say whether it comes from a store or was loaded by hand
 - [x] Chrome Web Store link on the website, in the README and in the "Rate" card (2.1.0)
 - [x] The same for Firefox (`site/links.json`, `REVIEW_URLS`)
 - [x] A store check in CI, four times a day: catch store site changes before users do

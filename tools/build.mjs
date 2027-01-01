@@ -5,6 +5,7 @@ import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { versionName } from './version-name.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -16,7 +17,8 @@ const pkg = JSON.parse(fsSync.readFileSync(join(root, 'package.json'), 'utf8'));
 // Versioning (see the Versioning section of README.md): package.json holds the
 // full SemVer version, e.g. "2.0.0" or a release candidate "2.0.0-rc.3".
 // Browsers only accept dot-separated numbers in `version`, so the manifest gets
-// the numeric core and Chrome also shows the full string as `version_name`.
+// the numeric core and Chrome also shows the full string as `version_name`, with the
+// commit added when this isn't the version's own tagged commit (tools/version-name.mjs).
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$/;
 const semver = pkg.version.match(SEMVER);
 if (!semver) throw new Error(`package.json version "${pkg.version}" is not MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-rc.N`);
@@ -87,7 +89,7 @@ const base = {
 const targets = {
   chrome: {
     ...base,
-    version_name: pkg.version,
+    version_name: versionName(pkg.version, root),
     minimum_chrome_version: '116',
     background: { service_worker: 'background.js', type: 'module' },
   },
@@ -128,5 +130,5 @@ for (const [name, manifest] of Object.entries(targets)) {
   const zip = join(dist, `loot-magpie-${name}-${pkg.version}.zip`);
   if (existsSync(zip)) rmSync(zip);
   makeZip(zip, out);
-  console.log(`built ${name} ${pkg.version} (manifest ${coreVersion}): ${out}  →  ${zip}`);
+  console.log(`built ${name} ${manifest.version_name || pkg.version} (manifest ${coreVersion}): ${out}  →  ${zip}`);
 }

@@ -136,7 +136,8 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR for breaking c
 * **The single source of truth** is `version` in `package.json`.
   * Browsers only accept numbers in a manifest's `version`, so the build writes the numeric part (`2.0.0`) there.
   * Chrome also gets the full name (`2.0.0-rc.4`), which shows on `chrome://extensions`.
-  * The popup's Settings tab and **Copy diagnostics** show the version too.
+    A build that isn't the version's own tagged commit adds its commit: `2.0.0 (1a2b3c4)`, or `2.0.0 (1a2b3c4, changed)` with uncommitted changes.
+  * The popup's Settings tab and **Copy diagnostics** show the version too, and whether the extension was loaded by hand.
 * **Every change is logged** in [CHANGELOG.md](CHANGELOG.md), under *Unreleased* first. Before a build is handed out, those notes move into a new version entry and `package.json` is bumped to match.
   * `npm run build` fails if the changelog has no entry for the current version.
 

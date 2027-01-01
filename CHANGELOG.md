@@ -7,6 +7,12 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Added
+- Settings and **Copy diagnostics** say when the extension was loaded by hand instead of installed from a store. Both copies used to look the same in a problem report.
+
+### Changed
+- For maintainers: a Chrome build that isn't a version's own tagged commit adds its commit to the version's name, such as "2.6.0 (1a2b3c4)". Release builds keep the plain name.
+
 ## [2.6.0] — 2027-01-01
 
 ### Fixed

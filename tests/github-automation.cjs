@@ -75,6 +75,8 @@ const REAL = {
   const tests = {
     'report: the form is read': () => {
       assert.deepEqual(parseReport(form()), { store: 'Epic Games', version: '2.0.2' });
+      assert.equal(parseReport(form('Epic Games', '2.0.2 (1a2b3c4)')), null, "a build of its own isn't the public version");
+      assert.deepEqual(parseReport(form('Epic Games', '2.0.2\nInstalled: loaded by hand')), { store: 'Epic Games', version: '2.0.2' });
       assert.deepEqual(parseReport(form('Fab', '2.0.2-rc.3').replace(/\n/g, '\r\n')), { store: 'Fab', version: '2.0.2-rc.3' });
     },
     'report: missing or odd values are ignored': () => {

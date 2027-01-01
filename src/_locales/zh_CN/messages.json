@@ -617,6 +617,9 @@
   "version": {
     "message": "版本 $1"
   },
+  "loadedByHand": {
+    "message": "手动加载"
+  },
   "privacyText": {
     "message": "隐私为先：一切都保留在此浏览器中。绝不会向开发者或任何其他人发送数据（没有分析统计，没有服务器）。本扩展没有 Cookie 权限，无法看到你的密码或登录 Cookie。它只与商店网站通信（“其他商店”还会用到 gamerpower.com），并且只在它自己打开的标签页中对商店页面运行脚本。"
   },

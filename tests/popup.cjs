@@ -251,6 +251,28 @@ const check = (name, ok, detail = '') => {
   await page.waitForTimeout(700);
   check('"What\'s new" goes away when dismissed', (await wn.count()) === 0 && !(await sw.evaluate(() => chrome.storage.local.get('whatsNew'))).whatsNew);
 
+  // A copy loaded by hand says so, in Settings and in the diagnostics; one from a store doesn't.
+  const { version_name: built } = await sw.evaluate(() => chrome.runtime.getManifest());
+  for (const [what, getSelf, line, hint] of [
+    ['loaded by hand', null, 'Installed: loaded by hand', true],
+    ['from a store', "() => Promise.resolve({ installType: 'normal' })", 'Installed: normally, as from a store', false],
+    ["whose browser won't say", "() => Promise.reject(new Error('no'))", 'Installed: unknown', false],
+  ]) {
+    const p = await ctx.newPage();
+    await p.addInitScript(`navigator.clipboard.writeText = async (text) => { window.__copied = text; }; ${getSelf ? `chrome.management.getSelf = ${getSelf};` : ''}`);
+    await p.goto(`chrome-extension://${id}/popup/popup.html`);
+    await p.click('.tabs button[data-tab="settings"]');
+    const about = await p.locator('#settingsRoot p.fine', { hasText: `Version ${built}` }).innerText();
+    await p.click('.tabs button[data-tab="history"]');
+    await p.evaluate(() => document.getElementById('copyDiagBtn').click()); // it's in the folded activity log
+    await p.waitForFunction(() => window.__copied);
+    const copied = (await p.evaluate(() => window.__copied)).split('\n');
+    check(`A copy ${what}: Settings`, about.includes('loaded by hand') === hint, about);
+    // The alert for repeated problem reports reads the version from the first line, which must hold nothing else.
+    check(`A copy ${what}: diagnostics`, copied[0] === `Loot Magpie ${built}` && copied[1] === line, copied.slice(0, 2).join(' | '));
+    await p.close();
+  }
+
   // Logged out: only Epic's banner says how to stay signed in.
   await sw.evaluate(async () => {
     const { settings } = await chrome.storage.local.get('settings');
