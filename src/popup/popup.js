@@ -956,13 +956,25 @@ async function reportProblem() {
 
 /* --------------------------------------------------------------- boot */
 
+function selectTab(name) {
+  const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tabs button')]);
+  if (!tabs.some((b) => b.dataset.tab === name)) return;
+  for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  for (const p of document.querySelectorAll('.panel')) /** @type {HTMLElement} */ (p).hidden = p.id !== `tab-${name}`;
+}
+
 function bindTabs() {
-  for (const btn of document.querySelectorAll('.tabs button')) {
-    btn.addEventListener('click', () => {
-      for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b === btn));
-      for (const p of document.querySelectorAll('.panel')) /** @type {HTMLElement} */ (p).hidden = p.id !== `tab-${/** @type {HTMLElement} */ (btn).dataset.tab}`;
-    });
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.tabs button'))) {
+    btn.addEventListener('click', () => selectTab(btn.dataset.tab));
   }
+}
+
+/** The tab a clicked notification is about, if one was clicked just now. */
+async function followNotification() {
+  const { popupTab } = /** @type {{ popupTab?: { tab: string, at: number } }} */ ((await api.storage.session?.get('popupTab')) || {});
+  if (!popupTab) return;
+  await api.storage.session.remove('popupTab');
+  if (Date.now() - popupTab.at < 30_000) selectTab(popupTab.tab);
 }
 
 $('runBtn').addEventListener('click', async () => {
@@ -978,8 +990,11 @@ $('copyDiagBtn').addEventListener('click', copyDiagnostics);
 $('reportBtn').addEventListener('click', reportProblem);
 
 (async () => {
+  // Opened as a page, not as the toolbar popup: fill the window.
+  document.documentElement.classList.toggle('page', new URLSearchParams(location.search).has('page'));
   translatePage(document);
   bindTabs();
+  await followNotification().catch(() => {});
   // Needs no permission. A browser that won't say must not keep the popup from opening.
   installType = (await api.management?.getSelf?.().catch(() => null))?.installType || 'unknown';
   await loadState(); // last: what changes between this and the listener below isn't shown
@@ -989,6 +1004,7 @@ $('reportBtn').addEventListener('click', reportProblem);
   let pendingRender = null;
   let settingsDirty = false; // remembered across the debounce: a later 'log' write must not drop it
   api.storage.onChanged.addListener((changes, area) => {
+    if (area === 'session' && changes.popupTab?.newValue) followNotification().catch(() => {});
     if (area !== 'local') return;
     if (changes.storeStatus || changes.settings) settingsDirty = true;
     clearTimeout(pendingRender);

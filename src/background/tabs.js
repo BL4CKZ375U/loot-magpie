@@ -96,6 +96,15 @@ export async function focusTab(tabId, extra = {}) {
   return tab;
 }
 
+/** One of the user's own browser windows (never the one claims run in), or null. */
+export async function userWindow() {
+  const all = (await api.windows?.getAll({ windowTypes: ['normal'] }).catch(() => null)) || [];
+  const own = all.filter((w) => w.id !== claimWindowId);
+  if (!own.length) return null;
+  const last = await api.windows.getLastFocused({ windowTypes: ['normal'] }).catch(() => null);
+  return own.find((w) => w.focused) || own.find((w) => w.id === last?.id) || own.find((w) => w.state !== 'minimized') || own[0];
+}
+
 export async function closeClaimWindow() {
   if (claimWindowId === null) return;
   try {

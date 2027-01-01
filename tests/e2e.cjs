@@ -932,8 +932,14 @@ const scenarios = {
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: host, ask: { text: WITHDRAWAL, ...ask } }); },
     expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.accepted === 1 && st.clicks === 1,
   }])),
+  // Words that only look like a currency's code are no price.
+  fabnoprice: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, ask: { text: WITHDRAWAL, footer: 'Error 404 Try again. UE 5.4 Ron', behind: true } }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.accepted === 1,
+  },
   // The same question next to a price, in any way of writing it: not answered, and said at once.
-  ...Object.fromEntries([['usd', '$9.99'], ['after', '20 US$'], ['code', '20 PLN']].map(([name, price]) => [`fabwithdrawalpaid${name}`, {
+  ...Object.fromEntries([['usd', '$9.99'], ['after', '20 US$'], ['code', '20 PLN'], ['code2', '1 234 UAH']].map(([name, price]) => [`fabwithdrawalpaid${name}`, {
     stores: ['fab'],
     maxWait: 45_000,
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, ask: { text: WITHDRAWAL, price } }); },

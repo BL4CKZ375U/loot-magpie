@@ -309,6 +309,9 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 .status.busy .dot { background: var(--accent); animation: pulse 1s infinite alternate; }
 @keyframes pulse { to { opacity: .3; } }
 
+/* ---- opened in a window of its own, where the toolbar popup can't open */
+.page body { width: 100%; max-width: 560px; margin: 0 auto; max-height: none; height: 100vh; }
+
 /* ---- Firefox for Android opens the popup as a full page */
 @media (pointer: coarse) {
   body { width: 100%; max-height: none; min-height: 100vh; }

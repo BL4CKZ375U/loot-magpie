@@ -28,7 +28,7 @@ import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
 import { missedCheck, orderWait, plannedTime, recentOrders, unlockTime } from './background/schedule.js';
-import { keepAlive, sleepAwake, pending, lookupTask, focusTab, closeClaimWindow, runTask } from './background/tabs.js';
+import { keepAlive, sleepAwake, pending, lookupTask, focusTab, userWindow, closeClaimWindow, runTask } from './background/tabs.js';
 
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
@@ -1113,12 +1113,41 @@ async function openTab(url) {
   }
 }
 
-/** Opens the popup, or its page in a tab where the browser doesn't let us (older versions, no window). */
-async function showPopup() {
+/** Opens the popup at one of its tabs. Chrome only does that in a window that is in front, and a
+ *  notification is usually clicked while it isn't: the window comes to the front first. Where the
+ *  popup still can't open, its page gets a small window of its own. */
+async function showPopup(tab = 'games') {
+  // Read and removed by the popup, also by one that is already open.
+  await session?.set({ popupTab: { tab, at: Date.now() } }).catch(() => {});
+  const open = async (options) => {
+    try {
+      await api.action.openPopup(options);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const win = await userWindow();
+  if (win) {
+    if (!win.focused) {
+      await api.windows.update(win.id, win.state === 'minimized' ? { focused: true, state: 'normal' } : { focused: true }).catch(() => {});
+    }
+    // The window needs a moment to get there.
+    for (let i = 0; i < 5; i++) {
+      if (await open({ windowId: win.id })) return;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+  const page = api.runtime.getURL('popup/popup.html?page');
+  const shown = (await api.runtime.getContexts?.({ contextTypes: ['TAB'] }).catch(() => null))?.find((c) => c.documentUrl === page);
+  if (shown) {
+    await focusTab(shown.tabId);
+    return;
+  }
   try {
-    await api.action.openPopup();
+    await api.windows.create({ url: page, type: 'popup', width: 420, height: 660, focused: true });
   } catch {
-    await openTab(api.runtime.getURL('popup/popup.html'));
+    await openTab(page); // no windows on Android
   }
 }
 
@@ -1136,7 +1165,7 @@ async function openNotification(id) {
     const url = safeLink(Object.values(games).flat().find((g) => g.key === key)?.url);
     await (url ? openTab(url) : showPopup());
   } else {
-    await showPopup(); // new games, claimed games, codes, the wheel, "claim automatically?"
+    await showPopup(['fgc-claimed', 'fgc-wheel'].includes(id) ? 'history' : 'games'); // the rest: new games, codes, "claim automatically?"
   }
 }
 

@@ -10,9 +10,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Fixed
 - Fab in the EU: after a free order, the checkout can ask you to give up the 14-day right of withdrawal. The extension now presses "I accept" there, as it already did on Epic. Before, the claim waited until its time ran out. Only on an order that costs nothing, and only when the text names that right. Tested on copies, from what users of another tool reported; not yet seen on a real order. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
 - Fab: when its checkout closes without an order, that is reported after half a minute and the next asset gets its turn, instead of waiting 4 minutes. The library is checked first. Tested on copies. ([#124](https://github.com/BL4CKZ375U/loot-magpie/issues/124))
-- Fab: prices written as "20 US$" or with a code such as "20 PLN" count as prices in the checkout. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
+- Fab: prices written as "20 US$" or with a code such as "20 PLN" or "1 234 UAH" count as prices in the checkout; words like "404 Try again" don't. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
+- Clicking a notification opens the real popup again when the browser is behind other windows or minimized: its window comes to the front first. Before, the popup's page opened in a tab, squeezed into a corner. Where the browser doesn't allow it, the popup now gets a small window of its own, and one that is already open is used again. ([#143](https://github.com/BL4CKZ375U/loot-magpie/issues/143))
 
 ### Changed
+- "Claimed" and wheel notifications open the popup at **Claimed**, the others at **Free Games**. ([#143](https://github.com/BL4CKZ375U/loot-magpie/issues/143))
 - README: says that on a free order the extension accepts giving up the EU's right of withdrawal, on Epic and Fab. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
 
 ## [2.7.0] — 2027-01-01

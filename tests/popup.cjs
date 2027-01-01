@@ -447,35 +447,89 @@ const check = (name, ok, detail = '') => {
   check('Reset keeps the answer, and unknown answers are refused', replies[0]?.ok === true && replies[1]?.ok === false && ask?.never === true && ask.asked === 1, JSON.stringify([replies, ask]));
 
   // Clicking a notification leads to what it's about. openPopup is replaced: a headless browser has no toolbar.
+  // win: the state of the user's window ('front', 'behind', 'minimized', or 'none' when only the claim window is there).
   const LUNA = 'https://luna.amazon.com/claims/linked-game/dp/1';
-  const click = (noteId, popupWorks = true) => sw.evaluate(async ({ noteId, popupWorks, LUNA }) => {
+  const click = (noteId, { popupWorks = true, win = 'behind', windows = true } = {}) => sw.evaluate(async ({ noteId, popupWorks, win, windows, LUNA }) => {
     const went = [];
-    const was = { popup: chrome.action.openPopup, tab: chrome.tabs.create };
-    chrome.action.openPopup = async () => { if (!popupWorks) throw new Error('no window'); went.push('popup'); };
+    const calls = [];
+    let front = win === 'front';
+    const W = chrome.windows;
+    const was = { popup: chrome.action.openPopup, tab: chrome.tabs.create, getAll: W.getAll, last: W.getLastFocused, update: W.update, create: W.create };
+    const own = { id: 7, focused: front, state: win === 'minimized' ? 'minimized' : 'maximized' };
+    // Like Chrome: no popup in a window that isn't in front.
+    chrome.action.openPopup = async (o) => { if (!popupWorks || !front || o?.windowId !== 7) throw new Error('no window'); went.push('popup'); };
     chrome.tabs.create = async ({ url }) => { went.push(url); };
+    W.getAll = async () => (win === 'none' ? [] : [own]);
+    W.getLastFocused = async () => own;
+    W.update = async (winId, o) => { calls.push(`${winId} ${JSON.stringify(o)}`); setTimeout(() => { front = true; }, 200); };
+    W.create = async ({ url, type }) => { if (!windows) throw new Error('no windows'); went.push(`${type} ${url}`); };
     await chrome.storage.local.set({ games: { prime: [
       { key: 'prime:linked', store: 'prime', title: 'Linked Game', status: 'available', url: LUNA },
       { key: 'prime:unsafe', store: 'prime', title: 'Unsafe', status: 'available', url: 'javascript:alert(1)' },
     ] } });
+    await chrome.storage.session.remove('popupTab');
+    // Only the background's own hint counts here, not an open popup that reads and removes it.
+    let tab;
+    const seen = (ch, area) => { if (area === 'session') tab = ch.popupTab?.newValue?.tab || tab; };
+    chrome.storage.onChanged.addListener(seen);
     await chrome.notifications.create(noteId, { type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon-128.png'), title: 't', message: 'm' });
     chrome.notifications.onClicked.dispatch(noteId);
-    await new Promise((r) => setTimeout(r, 400));
+    for (let i = 0; i < 20 && (await chrome.notifications.getAll())[noteId]; i++) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 150));
     const cleared = !(await chrome.notifications.getAll())[noteId];
+    chrome.storage.onChanged.removeListener(seen);
     Object.assign(chrome.action, { openPopup: was.popup });
     Object.assign(chrome.tabs, { create: was.tab });
-    return { went: went.join(), cleared };
-  }, { noteId, popupWorks, LUNA });
-  const popupPage = `chrome-extension://${id}/popup/popup.html`;
-  for (const [noteId, target, popupWorks] of [
-    ['fgc-new', 'popup'], ['fgc-claimed', 'popup'], ['fgc-wheel', 'popup'], ['fgc-autoclaim', 'popup'], ['fgc-code-prime:linked', 'popup'],
-    ['fgc-new', popupPage, false], ['fgc-autoclaim', popupPage, false],
-    ['fgc-link-prime:linked', LUNA], ['fgc-link-prime:gone', 'popup'], ['fgc-link-prime:unsafe', 'popup'],
-    ['fgc-login-gog', 'https://www.gog.com/'], ['fgc-login-constructor', ''], ['fgc-attn-999999', ''], ['fgc-test', ''],
+    Object.assign(W, { getAll: was.getAll, getLastFocused: was.last, update: was.update, create: was.create });
+    return { went: went.join(), cleared, tab, calls: calls.join() };
+  }, { noteId, popupWorks, win, windows, LUNA });
+  const popupPage = `chrome-extension://${id}/popup/popup.html?page`;
+  const FOCUS = '7 {"focused":true}';
+  for (const [noteId, target, tab, how = {}, calls = FOCUS] of [
+    ['fgc-new', 'popup', 'games'], ['fgc-claimed', 'popup', 'history'], ['fgc-wheel', 'popup', 'history'], ['fgc-autoclaim', 'popup', 'games'], ['fgc-code-prime:linked', 'popup', 'games'],
+    ['fgc-claimed', 'popup', 'history', { win: 'front' }, ''],
+    ['fgc-claimed', 'popup', 'history', { win: 'minimized' }, '7 {"focused":true,"state":"normal"}'],
+    ['fgc-claimed', `popup ${popupPage}`, 'history', { win: 'none' }, ''],
+    ['fgc-new', `popup ${popupPage}`, 'games', { popupWorks: false }],
+    ['fgc-new', popupPage, 'games', { win: 'none', windows: false }, ''],
+    ['fgc-link-prime:linked', LUNA, undefined, {}, ''], ['fgc-link-prime:gone', 'popup', 'games'], ['fgc-link-prime:unsafe', 'popup', 'games'],
+    ['fgc-login-gog', 'https://www.gog.com/', undefined, {}, ''], ['fgc-login-constructor', '', undefined, {}, ''], ['fgc-attn-999999', '', undefined, {}, ''], ['fgc-test', '', undefined, {}, ''],
   ]) {
-    const r = await click(noteId, popupWorks);
+    const r = await click(noteId, how);
     const right = noteId === 'fgc-login-gog' ? r.went.startsWith(target) : r.went === target;
-    check(`Clicking ${noteId}${popupWorks === false ? ' where the popup can\'t open' : ''} leads to ${target || 'nothing'}`, right && r.cleared, JSON.stringify(r));
+    check(`Clicking ${noteId} ${JSON.stringify(how)} leads to ${target || 'nothing'}`, right && r.cleared && r.tab === tab && r.calls === calls, JSON.stringify(r));
   }
+
+  // The popup opens at the tab the notification was about, once, and not long after the click.
+  const shownTab = async (hint, query = '') => {
+    await sw.evaluate((popupTab) => (popupTab ? chrome.storage.session.set({ popupTab }) : chrome.storage.session.remove('popupTab')), hint);
+    const p = await ctx.newPage();
+    await p.setViewportSize({ width: 900, height: 700 });
+    await p.goto(`chrome-extension://${id}/popup/popup.html${query}`);
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(async () => ({
+      tab: document.querySelector('.tabs [aria-selected="true"]')['dataset'].tab,
+      panels: [...document.querySelectorAll('.panel:not([hidden])')].map((x) => x.id).join(),
+      left: Math.round(document.body.getBoundingClientRect().left), width: document.body.offsetWidth,
+      hint: (await chrome.storage.session.get('popupTab')).popupTab,
+    }));
+    return { p, r };
+  };
+  await page.close(); // an open popup would read the hint first
+  const at = Date.now();
+  for (const [name, hint, want] of [
+    ['a claimed game', { tab: 'history', at }, 'history'], ['no click', null, 'games'],
+    ['an old click', { tab: 'history', at: at - 60_000 }, 'games'], ['an unknown tab', { tab: 'nope', at }, 'games'],
+  ]) {
+    const { p, r } = await shownTab(hint);
+    check(`The popup after ${name} shows ${want}`, r.tab === want && r.panels === `tab-${want}` && !r.hint && r.width === 390, JSON.stringify(r));
+    await p.close();
+  }
+  const { p: own, r: full } = await shownTab(null, '?page');
+  check('Opened as a page it is centred', full.width === 560 && full.left === 170, JSON.stringify(full));
+  await sw.evaluate(() => chrome.storage.session.set({ popupTab: { tab: 'history', at: Date.now() } }));
+  await own.waitForTimeout(400);
+  check('An open page follows the next click', await own.evaluate(() => document.querySelector('.tabs [aria-selected="true"]')['dataset'].tab) === 'history');
 
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });

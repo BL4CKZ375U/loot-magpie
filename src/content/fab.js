@@ -15,9 +15,12 @@ FGC.run(async (task) => {
   const ORDER_FAILED = /an error occurred while (trying to )?process(ing)? your request/i;
   const orderFailed = { status: 'error', message: "Fab couldn't process the order. Try again later, or open the page and claim it there" };
   // A price with a currency marker before or after it ($, R$, US$, €, zł, kr, CHF, PLN, …).
-  const CUR =
-    '(?:(?:(?<![\\p{L}])\\p{L}{1,3})?\\p{Sc}|(?<![\\p{L}])(?:usd|eur|gbp|chf|pln|sek|nok|dkk|czk|huf|ron|bgn|try|brl|cad|aud|nzd|jpy|cny|krw|inr|sar|aed|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm)(?![\\p{L}]))';
-  const AMOUNT = new RegExp(`${CUR}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${CUR}`, 'giu');
+  const priced = (cur, flags) => new RegExp(`${cur}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${cur}`, flags);
+  const AMOUNT = priced('(?:(?:(?<![\\p{L}])\\p{L}{1,3})?\\p{Sc}|(?<![\\p{L}])(?:usd|eur|gbp|chf|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm|s/)(?![\\p{L}]))', 'giu');
+  // Codes only in capitals: "404 Try again" and a seller called Ron are no prices.
+  const AMOUNT_CODE = priced(
+    '(?<![\\p{L}])(?:PLN|SEK|NOK|DKK|CZK|HUF|RON|BGN|TRY(?!\\s+AGAIN)|BRL|CAD|AUD|NZD|JPY|CNY|KRW|INR|SAR|AED|ILS|THB|UAH|SGD|TWD|HKD|MXN|IDR|MYR|PHP|VND|ZAR|CLP|COP|PEN|KZT|QAR|KWD|EGP|RUB|ISK|ARS|IQD)(?![\\p{L}])', 'gu');
+  const amountsIn = (shown) => [...(shown.match(AMOUNT) || []), ...(shown.match(AMOUNT_CODE) || [])];
   // Visible text of a container, struck-through prices left out.
   const shownText = (root) => {
     let out = '';
@@ -34,7 +37,7 @@ FGC.run(async (task) => {
     const shown = shownText(root);
     // Epic's own words for a $0 order; a paid order never says this.
     if (/\bthis is free\b/i.test(shown)) return 'free';
-    const amounts = shown.match(AMOUNT) || [];
+    const amounts = amountsIn(shown);
     if (amounts.some((a) => !isZero(a))) return 'paid';
     return amounts.length ? 'free' : null;
   }
@@ -69,7 +72,7 @@ FGC.run(async (task) => {
       // Only in the checkout's own frame, and only for the free order we just confirmed.
       const accept = window !== window.top && clicks > 0 && answers < 2 && withdrawalAccept();
       if (accept) {
-        if ((shownText(document.body).match(AMOUNT) || []).some((a) => !isZero(a))) {
+        if (amountsIn(shownText(document.body)).some((a) => !isZero(a))) {
           return { status: 'notFree', message: 'The Fab checkout shows a price' };
         }
         answers++;
