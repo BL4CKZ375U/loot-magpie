@@ -19,6 +19,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Website: a page on claiming Prime Gaming's free games automatically: setting it up, linking Epic, and redeeming the codes.
 
 ### Changed
+- Privacy policy: says that IndieGala's security token can come from its `csrftoken` cookie, as it already said for Steam. What the extension reads hasn't changed.
 - For maintainers: a Chrome build that isn't a version's own tagged commit adds its commit to the version's name, such as "2.6.0 (1a2b3c4)". Release builds keep the plain name.
 - For maintainers: Epic's own button labels in the store's languages, read from its pages, with the ones 2.6.0 doesn't know ([research](docs/research/epic-labels.md)).
 - For maintainers: the tests use Epic's product page and checkout as they have been since October 2026, and the new `tests/epic-texts.cjs` runs Epic's own words in 16 languages and many ways of writing a price through the real script.
