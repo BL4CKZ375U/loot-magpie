@@ -31,23 +31,24 @@ const WORDS = {
 
 /**
  * Runs the script on a page and returns its result, what it clicked and what it asked the user.
+ * `signedIn`: what the page's header says, or a function of the seconds passed and the page loads so far.
  * `buttons`: labels, or a function of the seconds passed. `total`: [label, value] of a "Total" line.
  */
-async function run({ buttons = [], body = '', gate = null, total = null, frame = false, seconds = 300 }) {
+async function run({ buttons = [], body = '', gate = null, total = null, frame = false, seconds = 300, signedIn = true, mode = 'claim' }) {
   let now = 1_800_000_000_000;
   const start = now;
-  const out = { clicked: [], asked: [] };
+  const out = { clicked: [], asked: [], loads: 1 };
   const node = (words, more = {}) => ({
     innerText: words, tagName: 'DIV', children: [], parentElement: null,
     closest: () => null, querySelector: () => null, getAttribute: () => null, hasAttribute: () => false, ...more,
   });
-  const shown = () => (typeof buttons === 'function' ? buttons((now - start) / 1000) : buttons).map((l) => node(l));
+  const shown = () => (typeof buttons === 'function' ? buttons((now - start) / 1000, out.loads) : buttons).map((l) => node(l));
   const row = total && node(total.join(' '));
   const cells = total ? total.map((w) => node(w, { parentElement: row })) : [];
   const pageText = () => [body, ...(total || []), ...shown().map((b) => b.innerText)];
   const document = {
     get body() { return node(pageText().join(' ')); },
-    querySelector: (s) => (s === 'egs-navigation' ? node('', { getAttribute: () => 'true' }) : gate && s === 'section[data-testid="content-gate"]' ? node(gate) : null),
+    querySelector: (s) => (s === 'egs-navigation' ? node('', { getAttribute: () => String(typeof signedIn === 'function' ? signedIn((now - start) / 1000, out.loads) : signedIn) }) : gate && s === 'section[data-testid="content-gate"]' ? node(gate) : null),
     querySelectorAll: (s) => (s === 'body *' ? cells : s === 'button' || s.includes('_sidebarBuyButton_') ? shown() : []),
     createTreeWalker: () => {
       const list = pageText();
@@ -70,13 +71,21 @@ async function run({ buttons = [], body = '', gate = null, total = null, frame =
       for (const end = now + timeout; now < end; await sleep(interval)) { const v = fn(); if (v) return v; }
       return null;
     },
-    run: (handler) => (result = handler({ mode: 'claim', item: { title: 'Hollow Lantern' } })),
+    run: (handler) => (result = handler({ id: 'task-1', mode, item: { title: 'Hollow Lantern' } })),
   };
   const window = {};
   window.top = frame ? {} : window;
-  const location = { hostname: 'store.epicgames.com', pathname: frame ? '/checkout' : '/en-US/p/hollow-lantern' };
-  script.runInNewContext({ FGC, window, document, location, NodeFilter: { SHOW_TEXT: 4 }, Date: { now: () => now } });
-  out.result = await result.catch((e) => { if (e !== stop) throw e; return null; });
+  const location = { hostname: 'store.epicgames.com', pathname: frame ? '/checkout' : '/en-US/p/hollow-lantern', reload: () => { reload = true; } };
+  // The tab's storage outlives a reload; a value from an earlier claim in it must not count.
+  const stored = new Map([['fgcEpicReloaded', 'task-0']]);
+  const sessionStorage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: (k) => stored.delete(k) };
+  let reload;
+  do {
+    reload = false;
+    script.runInNewContext({ FGC, window, document, location, sessionStorage, NodeFilter: { SHOW_TEXT: 4 }, Date: { now: () => now } });
+    out.result = await result.catch((e) => { if (e !== stop) throw e; return null; });
+    if (reload) { out.loads++; now += 2000; }
+  } while (reload && out.loads < 6);
   out.seconds = (now - start) / 1000;
   return out;
 }
@@ -168,6 +177,27 @@ const check = (name, ok, seen) => {
   ]) {
     const r = await run({ gate, seconds: 900 });
     check(`asks the user: ${gate}`, r.asked[0] === 'epicGate' && r.result?.status === 'needsAttention', r);
+  }
+
+  // The header says "signed out": only believed when it lasts, and after one more load of the page.
+  {
+    const get = ['Get'];
+    let r = await run({ buttons: get, signedIn: false });
+    check('signed out', r.result?.status === 'notLoggedIn' && r.loads === 2 && r.seconds > 25 && r.seconds < 60 && !r.clicked.length, r);
+    r = await run({ buttons: get, signedIn: (s) => s > 12, seconds: 40 });
+    check('signed in after 12 s', r.clicked[0] === 'Get' && r.loads === 1, r);
+    r = await run({ buttons: get, signedIn: (s, loads) => loads > 1, seconds: 60 });
+    check('signed in after loading the page again', r.clicked[0] === 'Get' && r.loads === 2, r);
+    r = await run({ buttons: get, signedIn: (s, loads) => loads > 1 && s > 28, seconds: 60 });
+    check('signed in a while after loading the page again', r.clicked[0] === 'Get' && r.loads === 2, r);
+    // Signed out, the page shows "Get" for a game you own. Its button follows the header a little later.
+    r = await run({ buttons: (s) => (s > 14 ? ['In Library'] : get), signedIn: (s) => s > 12 });
+    check('an owned game, signed in after 12 s', r.result?.status === 'owned' && !r.clicked.length, r);
+    // The header changes its mind late: never "Get" while it says signed out.
+    r = await run({ buttons: (s) => (s < 30 ? [] : get), signedIn: (s, loads) => loads === 1 && s < 30 });
+    check('signed out late', r.result?.status === 'notLoggedIn' && r.loads === 2 && !r.clicked.length, r);
+    r = await run({ buttons: get, signedIn: false, mode: 'verify' });
+    check("the library check can't tell, and doesn't load the page again", r.result?.status === 'error' && r.loads === 1 && r.seconds < 10 && !r.clicked.length, r);
   }
 
   for (const f of failures) console.log(`FAIL  ${f.slice(0, 300)}`);

@@ -10,6 +10,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Fixed
 - Epic in Arabic and Thai: the "Get" button is recognised, so games can be claimed there. Tested on copies of Epic's pages, not yet with a real account in those languages.
 - Epic: prices written as "20 US$", with Arabic or Thai digits, or in currencies such as "د.ك." now count as prices in the checkout. Before, such an amount was overlooked when the word for "Total" wasn't known either, and the order could count as free. The same goes for an amount written right after a word, as in "価格2000円". We know of no such order.
+- Epic: "not logged in" is reported only when it lasts. Epic's page can say so for a while when it only has to renew your login. The claim now waits up to 20 seconds, loads the page once more, and only then pauses Epic. Before, 5 seconds were enough to stop Epic for 12 hours. Tested on copies of Epic's page.
 - Epic in Spanish (Spain), Italian, Korean and Traditional Chinese: a page that says the game isn't sold in your region is understood. Before, the claim asked you to answer that page and waited up to 10 minutes.
 - Epic: an add-on whose page says it needs the base game is shown as such, instead of as 'No "Get" button'.
 - Epic: a checkout that ends without an order, and a finished order, are now recognised in all 16 of Epic's languages, with the words from its product pages.

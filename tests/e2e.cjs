@@ -449,7 +449,7 @@ const scenarios = {
     },
     async after(page, sw, st) { st.notes = await sw.evaluate(() => self.__notes); },
     expect: (s, st) => s.storeStatus.epic?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length &&
-      !st.hits.some((h) => /purchase|checkout|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
+      st.pageLoads === 2 && !st.hits.some((h) => /purchase|checkout|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
   },
 
   // Epic in Japanese (signed-in accounts get the account's language).
@@ -1134,6 +1134,15 @@ const scenarios = {
     expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
   },
 
+  // Signed out at first, signed in once the page is loaded again: claimed, and loaded again only once.
+  epicrenews: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, renews: true }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.storeStatus.epic?.status !== 'notLoggedIn' &&
+      s.log.filter((l) => /loading it once more/.test(l.msg)).length === 1,
+  },
+
   igmixed: {
     stores: ['indiegala'],
     async routes(ctx, st) { await scenarios.indiegala.routes(ctx, st); st.mixed = true; },
@@ -1509,7 +1518,7 @@ const secondsAfterGet = (s) => {
   return Math.abs(at(/failed "/) - at(/clicking Get/)) / 1000;
 };
 
-async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, oldLayout }) {
+async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, renews, oldLayout }) {
   st.owned = false;
   if (frameCaptcha || local?.ended?.captcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -1570,8 +1579,9 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
       return route.fulfill({ status: 204, body: '' });
     }
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
+      st.pageLoads = (st.pageLoads || 0) + 1;
       const OWNED_OR_LOADING = st.owned ? local?.owned || 'In Library' : 'Loading';
-      return route.fulfill(html(`<egs-navigation isloggedin="${flip || loggedOut ? 'false' : 'true'}"></egs-navigation>
+      return route.fulfill(html(`<egs-navigation isloggedin="${flip || loggedOut || (renews && st.pageLoads === 1) ? 'false' : 'true'}"></egs-navigation>
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
         ${oldLayout
           ? `<div id="webPurchaseContainer"></div><aside><button id="buy" data-testid="purchase-cta-button">${OWNED_OR_LOADING}</button></aside>`

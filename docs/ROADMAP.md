@@ -23,6 +23,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Pause Epic for a day when it refuses more free games, after checking the library (2.1.0)
 - [x] Epic: at most 3 orders in 5 minutes
 - [x] Epic: a clear message when its checkout ends without an order. Still to be seen on a real one
+- [x] Epic: "not logged in" only when it lasts, also after loading the page once more. Still to be seen on a real one
 - [x] Clicking a notification opens the right place
 - [x] "Only list, don't claim" for each store
 - [x] Settings and diagnostics say whether it comes from a store or was loaded by hand

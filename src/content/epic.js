@@ -351,20 +351,30 @@ FGC.run(async (task) => {
 
   // Wait for the page to settle into a known state.
   let state = null;
+  // Epic's login for the store lapses after some hours, and the store page renews it by itself,
+  // which can take a while. So the header's "logged out" is believed only when it lasts, and
+  // lasts again after loading the page once more (once per claim). Checking the library isn't
+  // worth that wait: there it only means "can't tell".
+  const RELOADED = 'fgcEpicReloaded';
+  const reloaded = sessionStorage.getItem(RELOADED) === task.id;
+  const signedOutFor = task.mode === 'verify' ? 5000 : reloaded ? 10_000 : 20_000;
   let signedOutSince = 0;
+  let signedInAt = 0;
   let needsBaseSince = 0;
   await waitFor(
     () => {
       if (FGC.detectCaptcha()) return (state = 'captcha');
       const nav = document.querySelector('egs-navigation');
-      // The header can say "logged out" for a moment while the page loads: only
-      // believe it when it still says so 5 s later (signed out, the page shows "Get" too).
       if (nav?.getAttribute('isloggedin') === 'false') {
-        if (!signedOutSince) signedOutSince = Date.now();
-        return Date.now() - signedOutSince > 5000 ? (state = 'signedOut') : null;
-      } else {
-        signedOutSince = 0;
+        signedOutSince ||= Date.now();
+        return Date.now() - signedOutSince > signedOutFor ? (state = 'signedOut') : null;
       }
+      if (signedOutSince) {
+        signedOutSince = 0;
+        signedInAt = Date.now();
+      }
+      // Just signed in: the button can still be the one for visitors, "Get" for an owned game too.
+      if (Date.now() - signedInAt < 3000) return null;
       const gate = document.querySelector('section[data-testid="content-gate"]');
       if (gate && visible(gate)) return (state = 'gate');
       if (document.querySelector('[data-testid="content-gate-loading"]')) return null;
@@ -382,6 +392,9 @@ FGC.run(async (task) => {
     { timeout: 45_000, interval: 700 }
   );
 
+  // Time ran out while the header still said so: signed out, the page shows "Get" too.
+  if (!state && signedOutSince) state = 'signedOut';
+
   if (task.mode === 'verify') {
     // Anything but a clear "Get" or "In Library" is "can't tell", which never undoes a claim.
     if (state === 'owned') return { status: 'owned' };
@@ -393,7 +406,13 @@ FGC.run(async (task) => {
     location.reload(); // the reloaded page runs this script again
     return null;
   }
-  if (state === 'signedOut') return { status: 'notLoggedIn' };
+  if (state === 'signedOut') {
+    if (reloaded) return { status: 'notLoggedIn' };
+    sessionStorage.setItem(RELOADED, task.id);
+    FGC.log('the page says signed out; loading it once more');
+    location.reload(); // the reloaded page runs this script again
+    return null;
+  }
   if (state === 'owned') return { status: 'owned' };
   if (state === 'needsBase') return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
   if (state === 'priced') return { status: 'notFree', message: 'No longer free (the store shows "Buy Now")' };
