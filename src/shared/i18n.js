@@ -75,6 +75,7 @@ export const STORED_TEXTS = [
   ['Steam did not add the game to your library', 'noteNotConfirmed'],
   [/^Fab did not confirm the claim/, 'noteNotConfirmed'],
   [/^Fab couldn't process the order/, 'noteNotConfirmed'],
+  ['Fab closed its checkout before it confirmed the order (will check again later)', 'noteCheckoutUnfinished'],
   [/^Steam is limiting requests/, 'noteStoreBusy'],
   ['Code saved', 'noteCodeSaved'],
   ['Claimed; open the offer page to see the code', 'noteCodeOnPage'],

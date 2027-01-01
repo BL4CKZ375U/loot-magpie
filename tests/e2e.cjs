@@ -12,6 +12,8 @@ const html = (body) => ({ contentType: 'text/html; charset=utf-8', body: `<!doct
 const now = Date.now();
 const iso = (d) => new Date(now + d * 864e5).toISOString();
 
+// The EU's question after a free Fab order (the words two users of another tool reported).
+const WITHDRAWAL = 'If you get immediate access, you will lose your 14-day cancellation right granted by law.';
 const scenarios = {
   steam: {
     stores: ['steam'],
@@ -923,6 +925,64 @@ const scenarios = {
     expect: (s, st) => !st.eula && st.boxTicked === false && /^⚠/.test(st.title) && s.log.some((l) => /asks you to accept/.test(l.msg)),
   },
 
+  // The EU's right of withdrawal after "Add to library": answered, in both frames, also when the
+  // order page stays behind it and when the box isn't marked as a dialog.
+  ...Object.fromEntries([['', {}], ['behind', { behind: true }], ['plain', { plain: true }], ['epic', { host: 'epichost' }]].map(([name, { host, ...ask }]) => [`fabwithdrawal${name}`, {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: host, ask: { text: WITHDRAWAL, ...ask } }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.accepted === 1 && st.clicks === 1,
+  }])),
+  // The same question next to a price, in any way of writing it: not answered, and said at once.
+  ...Object.fromEntries([['usd', '$9.99'], ['after', '20 US$'], ['code', '20 PLN']].map(([name, price]) => [`fabwithdrawalpaid${name}`, {
+    stores: ['fab'],
+    maxWait: 45_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, ask: { text: WITHDRAWAL, price } }); },
+    expect: (s, st) => !s.claimed[`fab:${FAB_ID}`] && s.attempts[`fab:${FAB_ID}`]?.status === 'notFree' && st.clicks === 1 && !st.accepted,
+  }])),
+  // Another question, one with a checkbox, the right only named elsewhere on the page, and the question
+  // before any order of ours: the user's to answer.
+  ...Object.fromEntries([
+    ['other', { text: 'Share your library with the seller?' }],
+    ['box', { text: WITHDRAWAL, checkbox: true }],
+    ['elsewhere', { text: 'Share your library with the seller?', footer: WITHDRAWAL, behind: true }],
+    ['early', { text: WITHDRAWAL, early: true, order: 'Zorbl' }],
+  ].map(([name, ask]) => [`fabask${name}`, {
+    stores: ['fab'],
+    maxWait: 30_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, ask }); },
+    expect: (s, st) => !s.claimed?.[`fab:${FAB_ID}`] && !st.accepted && st.asked && (name === 'early' ? !st.clicks : st.clicks >= 1),
+  }])),
+  // Price, order button and question in words we don't know: nothing is pressed.
+  fabunknown: {
+    stores: ['fab'],
+    maxWait: 30_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, ask: { text: 'Zorbl frumm', early: true, label: 'Blirp', order: 'Zorbl', page: 'Blirp 20 Quux' } }); },
+    expect: (s, st) => !s.claimed?.[`fab:${FAB_ID}`] && st.asked && !st.clicks && !st.accepted,
+  },
+
+  // The checkout closes without an order: said after half a minute, and Buy now isn't pressed again.
+  fabcloses: {
+    stores: ['fab'],
+    maxWait: 80_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, closes: {} }); },
+    expect: (s, st) => !s.claimed[`fab:${FAB_ID}`] && /closed its checkout/.test(s.attempts[`fab:${FAB_ID}`]?.message || '') && st.clicks === 1 &&
+      st.hits.filter((h) => h.endsWith('/payment/web/purchase')).length === 1,
+  },
+  // It closes, but the asset is in the library by then: claimed.
+  fabclosesowned: {
+    stores: ['fab'],
+    maxWait: 80_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, closes: { owned: true } }); },
+    expect: (s) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed',
+  },
+  // It is away for 15 s and comes back: the claim goes on.
+  fabblinks: {
+    stores: ['fab'],
+    maxWait: 80_000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, closes: { back: 15_000 } }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.hits.filter((h) => h.endsWith('/payment/web/purchase')).length === 2,
+  },
+
   fabepichost: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: 'epichost' }); },
@@ -1259,7 +1319,25 @@ async function failingOrder(ctx, st, outside) {
     }, 800); };</script>`)));
 }
 
-async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed }) {
+/** Fab's checkout with a question after the order button (`early`: from the start). Accepting it finishes the order. */
+function askingCheckout({ text, behind, plain, price = '', checkbox, footer = '', early, label = 'I accept', order = 'Add to library', page = 'This is free. Add it to your library to get started.' }) {
+  return `<div id="page"><p>${page}</p><button id="po">${order}</button></div><footer>${footer}</footer><script>
+    const ask = () => {
+      fetch('/asked');
+      ${behind || early ? '' : "document.getElementById('page').remove();"}
+      const d = document.createElement('div');
+      ${plain ? '' : "d.setAttribute('role', 'dialog');"}
+      d.innerHTML = ${JSON.stringify(`<div><p>${text}</p>${price && `<p>Blirp ${price}</p>`}${checkbox ? '<label><input type="checkbox"> Yes</label>' : ''}</div><div><button>Cancel</button><button id="yes">${label}</button></div>`)};
+      document.body.append(d);
+      document.getElementById('yes').onclick = () => { fetch('/accepted');
+        setTimeout(() => { document.body.innerHTML = '<h2>It&rsquo;s all yours</h2><p>Thanks for your purchase!</p>'; }, 600); };
+    };
+    document.getElementById('po').onclick = () => { fetch('/clicked'); if (!document.getElementById('yes')) ask(); };
+    if (${!!early}) ask();
+  </script>`;
+}
+
+async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed, ask, closes }) {
   st.clicked = false;
   const pre = (o) => `<script id="js-json-data-prefetched-data" type="application/json">${JSON.stringify(o)}</script>`;
   const me = { '/i/users/me': { isAnonymous: false } };
@@ -1277,7 +1355,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
       return route.fulfill({ json: { offers: [{ price: 9.99, discountedPrice: pricedData ? 9.99 : 0 }] } });
     }
     if (u.host === 'www.fab.com' && u.pathname === `/i/users/me/listings-states/${FAB_ID}`) {
-      if (owned === 'data') return route.fulfill({ json: { acquired: true, wishlisted: false } });
+      if (owned === 'data' || (closes?.owned && st.clicks)) return route.fulfill({ json: { acquired: true, wishlisted: false } });
       return route.fulfill({ status: 404, body: '' });
     }
     if (u.host === 'www.fab.com' && u.pathname === `/listings/${FAB_ID}` && owned === 'page') {
@@ -1295,6 +1373,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
           const openCheckout = () => { const f = document.createElement('iframe');
             f.src = ${JSON.stringify(eula === 'epichost' ? 'https://www.epicgames.com/purchase?fab=1' : '/payment/web/purchase?offers=1-ns-off')}; f.style.width = '600px'; f.style.height = '400px';
             document.getElementById('modal').append(f); };
+          window.closeCheckout = () => { document.querySelector('#modal iframe').remove(); if (${closes?.back || 0}) setTimeout(openCheckout, ${closes?.back || 0}); };
           b.onclick = () => {
             if (STALL) return;
             if (!${eula && eula !== 'epichost' ? 'true' : 'false'} || localStorage.eulaOk) return openCheckout();
@@ -1324,6 +1403,11 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
         </script>`));
     }
     if ((u.host === 'www.epicgames.com' && u.pathname === '/purchase') || (u.host === 'www.fab.com' && u.pathname === '/payment/web/purchase')) {
+      if (ask) return route.fulfill(html(askingCheckout(ask)));
+      if (closes && !st.clicks) {
+        return route.fulfill(html(`<p>This is free.</p><button id="po">Add to library</button><script>document.getElementById('po').onclick = async () => {
+          await fetch('/clicked'); parent.closeCheckout(); };</script>`));
+      }
       const body = paid
         ? `<div role="dialog"><p>VLGS 2D Sidescroller Framework</p><p>Total $9.99</p><button id="po">Add to library</button></div>`
         : `<div role="dialog"><p>VLGS 2D Sidescroller Framework — $0.00</p><p>This is free. Add it to your library to get started.</p><button id="po">Add to library</button></div>`;
@@ -1333,6 +1417,8 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
         setTimeout(() => { document.body.innerHTML = '<h2>It&rsquo;s all yours</h2><p>Thanks for your purchase!</p>'; }, 600); };</script>`));
     }
     if (u.pathname === '/clicked') { st.clicked = true; st.clicks = (st.clicks || 0) + 1; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/accepted') { st.accepted = (st.accepted || 0) + 1; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/asked') { st.asked = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/eula-accepted') { st.eula = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/news-ticked') { st.news = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/ticked-early') { st.tickedEarly = true; return route.fulfill({ body: '' }); }

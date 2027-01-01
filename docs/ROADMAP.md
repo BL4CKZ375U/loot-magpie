@@ -24,6 +24,7 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 - [x] Epic: at most 3 orders in 5 minutes
 - [x] Epic: a clear message when its checkout ends without an order. Still to be seen on a real one
 - [x] Epic: "not logged in" only when it lasts, also after loading the page once more. Still to be seen on a real one
+- [x] Fab: the EU's right-of-withdrawal question, and a checkout that closes without an order. Still to be seen on real ones
 - [x] Clicking a notification opens the right place
 - [x] "Only list, don't claim" for each store
 - [x] Settings and diagnostics say whether it comes from a store or was loaded by hand

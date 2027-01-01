@@ -14,8 +14,9 @@ FGC.run(async (task) => {
   // Fab's own message when an order didn't go through (live, Dec 2026: its security check couldn't run).
   const ORDER_FAILED = /an error occurred while (trying to )?process(ing)? your request/i;
   const orderFailed = { status: 'error', message: "Fab couldn't process the order. Try again later, or open the page and claim it there" };
-  // A price with a currency marker before or after it ($, R$, €, zł, kr, CHF, …).
-  const CUR = '(?:[$€£¥₹₩₽₺₴₪₫฿]|(?<![\\p{L}])(?:usd|eur|gbp|chf|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm)(?![\\p{L}]))';
+  // A price with a currency marker before or after it ($, R$, US$, €, zł, kr, CHF, PLN, …).
+  const CUR =
+    '(?:(?:(?<![\\p{L}])\\p{L}{1,3})?\\p{Sc}|(?<![\\p{L}])(?:usd|eur|gbp|chf|pln|sek|nok|dkk|czk|huf|ron|bgn|try|brl|cad|aud|nzd|jpy|cny|krw|inr|sar|aed|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm)(?![\\p{L}]))';
   const AMOUNT = new RegExp(`${CUR}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${CUR}`, 'giu');
   // Visible text of a container, struck-through prices left out.
   const shownText = (root) => {
@@ -37,14 +38,48 @@ FGC.run(async (task) => {
     if (amounts.some((a) => !isZero(a))) return 'paid';
     return amounts.length ? 'free' : null;
   }
+  // The EU's question after a free order: get it at once and give up the 14-day right of
+  // withdrawal? [Cancel] [I accept] (as two users of another tool described it, 2026; not seen live
+  // here). Found from its button: the smallest box around it that names that right. A box with a
+  // checkbox or an order button is something else, and so is one that names no such right.
+  const RIGHT = /right (of|to) (withdraw(al)?|cancel(l?ation)?)\b|(withdrawal|cancell?ation) right/i;
+  const ORDER = /^(add to (my )?library|buy now|place order|pay|pay now|complete (order|purchase))$/i;
+  function withdrawalAccept() {
+    for (const b of byText('button', /^(i )?(accept|agree)$/i)) {
+      if (isDisabled(b)) continue;
+      const dialog = b.closest('[role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"]');
+      let box = b.parentElement;
+      while (box && box !== dialog && !RIGHT.test(text(box))) box = box.parentElement;
+      if (!box || !RIGHT.test(text(box))) continue;
+      if (box.querySelector('input[type="checkbox"], [role="checkbox"]') || byText('button', ORDER, box).length) continue;
+      return b;
+    }
+    return null;
+  }
+
   async function checkout(root = document.body, until = Date.now() + 3 * 60_000) {
     let clickedAt = 0;
     let pressAgainAt = 0;
     let clicks = 0;
+    let answers = 0;
     while (Date.now() < until + FGC.paused()) {
       // Solving the check sends the order on: pressing again right away would start it over.
       if ((await FGC.handleCaptcha()) && clickedAt) pressAgainAt = Date.now() + FGC.AFTER_CAPTCHA_MS;
       if (DONE.test(text(document.body))) return { status: 'claimed' };
+      // Only in the checkout's own frame, and only for the free order we just confirmed.
+      const accept = window !== window.top && clicks > 0 && answers < 2 && withdrawalAccept();
+      if (accept) {
+        if ((shownText(document.body).match(AMOUNT) || []).some((a) => !isZero(a))) {
+          return { status: 'notFree', message: 'The Fab checkout shows a price' };
+        }
+        answers++;
+        FGC.log("accepting the EU's right-of-withdrawal note for the free order");
+        click(accept);
+        // The order goes on from here: don't press its button again right away.
+        pressAgainAt = Date.now() + 20_000;
+        await sleep(3000);
+        continue;
+      }
       const confirm = byText('button', /^add to (my )?library$/i).find((b) => !isDisabled(b));
       const placeOrder = byText('button', /^(place order|pay|pay now|complete (order|purchase))$/i)[0];
       if (confirm || placeOrder) {
@@ -385,6 +420,13 @@ FGC.run(async (task) => {
   const clickedAt = Date.now();
   let captchaAsked = false;
   let stallLogged = false;
+  // Fab's checkout frame, or Epic's (not its sign-in frames, which come and go). Once it was there
+  // and has been gone for 30 s, no order is coming.
+  // It isn't known whether it also goes away for a moment in a claim that works, so a short gap is fine.
+  const checkoutFrame = () =>
+    [...document.querySelectorAll('iframe')].some((f) => /^https:\/\/(www\.fab\.com\/payment\/|([\w-]+\.)*epicgames\.com\/(payment|purchase)\b)/.test(f.src));
+  let frameSeen = false;
+  let frameGoneAt = 0;
   let eulaTried = false; // tick it at most once; if that fails, hand over to the user
   while (Date.now() < until + FGC.paused()) {
     await FGC.handleCaptcha();
@@ -423,6 +465,17 @@ FGC.run(async (task) => {
       if (accept) click(accept);
       await sleep(1500);
       continue;
+    }
+    if (checkoutFrame()) {
+      frameSeen = true;
+      frameGoneAt = 0;
+    } else if (frameSeen) {
+      // Time spent waiting for the user doesn't count.
+      frameGoneAt ||= Date.now() - FGC.paused();
+      if (Date.now() - FGC.paused() - frameGoneAt > 30_000) {
+        if ((await acquired()) === true) return { status: 'claimed' };
+        return { status: 'error', message: 'Fab closed its checkout before it confirmed the order (will check again later)' };
+      }
     }
     // Other dialogs: only a plain "Continue". Agreeing to anything is the EULA step above.
     for (const b of byText('[role="dialog"] button', /^continue$/i)) {
