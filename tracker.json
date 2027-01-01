@@ -1732,6 +1732,15 @@
     "area: project"
    ],
    "body": "Everything we fix, add or improve gets an issue with labels and a milestone, and the commit that does it names the issue.\n\n- The work since the first version is recorded as closed issues, each with the day it was done.\n- `tools/issue.mjs` opens issues, through the `tracker` branch and a workflow, so nobody needs a token.\n- A commit check asks for \"Fixes #12\" or \"Part of #12\"."
+  },
+  {
+   "id": "tests-find-out-why-single-scenarios-now-and-then-fail-on-the",
+   "title": "Tests: find out why single scenarios now and then fail on the first try",
+   "labels": [
+    "bug",
+    "area: tests"
+   ],
+   "body": "In a full run a scenario sometimes fails once and passes when it is run again alone. On 1 January 2027 it was `epicaddhalf` (the test browser crashed) and `epicfreepagekr` (cause unknown, because the log of the failed try wasn't kept). Repeated 12 and 6 times, three at once, both always passed.\n\n**Done when**\n- the log of a failed first try is kept and shown at the end of a full run\n- the cause is known, and fixed if it is in our code or tests"
   }
  ]
 }
