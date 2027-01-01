@@ -1,16 +1,14 @@
 {
   "epic": {
-    "version": "2.5.0-rc.2",
-    "date": "2026-12-31",
+    "version": "2.6.0-rc.1",
+    "date": "2027-01-01",
     "browser": "Chrome",
     "games": [
-      "Another Crab's Treasure",
-      "Together After Dark",
-      "Two Skateboards Driving Simulator"
+      "PAYDAY 3"
     ],
     "inLibrary": true,
-    "code": "a89c0b0a25424a39",
-    "shared": "0b6078e0a136cb77"
+    "code": "bcae837a04251acf",
+    "shared": "e5955ef269d6b6e4"
   },
   "prime": {
     "version": "2.5.0-rc.2",
