@@ -1893,6 +1893,16 @@
    ],
    "milestone": "2.8.0",
    "body": "What was claimed is remembered per game, not per account. After signing in to a store with another account, its games show as done and are never claimed. A button per store should start afresh there without losing the history."
+  },
+  {
+   "id": "games-that-aren-t-sold-in-your-region-get-a-group-of-their-o",
+   "title": "Games that aren't sold in your region get a group of their own",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "milestone": "2.8.0",
+   "body": "They are skipped, but stay at the end of Free now, where they look like something to do."
   }
  ]
 }
