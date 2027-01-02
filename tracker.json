@@ -1774,6 +1774,16 @@
    ],
    "milestone": "2.8.0",
    "body": "Chrome and Firefox approved 2.7.0 on 1 January 2027. The website still says that the Chrome Web Store has 2.6.0, and so does the roadmap for Firefox."
+  },
+  {
+   "id": "ci-run-the-tests-in-parallel-parts-before-they-reach-the-30",
+   "title": "CI: run the tests in parallel parts, before they reach the 30-minute limit",
+   "labels": [
+    "maintenance",
+    "area: tests"
+   ],
+   "milestone": "2.8.0",
+   "body": "The CI run of baa17d5 took 23.5 minutes, and CI and the release build both stop at 30. Every new scenario brings them closer, and a release that runs out of time isn't published.\n\n**Done when**\n- the scenarios are split over several jobs that run at the same time, in CI and in the release\n- every scenario still runs each time, and a test checks that none is left out\n- the release still needs all parts to pass"
   }
  ]
 }
