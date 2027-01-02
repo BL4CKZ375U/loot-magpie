@@ -2061,6 +2061,16 @@
    ],
    "milestone": "2.9.0",
    "body": "Since 2.8.0 the notices scroll away with the list. Switch on a store further down in Settings: its row says \"Needs site access\", but the \"Allow all\" button is above, out of sight. It is seen again the next time the popup opens, at the top.\n\n**Done when** the notice about access stays visible while scrolling in Settings, and a test checks it."
+  },
+  {
+   "id": "popup-the-notices-at-the-top-forget-the-keyboard-s-place-and",
+   "title": "Popup: the notices at the top forget the keyboard's place and your click during a check",
+   "labels": [
+    "bug",
+    "area: popup"
+   ],
+   "milestone": "2.9.0",
+   "body": "While a check runs, the popup redraws often. The list keeps the keyboard's place since 2.8.0, but the notices above it (log in, allow access, what's new) don't: the focus jumps away from their buttons. After clicking \"I've logged in, continue\", the button's answer (\"Queued for the end of this check\") is gone at the next redraw, and the button looks as if it was never clicked.\n\n**Done when**\n- a redraw leaves the focus on the same button of the same notice\n- the answer stays, and the button stays off, until that check is over"
   }
  ]
 }
