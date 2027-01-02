@@ -1974,6 +1974,15 @@
    ],
    "milestone": "2.8.0",
    "body": "IndieGala's free daily Wheel of Fortune has its own switch, which is off. It will be on as soon as IndieGala itself is switched on, with its note about IndieGala's terms right there.\n\n- IndieGala stays off until the user switches it on.\n- Automatic checks only spin when IndieGala's games are claimed automatically too. With games only listed, only \"Check now\" spins.\n- People who already use IndieGala keep their choice."
+  },
+  {
+   "id": "website-free-games-with-pictures-and-details-and-epic-s-100",
+   "title": "Website: free games with pictures and details, and Epic's 100%-off games too",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "body": "On the page with what's free right now:\n\n- Epic's own 100%-off sales are missing: only the weekly game is listed. Epic's store search asks the server that makes the page for a browser check. Take them from GamerPower's feed, which the page already uses and names.\n- It's a plain list. Show each game with its picture, normal price, kind of offer and end date, and let people jump to a store.\n- The home page gets a button to it, next to the ones for Chrome and Firefox.\n\nPictures are saved when the site is made and come from the site itself, so a visitor's browser still contacts nobody else."
   }
  ]
 }
