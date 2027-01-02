@@ -145,7 +145,7 @@ It doesn't ask for the `tabs`, `cookies` or `history` permissions, or for access
 
 * **The browser has to be open** for scheduled checks to run.
 * **Epic** sometimes demands a captcha, especially for many claims in a row. Solve it when the notification appears.
-  If your Epic account has parental controls, you'll be asked for the PIN.
+  If your Epic account has parental controls, you'll be asked for the PIN. A game with an age check or a PIN waits until Epic's other games are claimed.
   If Epic keeps signing you out, tick *Remember me* on its sign-in page. If that's not enough, **Use the account Epic remembers** (Settings → Epic, off at first) clicks your account when Epic still offers it. It never enters a password.
 * **Prime Gaming** needs an active Prime membership. Games for every destination are claimed (up to 2.7.0, only those for the Amazon Games app at first); untick the ones you don't want under Prime Gaming in Settings ([how to set it up](https://bl4ckz375u.github.io/loot-magpie/prime-gaming-games/)). For games that go to Epic, link your Epic account to Amazon once; the popup says so when it's needed.
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.

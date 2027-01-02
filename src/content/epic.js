@@ -474,7 +474,9 @@ FGC.run(async (task) => {
       location.reload(); // the reloaded page runs this script again
       return null;
     }
-    // Age check or parental PIN: only the user can answer it.
+    // Age check or parental PIN: only the user can answer it. Not now while other games can still
+    // be claimed: this one is opened again after them, and asks then.
+    if (task.data?.askLater === true) return { status: 'needsAttention', message: 'Epic gate not passed' };
     FGC.attention('epicGate');
     const passed = await waitFor(() => !document.querySelector('section[data-testid="content-gate"]') && findGet(), {
       timeout: 10 * 60_000,

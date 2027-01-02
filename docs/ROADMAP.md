@@ -5,7 +5,7 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 ## Next, in this order
 
 1. 2.8.0 is out on GitHub and in review at Chrome and Firefox. What is still worth trying on the real stores: [the open points](TESTING.md#for-280).
-2. An Epic age check that doesn't hold up other games, and a choice of Fab's licence.
+2. 2.9.0: an Epic age check that doesn't hold up other games, and a choice of Fab's licence. Both are built and need a real claim.
 
 ## Owner steps (store publishing)
 

@@ -844,6 +844,36 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, gate: 'Dieses Spiel ist in deiner Region ab 18 Jahren. Inhalte sind nicht für alle geeignet.' }); },
     expect: (s, st) => !s.attempts?.['epic:hollow-lantern'] && s.log.some((l) => /needs you: epicGate/.test(l.msg)),
   },
+  // Two games, the first with an age check: the second is claimed before the user is asked, and the
+  // first shows "Needs you" meanwhile. Only the user's answer (the test's click) opens it.
+  epicagelater: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, ageFirst: true }); },
+    async during(ctx, st, sw) {
+      const popup = ctx.pages().find((p) => p.url().endsWith('/popup/popup.html'));
+      const badge = popup.locator('.game', { hasText: 'Gated Grove' }).locator('.badge');
+      while (!st.done) {
+        const { log = [], attempts = {} } = await sw.evaluate(() => chrome.storage.local.get(['log', 'attempts']));
+        const a = attempts['epic:gated-grove'];
+        if (a) st.attempt ||= a;
+        if (a && !st.badge) {
+          const shown = await badge.textContent({ timeout: 1000 }).catch(() => '');
+          if (shown === 'Needs you') st.badge = shown;
+        }
+        const page = ctx.pages().find((p) => p.url().includes('/p/gated-grove'));
+        if (page && !st.answered && log.some((l) => /needs you: epicGate/.test(l.msg))) {
+          st.answered = true;
+          st.orderedBefore = st.owned;
+          await page.click('#answer');
+        }
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    },
+    expect: (s, st) => st.orderedBefore && st.badge === 'Needs you' && st.attempt.status === 'needsAttention' && st.attempt.count === 0 &&
+      st.ageAnswers === 1 && s.log.filter((l) => /needs you/.test(l.msg)).length === 1 && !s.log.some((l) => /failed/.test(l.msg)) &&
+      s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.claimed['epic:gated-grove']?.how === 'claimed' && !Object.keys(s.attempts).length,
+  },
   // Epic's checkout ends on a message, with no order button at all (seen in the wild with exactly these
   // two buttons): said within half a minute, without pressing either.
   epicended: {
@@ -1837,7 +1867,7 @@ const secondsAfterGet = (s) => {
   return Math.abs(at(/failed "/) - at(/clicking Get/)) / 1000;
 };
 
-async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, renews, oldLayout, gateOnce, slowPrice }) {
+async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, renews, oldLayout, gateOnce, slowPrice, ageFirst }) {
   st.owned = false;
   if (frameCaptcha || local?.ended?.captcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -1845,7 +1875,13 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
     const isCheckout = u.pathname === (oldLayout ? '/store/purchase' : '/checkout');
     if (u.pathname.includes('freeGamesPromotions')) {
       if (st.down) return route.fulfill({ status: 503, body: '' });
-      return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [{
+      return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [...(ageFirst ? [{
+        title: 'Gated Grove', id: 'off3', namespace: 'ns3', description: 'For adults.', offerType: 'BASE_GAME',
+        price: { totalPrice: { discountPrice: 0, originalPrice: 999 } },
+        catalogNs: { mappings: [{ pageSlug: 'gated-grove', pageType: 'productHome' }] },
+        keyImages: [],
+        promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(6), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+      }] : []), {
         title, id: 'off1', namespace: 'ns1', description: 'Drowned city.', offerType: 'BASE_GAME',
         price: { totalPrice: { discountPrice: 0, originalPrice: 1999 } },
         catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
@@ -1903,6 +1939,25 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
     if (gateOnce && !st.gated && u.pathname.startsWith('/en-US/p/hollow-lantern')) {
       st.gated = true;
       return route.fulfill(html(`<egs-navigation isloggedin="true"></egs-navigation><section data-testid="content-gate"><p>${gateOnce}</p><button>Back to Store</button></section>`));
+    }
+    if (u.pathname === '/__fgc/age') {
+      st.ageAnswers = (st.ageAnswers || 0) + 1;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (u.pathname === '/__fgc/gatedordered') {
+      st.gatedOwned = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (ageFirst && u.pathname.startsWith('/en-US/p/gated-grove')) {
+      const buy = (label) => `<aside><button id="buy">${label}</button></aside>`;
+      return route.fulfill(html(`<egs-navigation isloggedin="true"></egs-navigation>${st.gatedOwned ? buy('In Library') : `
+        <section data-testid="content-gate"><p>Enter your date of birth to continue</p><select><option>1990</option></select><button id="answer">Continue</button></section>
+        <script>document.getElementById('answer').onclick = () => {
+          fetch('/__fgc/age');
+          document.querySelector('section').outerHTML = ${JSON.stringify(buy('Get'))};
+          const b = document.getElementById('buy');
+          b.onclick = () => { fetch('/__fgc/gatedordered'); b.textContent = 'In Library'; };
+        };</script>`}`));
     }
     if (u.pathname === '/__fgc/paidclick') {
       st.paidClicks = (st.paidClicks || 0) + 1;

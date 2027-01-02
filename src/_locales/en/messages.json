@@ -852,7 +852,7 @@
   },
   "titleNeedsYou": {
     "message": "Needs you",
-    "description": "In the tab's title"
+    "description": "In the tab's title, and the badge of a game in the popup"
   },
   "testTitle": {
     "message": "Notifications work"

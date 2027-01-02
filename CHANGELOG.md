@@ -8,6 +8,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ## [Unreleased]
 
 ### Changed
+- Epic: a game with an age check or a parental PIN no longer holds up Epic's other games. They are claimed first, then you're asked, and meanwhile the list says **Needs you** at the game that waits. ([#155](https://github.com/BL4CKZ375U/loot-magpie/issues/155))
 - Store screenshots in 13 languages, and the website's popup pictures, show the popup's new design. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
 
 ### Fixed

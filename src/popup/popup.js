@@ -288,6 +288,7 @@ function itemState(item) {
   if (skipReason(item, state.settings)) return [t('stSkipped'), 'off'];
   if (state.storeStatus[item.store]?.status === 'notLoggedIn') return [t('stLoginNeeded'), 'wait'];
   if (!claimsItself(item.store, state.settings)) return [t('stNotClaimed'), 'wait'];
+  if (a?.status === 'needsAttention') return [t('titleNeedsYou'), 'wait'];
   return [a ? t('stRetrying', a.count, MAX_ATTEMPTS) : t('stWaiting'), 'wait'];
 }
 

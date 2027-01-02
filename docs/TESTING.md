@@ -57,6 +57,7 @@ What changed since 2.7.0 and hasn't been seen on the real stores yet. The first 
 - [x] **Notification:** minimize the browser, click a "claimed" notification. The window comes back with the popup open at **Claimed**.
 - [ ] **Several accounts:** switch the account in a store, click **I switched accounts** in Settings. Its games are claimed again and the history keeps the old ones.
 - [ ] **Epic signs you out:** with **Use the account Epic remembers** on, a claim while signed out clicks the account and goes on. Epic may show a security check first.
+- [ ] **Epic age check:** with two or more games to claim and one that asks for your age or PIN, the others are claimed first. Then its tab comes to the front, and the claim goes on after your answer.
 - [ ] **Epic add-ons:** with the option on, an add-on at 100% off is listed with its own page, and claimed when you own its game.
 - [ ] **Steam, a day after the last visit:** games you own show as owned, not as free.
 - [ ] **Prime Gaming and IndieGala, switched on for the first time:** every destination and the wheel are ticked. If they were on before the update, nothing changed.

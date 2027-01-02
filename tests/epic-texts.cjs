@@ -32,9 +32,10 @@ const WORDS = {
 /**
  * Runs the script on a page and returns its result, what it clicked and what it asked the user.
  * `signedIn`: what the page's header says, or a function of the seconds passed and the page loads so far.
+ * `data`: what the background sends along, such as `askLater`.
  * `buttons`: labels, or a function of the seconds passed. `total`: [label, value] of a "Total" line.
  */
-async function run({ buttons = [], body = '', gate = null, total = null, frame = false, seconds = 300, signedIn = true, mode = 'claim' }) {
+async function run({ buttons = [], body = '', gate = null, total = null, frame = false, seconds = 300, signedIn = true, mode = 'claim', data }) {
   let now = 1_800_000_000_000;
   const start = now;
   const out = { clicked: [], asked: [], loads: 1 };
@@ -71,7 +72,7 @@ async function run({ buttons = [], body = '', gate = null, total = null, frame =
       for (const end = now + timeout; now < end; await sleep(interval)) { const v = fn(); if (v) return v; }
       return null;
     },
-    run: (handler) => (result = handler({ id: 'task-1', mode, item: { title: 'Hollow Lantern' } })),
+    run: (handler) => (result = handler({ id: 'task-1', mode, data, item: { title: 'Hollow Lantern' } })),
   };
   const window = {};
   window.top = frame ? {} : window;
@@ -177,6 +178,9 @@ const check = (name, ok, seen) => {
   ]) {
     const r = await run({ gate, seconds: 900 });
     check(`asks the user: ${gate}`, r.asked[0] === 'epicGate' && r.result?.status === 'needsAttention', r);
+    // With other games still to claim: back at once, without asking.
+    const later = await run({ gate, seconds: 900, data: { askLater: true } });
+    check(`asks later: ${gate}`, !later.asked.length && !later.clicked.length && later.result?.status === 'needsAttention' && later.seconds < 30, later);
   }
 
   // The header says "signed out": only believed when it lasts, and after one more load of the page.

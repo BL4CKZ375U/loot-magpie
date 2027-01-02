@@ -799,7 +799,9 @@ async function processStore(store, settings, ctx) {
   const wanted = (i, s) =>
     claimsItself(store, s.settings) && s.settings.stores[store] && !s.claimed[i.key] && !s.ignored[i.key] &&
     canTryAgain(s.attempts[i.key]) && !skipReason(i, s.settings) && !waitsForPrice(i, s.settings);
-  for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
+  const queue = [...list].sort((a, b) => failed(a) - failed(b));
+  const waiting = new Set(); // Epic games with a question for the user: at the end of the queue a second time
+  for (const [n, item] of queue.entries()) {
     const fresh = await getAll();
     if (item.status !== 'available' || !wanted(item, fresh)) continue;
     if (item.regionLocked) {
@@ -844,7 +846,15 @@ async function processStore(store, settings, ctx) {
     }
     // The pauses above can take minutes: you may have ignored the game or switched claiming off meanwhile.
     if (!wanted(item, await getAll())) continue;
-    const r = await claimItem(item);
+    // An age check can wait for minutes: Epic's other games go first.
+    const now = await getAll();
+    const askLater = store === 'epic' && !waiting.has(item.key) &&
+      queue.slice(n + 1).some((i) => i.status === 'available' && !i.regionLocked && !waiting.has(i.key) && wanted(i, now));
+    const r = await claimItem(item, { askLater });
+    if (r.askLater) {
+      waiting.add(item.key);
+      queue.push(item);
+    }
     if (store === 'stove') ctx.lastStoveClaimAt = r.status === 'claimed' ? Date.now() : 0;
     if (store === 'itch') {
       ctx.itchTabs++;
@@ -934,13 +944,15 @@ async function addCode(entry) {
   await patch({ codes: codes.slice(0, 200) });
 }
 
-async function claimItem(item) {
+/** `askLater`: an Epic game that has a question for the user isn't waited for; the result then has `askLater` too. */
+async function claimItem(item, { askLater = false } = {}) {
   await setRunning(t('claimingGame', item.title));
   await log(`[${item.store}] claiming "${item.title}"`);
-  // The page script never sees the settings; Epic, Fab and STOVE only get the one choice they act on.
+  // The page script never sees the settings; Epic, Fab and STOVE only get the one choice they act on
+  // (and Epic's whether to ask the user now).
   const { settings: now } = await getAll();
   const data = {
-    epic: { rememberedAccount: now.epicRememberedAccount === true },
+    epic: { rememberedAccount: now.epicRememberedAccount === true, askLater },
     fab: { acceptEula: now.fabAcceptEula === true },
     stove: { acceptTerms: now.stoveAcceptTerms === true },
   }[item.store];
@@ -949,6 +961,7 @@ async function claimItem(item) {
     { timeout: item.store === 'epic' ? 240_000 : 150_000 }
   );
   const { claimed, attempts, settings } = await getAll();
+  r.askLater = askLater && r.status === 'needsAttention' && !r.blocked; // a security check is no such question
 
   if (r.code) {
     const dest = PRIME_DESTINATIONS[item.destination] || ''; // '' = unknown
@@ -1031,9 +1044,11 @@ async function claimItem(item) {
       break;
     default: {
       const prev = attempts[item.key];
-      const count = prev && Date.now() - prev.at > RETRY_AFTER_MS ? 1 : (prev?.count || 0) + 1;
-      attempts[item.key] = { count, at: Date.now(), status: r.status, message: r.message || '' };
-      await log(`[${item.store}] failed "${item.title}": ${r.message || r.status}`, 'error');
+      const before = prev && Date.now() - prev.at > RETRY_AFTER_MS ? 0 : prev?.count || 0;
+      // Nobody was asked yet: not a failed attempt, but the popup shows that it needs the user.
+      attempts[item.key] = { count: r.askLater ? before : before + 1, at: Date.now(), status: r.status, message: r.message || '' };
+      if (r.askLater) await log(`[${item.store}] "${item.title}" has a question only you can answer: asking after the other games`);
+      else await log(`[${item.store}] failed "${item.title}": ${r.message || r.status}`, 'error');
     }
   }
   // Which sale it was about: a later sale of the same game (itch.io, STOVE) starts afresh (see processStore).
