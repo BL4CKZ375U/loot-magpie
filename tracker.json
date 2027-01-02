@@ -1952,6 +1952,17 @@
     "area: popup"
    ],
    "body": "After a fresh install the popup greets people with one long paragraph: log in to your stores, switch them on, allow access, when the first check runs, and that they choose about automatic claiming. Few people read that. A short tour through the popup would show each thing where it is.\n\nIdea, one small step at a time, each pointing at the real control:\n\n1. **Welcome**: one sentence on what it does. Buttons: Show me around, Skip.\n2. **Your stores**: pick the ones you use (the real switches).\n3. **Access**: the real Allow all button, and one line on why it's asked.\n4. **Log in**: a link to each chosen store's login page, and a reminder that the extension never asks for a password.\n5. **Check now**: where free games appear, and what Claim now does.\n6. **Automatic or by hand**: the choice, off at first.\n7. **Where to look later**: Claimed, the codes, the badge, and the link to the guide.\n\nTo keep in mind:\n- Can be skipped at any step, goes on where it was when the popup closed (the browser's permission question can close it), and can be started again from Settings.\n- Fresh installs only. An update never starts it.\n- Steam's warning stays as it is before Steam can be switched on.\n- Works with the keyboard and a screen reader, in all 13 languages (right to left too), and in the narrow popup.\n- Nothing is recorded or sent about who finishes it.\n- The welcome text goes; the website's guide and its clips may need the new pictures.\n\nWorks when: popup tests cover the whole tour, skipping, closing and reopening in the middle, and that an existing user never sees it."
+  },
+  {
+   "id": "prime-gaming-tick-every-destination-from-the-start",
+   "title": "Prime Gaming: tick every destination from the start",
+   "labels": [
+    "enhancement",
+    "store: prime",
+    "area: settings"
+   ],
+   "milestone": "2.8.0",
+   "body": "When Prime Gaming is switched on, only games for the Amazon Games app are claimed until the user ticks Epic, GOG, Microsoft and Legacy Games too. Most people who switch Prime on want all of it, so all five are ticked from the start.\n\n- People who have Prime Gaming on keep their choice.\n- People who never switched it on get the new start when they update, because the old one was saved for them.\n- Codes stay saved for the user to redeem; redeeming GOG codes by itself stays off."
   }
  ]
 }
