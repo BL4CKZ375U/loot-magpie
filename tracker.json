@@ -1848,6 +1848,14 @@
     "enhancement"
    ],
    "body": "From a fresh look on a phone and a computer: phones offer \"Add to Chrome\" although Chrome there can't install extensions; the first screen names the old name, which is now another project's; the Epic page leaves out the EU's right-of-withdrawal question; the changelog page shows versions nobody can install yet; all videos load at once; \"Is it safe?\" is missing from the menu; permissions aren't explained one by one."
+  },
+  {
+   "id": "shorter-readme-with-a-permission-table-a-security-policy-and",
+   "title": "Shorter README with a permission table, a security policy, and store texts that match",
+   "labels": [
+    "documentation"
+   ],
+   "body": "The README starts with long tables before the install part; people ask why each permission is needed; there is no SECURITY.md; the store texts leave out STOVE and promise that pauses stop stores from flagging an account, which nobody can promise."
   }
  ]
 }
