@@ -1,43 +1,54 @@
     <section class="hero">
       <div>
-        <img class="badge" src="img/badge.webp" alt="Loot Magpie logo: a crowned magpie with a gold gem in its beak" width="168" height="168">
         <h1>Free games,<br>claimed for you.</h1>
-        <p class="lead">Game stores give away paid PC games every week. This browser extension finds them and claims them into your own accounts automatically, with the logins already in your browser.</p>
+        <p class="lead">Loot Magpie is a browser extension that finds the paid PC games stores give away, and claims them into your own accounts with the logins already in your browser.</p>
+        <p class="note phone"><strong>On a phone?</strong> Loot Magpie is made for a computer: open bl4ckz375u.github.io/loot-magpie there. Here you can see what's free now.</p>
+        <p class="buttons phone"><a class="button" href="free-games/">See today's free games</a></p>
         <div class="buttons">
           {{chromeButton}}
           {{firefoxButton}}
-          <a class="button secondary" href="free-games/">See today's free games</a>
         </div>
-        <p class="note phone"><strong>On a phone?</strong> Loot Magpie is made for a computer: open bl4ckz375u.github.io/loot-magpie there. Meanwhile, here is <a href="free-games/">what's free right now</a>.</p>
-        <p class="muted small">Free and open source. Also works in Edge, Brave and Opera, from the Chrome Web Store.</p>
+        <ul class="trust">
+          <li>Never confirms a price</li>
+          <li>No account or tracking</li>
+          <li>Open source</li>
+        </ul>
+        <p class="muted small">Also works in Edge, Brave and Opera, from the Chrome Web Store. Some stores discourage automated tools, and Steam forbids them, so Steam is off at first. <a href="is-it-safe/">Is it safe?</a></p>
 {{updateNote}}
       </div>
-      <video class="popup motion" autoplay muted loop playsinline width="400" height="600" poster="img/popup-games.png" aria-label="The extension's popup: one click on Check now, and free games are claimed one after another">
-        <source src="video/popup-loop.mp4" type="video/mp4">
-      </video>
-      <img class="popup still" src="img/popup-games.png" alt="The extension's popup: free games from several stores, each with a Claim now button" width="400" height="600">
+      <figure class="player">
+        <div class="screen">
+        <video class="popup motion" muted loop playsinline preload="none" width="400" height="600" poster="img/popup-games.webp" aria-label="The extension's popup: one click on Check now, and free games are claimed one after another">
+          <source src="video/popup-loop.mp4" type="video/mp4">
+        </video>
+        <img class="popup still" src="img/popup-games.webp" alt="The extension's popup: free games from several stores, each with a Claim now button" width="400" height="600" loading="lazy">
+        </div>
+        <figcaption class="muted small">The real popup, with made-up games.</figcaption>
+      </figure>
     </section>
 
-    <section class="film" id="video" aria-label="Video">
-      <video controls preload="none" playsinline width="1280" height="720" poster="video/poster.jpg" aria-label="Loot Magpie in 25 seconds, with music and no speech">
-        <source src="video/loot-magpie-web.mp4" type="video/mp4">
-        <a href="video/loot-magpie-web.mp4">Watch the video</a>
-      </video>
+{{todayGames}}
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="steps">
+        <li><h3>It checks</h3><p>Every few hours, once a day, once a week, or only when you click. Your browser has to be open.</p></li>
+        <li><h3>It claims</h3><p>One game at a time in a background tab, with pauses in between. You decide whether that happens automatically or per game.</p></li>
+        <li><h3>It makes sure</h3><p>Where a store lets it look, it checks that the game really is in your library before calling it claimed.</p></li>
+      </ol>
     </section>
 
-    <section class="steps" aria-label="How it works">
-      <div>
-        <h2>It checks</h2>
-        <p>Every few hours, once a day, once a week, or only when you click. Your browser has to be open.</p>
+    <section class="safe" aria-labelledby="safe">
+      <div class="section flat">
+        <h2 id="safe">Nothing about you leaves your browser</h2>
+        <p>There's no account to make and no server behind it. What it can and can't do:</p>
       </div>
-      <div>
-        <h2>It claims</h2>
-        <p>One game at a time in a background tab, with pauses in between. You decide whether that happens automatically or per game.</p>
+      <div class="facts">
+        <div><h3>It never pays</h3><p>It confirms only orders that total zero. A checkout that shows a price is refused.</p></div>
+        <div><h3>It can't read your passwords</h3><p>It uses the logins your browser already has, and doesn't ask for access to your cookies.</p></div>
+        <div><h3>It only talks to the stores</h3><p>The browser itself blocks everything else, except a public list of giveaways if you switch on Other stores.</p></div>
+        <div><h3>It can't rule out every risk</h3><p>A store may restrict accounts that use automated tools. <a href="#steam">Steam's rules ban them</a>, so it's off until you decide.</p></div>
       </div>
-      <div>
-        <h2>It makes sure</h2>
-        <p>Where a store lets it look, it checks that the game really is in your library before calling it claimed.</p>
-      </div>
+      <p><a href="is-it-safe/">Bans, passwords and money, honestly answered</a> · <a href="privacy/">How privacy is enforced</a> · <a href="{{repo}}">Read the source code</a></p>
     </section>
 
     <section id="stores" class="section">
@@ -56,12 +67,11 @@
       </dl>
     </section>
 
-    <section class="show">
-      <img class="popup" src="img/popup-claiming.png" alt="The popup during a check, waiting before the next claim" width="400" height="600" loading="lazy">
+    <section class="section show">
+      <img class="popup" src="img/popup-claiming.webp" alt="The popup during a check, waiting before the next claim" width="400" height="600" loading="lazy">
       <div>
         <h2>You stay in charge</h2>
         <ul class="points">
-          <li><strong>It never pays.</strong> A checkout that shows a price is refused, not confirmed.</li>
           <li><strong>It asks when it must.</strong> For a login or a security check, the tab comes to the front with a bar saying what it needs, and you get a notification.</li>
           <li><strong>It skips what you don't want.</strong> Set a minimum normal price or rating, skip games rated 18+, or ignore any single game. On Steam, also filter by reviews and generative AI.</li>
           <li><strong>It keeps a record.</strong> Every claim is in a history you can search and export as CSV.</li>
@@ -70,10 +80,12 @@
       </div>
     </section>
 
-    <section class="privacy">
-      <h2>Nothing about you leaves your browser</h2>
-      <p>There's no account, no server and no analytics. The extension can't read your passwords and doesn't ask for access to your cookies. The browser itself blocks it from contacting anything but the stores and, if you switch on Other stores, a public list of giveaways.</p>
-      <p><a href="privacy/">How that's enforced</a> · <a href="{{repo}}">Read the source code</a></p>
+    <section class="section film" id="video" aria-labelledby="see">
+      <h2 id="see">See it in 25 seconds</h2>
+      <video controls preload="none" playsinline width="1280" height="720" data-poster="video/poster.webp" aria-label="Loot Magpie in 25 seconds, with music and no speech">
+        <source src="video/loot-magpie-web.mp4" type="video/mp4">
+        <a href="video/loot-magpie-web.mp4">Watch the video</a>
+      </video>
     </section>
 
     <section id="install" class="section split">
@@ -113,7 +125,7 @@
       </details>
       <details>
         <summary>I use more than one account in a store</summary>
-        <p>It claims for the account you're signed in to. After switching, tell it so in Settings, under that store, and it looks at every game again. (New in 2.8.0.)</p>
+        <p>It claims for the account you're signed in to. After switching, tell it so in Settings, under that store, and it looks at every game again.{{since280}}</p>
       </details>
       <details>
         <summary>Can a store restrict my account for this?</summary>
@@ -143,4 +155,13 @@
         <p>It uses the default container. Log in to the stores in a normal tab, outside any container.</p>
       </details>
       </div>
+    </section>
+
+    <section class="section last">
+      <h2>Let the next free game come to you</h2>
+      <div class="buttons">
+        {{chromeButton}}
+        {{firefoxButton}}
+      </div>
+      <p class="small"><a href="free-games/">Or look at what's free now</a></p>
     </section>

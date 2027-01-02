@@ -14,7 +14,9 @@
   <meta property="og:image:alt" content="Loot Magpie: free games, claimed for you">
   <meta name="twitter:card" content="summary_large_image">
   {{head}}
-  <meta name="theme-color" content="#0e1013">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="{{base}}img/icon-32.png">
   <link rel="alternate" type="application/rss+xml" title="Free PC games right now" href="{{base}}free-games.xml">
@@ -23,12 +25,10 @@
 <body>
   <a class="skip" href="#main">{{skip}}</a>
   <header class="nav">
-    <a class="brand" href="{{base}}./"><img src="{{base}}img/icon-128.png" alt="" width="34" height="34">Loot Magpie</a>
+    <a class="brand" href="{{base}}./"><img src="{{base}}img/icon-68.webp" alt="" width="36" height="36">Loot Magpie</a>
     <nav aria-label="Main">
       <a href="{{base}}{{freePage}}">{{navFree}}</a>
       <a href="{{base}}guide/">{{navGuide}}</a>
-      <a href="{{base}}./#stores">{{navStores}}</a>
-      <a href="{{base}}./#install">{{navInstall}}</a>
       <a href="{{base}}./#support">{{navSupport}}</a>
       <a href="{{base}}is-it-safe/">{{navSafe}}</a>
       <a class="wide" href="{{repo}}">GitHub</a>

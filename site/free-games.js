@@ -8,11 +8,13 @@ const put = (text, value) => text.replace('$1', value);
 // Dates in the page's language, with the digits the rest of the page uses.
 const lang = document.documentElement.lang;
 const locale = lang === 'en' ? 'en-GB' : `${lang}-u-nu-latn`;
+// Spaces, accents and signs don't matter: "payday3" finds PAYDAY 3.
+const plain = (text) => text.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const cards = [...document.querySelectorAll('.game')].map((el) => ({
   el,
   home: el.parentElement,
   ...el.dataset,
-  title: el.querySelector('h3').textContent.toLowerCase(),
+  title: plain(el.querySelector('h3 a').firstChild.textContent),
   time: el.querySelector('time'),
   end: el.querySelector('time') ? Date.parse(el.querySelector('time').dateTime) : Infinity,
 }));
@@ -43,33 +45,74 @@ const ORDER = {
   since: (a, b) => Date.parse(b.since) - Date.parse(a.since),
 };
 
+const FIELDS = ['find', 'sort', 'store', 'genre'];
+const TICKS = ['hide', 'noai'];
+// Moving a card takes the keyboard's place away from it, so cards only move when the order changes.
+const place = (parent, els) => {
+  if (els.every((el, i) => parent.children[i] === el) && parent.children.length === els.length) return;
+  parent.append(...els);
+};
 const show = () => {
-  const [find, sort, store, genre] = ['find', 'sort', 'store', 'genre'].map((n) => form.elements[n].value.trim());
-  const hide = form.elements.hide.checked;
-  const noAi = form.elements.noai.checked;
+  const [find, sort, store, genre] = FIELDS.map((n) => form.elements[n].value.trim());
+  const [hide, noAi] = TICKS.map((n) => form.elements[n].checked);
   const now = Date.now();
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const fits = (c) => c.end > now && !(hide && mine.has(c.key)) && !(noAi && 'ai' in c) && (!store || c.store === store) && (!genre || c.genres.split('|').includes(genre)) && words.every((w) => c.title.includes(w));
-  const shown = cards.filter(fits);
-  for (const c of cards) c.el.hidden = !shown.includes(c);
+  const words = find.split(/\s+/).map(plain).filter(Boolean);
+  const fits = (c) => c.end > now && !(hide && mine.has(c.key)) && !(noAi && 'ai' in c) && (!store || c.store === store)
+    && (!genre || (genre === '?' ? !c.genres : c.genres.split('|').includes(genre))) && words.every((w) => c.title.includes(w));
+  const shown = new Set(cards.filter(fits));
+  const focus = document.activeElement;
+  const at = cards.findIndex((c) => c.el.contains(focus));
+  for (const c of cards) c.el.hidden = !shown.has(c);
 
   // Searching, sorting and filtering give one list; otherwise each store has its own.
   const one = Boolean(words.length || sort || store || genre);
-  const found = document.querySelector('#found');
-  found.hidden = !one;
-  if (one) found.append(...(ORDER[sort] ? [...shown].sort(ORDER[sort]) : shown).map((c) => c.el));
-  else for (const c of cards) c.home.append(c.el);
-  for (const part of document.querySelectorAll('.store')) part.hidden = one || !shown.some((c) => c.store === part.id);
+  const results = document.querySelector('#results');
+  results.hidden = !one;
+  const all = [...shown];
+  if (one) place(results.querySelector('ul'), (ORDER[sort] ? all.sort(ORDER[sort]) : all).map((c) => c.el));
+  for (const c of cards) if (!one || !shown.has(c)) if (c.el.parentElement !== c.home) c.home.append(c.el);
+  if (!one) for (const home of new Set(cards.map((c) => c.home))) place(home, cards.filter((c) => c.home === home).map((c) => c.el));
+  for (const part of document.querySelectorAll('.store')) part.hidden = one || !all.some((c) => c.store === part.id);
   for (const more of document.querySelectorAll('.store details')) more.hidden = !more.querySelector('.game:not([hidden])');
   document.querySelector('.toc')?.toggleAttribute('hidden', one);
   for (const link of document.querySelectorAll('.toc a')) {
-    const n = shown.filter((c) => `#${c.store}` === link.getAttribute('href')).length;
+    const n = all.filter((c) => `#${c.store}` === link.getAttribute('href')).length;
     link.querySelector('small').textContent = n;
     link.hidden = !n;
   }
-  const priced = shown.filter((c) => Number(c.worth) && !('soon' in c));
-  const sum = priced.reduce((n, c) => n + Number(c.worth), 0);
-  document.querySelector('.count').textContent = !shown.length ? texts.none : [put(texts.count, shown.length), sum && put(texts.sum, dollars(sum))].filter(Boolean).join(' ');
+  if (at >= 0) (shown.has(cards[at]) ? focus : [...cards.slice(at), ...cards].find((c) => shown.has(c))?.el.querySelector('.have'))?.focus({ preventScroll: true });
+
+  const sum = all.reduce((n, c) => n + ('soon' in c ? 0 : Number(c.worth)), 0);
+  const count = !all.length ? texts.none : [put(texts.count, all.length), sum && put(texts.sum, dollars(sum))].filter(Boolean).join(' ');
+  const status = document.querySelector('.count');
+  if (status.textContent !== count) status.textContent = count;
+  const used = [sort, store, genre, hide, noAi].filter(Boolean).length;
+  document.querySelector('.clear').hidden = !used && !find;
+  const toggle = document.querySelector('.filter-toggle');
+  toggle.textContent = `${toggle.textContent.replace(/ \(\d+\)$/, '')}${used ? ` (${used})` : ''}`;
+};
+
+// The choices are in the address, so a list can be shared and found again with the Back button.
+const remember = () => {
+  const url = new URL(location.href);
+  for (const n of FIELDS) {
+    if (form.elements[n].value.trim()) url.searchParams.set(n, form.elements[n].value.trim());
+    else url.searchParams.delete(n);
+  }
+  if (form.elements.noai.checked) url.searchParams.set('noai', '1');
+  else url.searchParams.delete('noai');
+  history.replaceState(null, '', url);
+  // The links to the other languages keep them, too.
+  for (const a of document.querySelectorAll('.langs a')) a.search = url.search;
+};
+const recall = () => {
+  const asked = new URLSearchParams(location.search);
+  for (const n of FIELDS) {
+    const value = asked.get(n) || '';
+    const field = form.elements[n];
+    if (n === 'find' || [...field.options].some((o) => o.value === value)) field.value = value.slice(0, 80);
+  }
+  form.elements.noai.checked = asked.get('noai') === '1';
 };
 
 const tellTimes = () => {
@@ -94,10 +137,11 @@ if (form) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'have';
+    button.textContent = texts.have;
+    button.setAttribute('aria-label', `${texts.have}: ${el.querySelector('h3 a').firstChild.textContent}`);
     const draw = () => {
       el.classList.toggle('mine', mine.has(key));
       button.setAttribute('aria-pressed', String(mine.has(key)));
-      button.textContent = `${mine.has(key) ? '✓ ' : ''}${texts.have}`;
     };
     button.addEventListener('click', () => {
       if (!mine.delete(key)) mine.add(key);
@@ -106,15 +150,25 @@ if (form) {
       show();
     });
     draw();
-    el.append(button);
+    el.querySelector('.act').append(button);
   }
   form.addEventListener('submit', (e) => e.preventDefault());
-  form.addEventListener('input', show);
-  form.hidden = false;
+  form.addEventListener('input', () => { show(); remember(); });
+  document.querySelector('.clear').addEventListener('click', () => {
+    form.reset();
+    show();
+    remember();
+    form.elements.find.focus();
+  });
+  document.querySelector('.filter-toggle').addEventListener('click', (e) => {
+    e.currentTarget.setAttribute('aria-expanded', String(document.querySelector('.filters').classList.toggle('open')));
+  });
   document.querySelector('#zone').textContent = texts.local;
   const made = document.querySelector('#made');
   made.textContent = clock(Date.parse(made.dateTime));
+  recall();
   tellTimes();
   show();
+  if (location.search) remember();
   setInterval(() => { tellTimes(); show(); }, 60_000);
 }

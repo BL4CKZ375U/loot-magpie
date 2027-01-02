@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_SETTINGS, STORES, OTHER_PLATFORMS, safeLink } from '../src/shared/constants.js';
 import { skipReason, worthOf } from '../src/shared/filters.js';
@@ -276,6 +277,15 @@ async function itchFacts(games, before) {
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 const MAX_PICTURE = 600_000;
+const MAX_DOWNLOAD = 5_000_000;
+/** The picture in the size of a card, as WebP; null without ImageMagick (GitHub's computers have it). */
+const small = (data, ext) => new Promise((done) => {
+  // On Windows "convert" is another program.
+  const run = execFile(process.platform === 'win32' ? 'magick' : 'convert', [`${ext}:-[0]`, '-resize', '720x720>', '-strip', '-quality', '78', 'webp:-'], { encoding: 'buffer', maxBuffer: 8_000_000, timeout: 20_000 }, (e, out) => done(e || !out.length ? null : out));
+  run.on('error', () => {});
+  run.stdin?.on('error', () => {});
+  run.stdin?.end(data);
+});
 /** GOG's pictures are over a megabyte; it also has them in the size of a card. */
 const smaller = (url) => url.replace(/^(https:\/\/images[\w-]*\.gog-statics\.com\/[0-9a-f]+)\.(png|jpg)$/, '$1_product_card_v2_mobile_slider_639.jpg');
 
@@ -291,9 +301,12 @@ async function pictures(games, dir) {
         const r = await fetch(smaller(g.image), { signal: AbortSignal.timeout(15_000) });
         const type = TYPES[(r.headers.get('content-type') || '').split(';')[0]];
         const data = Buffer.from(await r.arrayBuffer());
-        if (!r.ok || !type || !data.length || data.length > MAX_PICTURE) throw new Error(`${r.status}, ${data.length} bytes`);
-        const name = `${createHash('sha256').update(g.image).digest('hex').slice(0, 16)}.${type}`;
-        fs.writeFileSync(path.join(dir, name), data);
+        if (!r.ok || !type || !data.length || data.length > MAX_DOWNLOAD) throw new Error(`${r.status}, ${data.length} bytes`);
+        const webp = await small(data, type);
+        const use = webp && webp.length < data.length ? webp : data;
+        if (use.length > MAX_PICTURE) throw new Error(`${data.length} bytes`);
+        const name = `${createHash('sha256').update(g.image).digest('hex').slice(0, 16)}.${use === webp ? 'webp' : type}`;
+        fs.writeFileSync(path.join(dir, name), use);
         g.picture = name;
       } catch (e) {
         console.log(`no picture for ${g.key}: ${e.message}`);
