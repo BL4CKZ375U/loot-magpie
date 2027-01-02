@@ -1983,6 +1983,15 @@
     "area: website"
    ],
    "body": "On the page with what's free right now:\n\n- Epic's own 100%-off sales are missing: only the weekly game is listed. Epic's store search asks the server that makes the page for a browser check. Take them from GamerPower's feed, which the page already uses and names.\n- It's a plain list. Show each game with its picture, normal price, kind of offer and end date, and let people jump to a store.\n- The home page gets a button to it, next to the ones for Chrome and Firefox.\n\nPictures are saved when the site is made and come from the site itself, so a visitor's browser still contacts nobody else."
+  },
+  {
+   "id": "website-a-free-epic-game-stays-listed-after-it-ended",
+   "title": "Website: a free Epic game stays listed after it ended",
+   "labels": [
+    "bug",
+    "area: website"
+   ],
+   "body": "Together After Dark was listed as free on 2 January although its sale was over. Epic's 100%-off sales come from GamerPower there, which gives the last day but no time.\n\n- Epic's own answer, read in a real browser, comes first: exact end times and Epic's own links. It's kept in site/epic-sales.json.\n- A sale only GamerPower knows is listed up to the day before its last one.\n- The page hides a game the moment its time is up, and the list is made eight times a day instead of four."
   }
  ]
 }
