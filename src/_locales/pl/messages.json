@@ -521,6 +521,18 @@
   "wheelSpun": {
     "message": "Koło IndieGala: wygrana"
   },
+  "optFabLicence": {
+    "message": "Wybierana licencja"
+  },
+  "optFabLicenceHint": {
+    "message": "Dla zasobów darmowych w obu licencjach. Jeśli ta nie jest darmowa, wybierana jest druga, ale tylko gdy jest darmowa. Profesjonalna jest przeznaczona dla przychodów powyżej 100 000 dolarów amerykańskich."
+  },
+  "licencePersonal": {
+    "message": "Osobista"
+  },
+  "licenceProfessional": {
+    "message": "Profesjonalna"
+  },
   "optFabEula": {
     "message": "Akceptuj za mnie umowę licencyjną Fab"
   },

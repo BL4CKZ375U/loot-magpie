@@ -497,6 +497,18 @@
   "wheelSpun": {
     "message": "Ruleta de IndieGala: has ganado"
   },
+  "optFabLicence": {
+    "message": "Licencia que obtener"
+  },
+  "optFabLicenceHint": {
+    "message": "Para assets gratuitos con ambas. Si esta no es gratuita, se toma la otra, pero solo si lo es. La profesional está pensada para ingresos de más de 100 000 dólares estadounidenses."
+  },
+  "licencePersonal": {
+    "message": "Personal"
+  },
+  "licenceProfessional": {
+    "message": "Profesional"
+  },
   "optFabEula": {
     "message": "Aceptar el acuerdo de licencia de Fab por mí"
   },

@@ -156,6 +156,9 @@ export const INTERVALS = {
   manual: { minutes: 0 },
 };
 
+// Fab's two standard licences, and the messages with their names.
+export const FAB_LICENCES = { personal: 'licencePersonal', professional: 'licenceProfessional' };
+
 export const DEFAULT_SETTINGS = {
   // Steam is off until the user has seen its warning. Saved settings keep their own choice.
   stores: { epic: true, steam: false, prime: false, gog: false, indiegala: false, itch: false, fab: false, stove: false, other: false },
@@ -192,6 +195,8 @@ export const DEFAULT_SETTINGS = {
   gogUnsubscribe: true, // only acts when GOG is switched on
   // Fab: accept Fab's one-time End User License Agreement for the user (on by default; can be switched off)
   fabAcceptEula: true,
+  // Fab: which licence to take when both are free (one of FAB_LICENCES); the other only if this one isn't free
+  fabLicence: 'personal',
   // Prime Gaming: which destinations to claim codes / games for
   primeDestinations: { aga: true, epic: true, gog: true, microsoft: true, legacy: true },
   primeRedeemGog: false, // redeem GOG codes on gog.com automatically (needs GOG access); off = Redeem button
@@ -385,6 +390,7 @@ export function sanitizeSettings(saved) {
   }
   if (!INTERVALS[out.interval]) out.interval = DEFAULT_SETTINGS.interval;
   if (!['tab', 'window'].includes(out.tabMode)) out.tabMode = DEFAULT_SETTINGS.tabMode;
+  if (!Object.hasOwn(FAB_LICENCES, out.fabLicence)) out.fabLicence = DEFAULT_SETTINGS.fabLicence;
   out.dailyHour = Math.min(23, Math.max(0, Math.trunc(out.dailyHour)));
   out.weeklyDay = Math.min(6, Math.max(0, Math.trunc(out.weeklyDay)));
   out.minPrice = Math.min(1000, Math.max(0, out.minPrice));

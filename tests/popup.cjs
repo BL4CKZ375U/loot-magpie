@@ -57,6 +57,15 @@ const check = (name, ok, detail = '') => {
   const requested = await page.evaluate(() => window.__requests.length);
   check('Switching three stores on shows no prompt', requested === 0, `${requested} request(s)`);
 
+  const fabLicence = () => sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings.fabLicence);
+  const licence = page.locator('.store-block', { hasText: 'Fab' }).getByLabel('Licence to take');
+  check('Fab takes the Personal licence unless told otherwise', (await licence.inputValue()) === 'personal' && (await fabLicence()) === 'personal');
+  await licence.selectOption({ label: 'Professional' });
+  await page.waitForTimeout(500);
+  check('The choice of licence is saved', (await fabLicence()) === 'professional' && (await licence.inputValue()) === 'professional');
+  await licence.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(WORK, 'popup-fab.png') });
+
   const banner = page.locator('#banners .banner', { hasText: 'need access' });
   const text = (await banner.textContent().catch(() => '')) || '';
   check('One box lists all three stores', /GOG, IndieGala and Fab need access/.test(text), text.trim());

@@ -491,6 +491,18 @@
   "optFabEulaHint": {
     "message": "Fab 對每個帳號只會詢問一次。開啟時，擴充功能會勾選方塊並接受合約；關閉時，會等你自己操作。"
   },
+  "optFabLicence": {
+    "message": "要領取的授權"
+  },
+  "optFabLicenceHint": {
+    "message": "適用於兩種授權都免費的資產。如果所選授權不是免費的，就改用另一種，但僅限它免費時。專業授權適用於收入超過 10 萬美元的使用者。"
+  },
+  "licencePersonal": {
+    "message": "個人"
+  },
+  "licenceProfessional": {
+    "message": "專業"
+  },
   "primeGoTo": {
     "message": "領取以下平台的優惠："
   },

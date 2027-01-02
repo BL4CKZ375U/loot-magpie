@@ -485,6 +485,18 @@
   "wheelSpun": {
     "message": "IndieGalaのルーレット：当選"
   },
+  "optFabLicence": {
+    "message": "取得するライセンス"
+  },
+  "optFabLicenceHint": {
+    "message": "両方のライセンスで無料のアセットが対象です。選んだほうが無料でない場合は、もう一方が無料のときだけそちらを取得します。プロフェッショナルは、収益が10万米ドルを超える方向けです。"
+  },
+  "licencePersonal": {
+    "message": "パーソナル"
+  },
+  "licenceProfessional": {
+    "message": "プロフェッショナル"
+  },
   "optFabEula": {
     "message": "Fabの使用許諾契約に代わりに同意する"
   },

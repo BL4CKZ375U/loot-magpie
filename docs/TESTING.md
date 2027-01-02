@@ -47,9 +47,18 @@ For each store, click **Claim now** on one game:
 - [ ] **Schedule:** set "Once a day at…" to the next hour and leave the browser open. The check runs on time.
 - [ ] **Restart:** restart the browser with "Also check when the browser starts" on. A check runs about a minute later.
 
+## For 2.9.0
+
+The first two decide whether it can be released (`npm run release-proof`): both stores' claiming code changed.
+
+- [ ] **Epic:** claim a free game with an account that doesn't own it. The log ends with "checked: in your library".
+- [ ] **Fab, Professional licence:** set **Licence to take** (Settings, under Fab) to Professional and claim an asset that is free under both. The activity log says which licence was taken; check that the order on Fab says the same.
+- [ ] **Epic age check:** with two or more games to claim and one that asks for your age or PIN, the others are claimed first. Then its tab comes to the front, and the claim goes on after your answer. Any game with an age question will do.
+- [ ] **Allow all:** in Settings, switch on a store that has no access yet, near the end of the list. The notice with the button stays in sight.
+
 ## For 2.8.0
 
-What changed since 2.7.0 and hasn't been seen on the real stores yet. The first two decide whether it can be released (`npm run release-proof`); the rest can follow.
+Released on 2027-01-02. Ticked: seen on the real stores. The rest is still worth a look.
 
 - [x] **Epic:** claim a free game with an account that doesn't own it. The log ends with "checked: in your library".
 - [x] **Fab:** claim a free asset, signed in on fab.com itself. Best with Fab set to another language, and from the EU, where it asks about the 14-day right of withdrawal.
@@ -57,7 +66,6 @@ What changed since 2.7.0 and hasn't been seen on the real stores yet. The first 
 - [x] **Notification:** minimize the browser, click a "claimed" notification. The window comes back with the popup open at **Claimed**.
 - [ ] **Several accounts:** switch the account in a store, click **I switched accounts** in Settings. Its games are claimed again and the history keeps the old ones.
 - [ ] **Epic signs you out:** with **Use the account Epic remembers** on, a claim while signed out clicks the account and goes on. Epic may show a security check first.
-- [ ] **Epic age check:** with two or more games to claim and one that asks for your age or PIN, the others are claimed first. Then its tab comes to the front, and the claim goes on after your answer.
 - [ ] **Epic add-ons:** with the option on, an add-on at 100% off is listed with its own page, and claimed when you own its game.
 - [ ] **Steam, a day after the last visit:** games you own show as owned, not as free.
 - [ ] **Prime Gaming and IndieGala, switched on for the first time:** every destination and the wheel are ticked. If they were on before the update, nothing changed.

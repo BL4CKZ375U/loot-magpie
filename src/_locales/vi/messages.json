@@ -491,6 +491,18 @@
   "optFabEulaHint": {
     "message": "Fab chỉ hỏi một lần cho mỗi tài khoản. Khi bật, tiện ích sẽ đánh dấu ô và chấp nhận; khi tắt, tiện ích chờ bạn tự làm."
   },
+  "optFabLicence": {
+    "message": "Giấy phép muốn nhận"
+  },
+  "optFabLicenceHint": {
+    "message": "Dành cho tài nguyên miễn phí theo cả hai giấy phép. Nếu giấy phép này không miễn phí, giấy phép kia được chọn, nhưng chỉ khi nó miễn phí. Giấy phép Chuyên nghiệp dành cho thu nhập trên 100.000 đô la Mỹ."
+  },
+  "licencePersonal": {
+    "message": "Cá nhân"
+  },
+  "licenceProfessional": {
+    "message": "Chuyên nghiệp"
+  },
   "primeGoTo": {
     "message": "Nhận ưu đãi dành cho:"
   },

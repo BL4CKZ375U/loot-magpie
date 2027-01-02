@@ -7,6 +7,7 @@ import {
   MAX_ATTEMPTS,
   RETRY_AFTER_MS,
   NEW_TAG_MS,
+  FAB_LICENCES,
   OTHER_PLATFORMS,
   PRIME_DESTINATIONS,
   RATE_MAX_ASKS,
@@ -772,14 +773,20 @@ function storeOptions(key) {
     }
     case 'gog':
       return subGroup(flag('gogUnsubscribe', t('optGogMail'), t('optGogMailHint')));
-    case 'fab':
+    case 'fab': {
+      const licence = el('select', {},
+        ...Object.entries(FAB_LICENCES).map(([k, name]) => el('option', { value: k, text: t(name), selected: k === s.fabLicence }))
+      );
+      licence.addEventListener('change', () => { s.fabLicence = licence.value; save(); });
       return subGroup(
+        el('label', { class: 'row' }, el('span', {}, t('optFabLicence'), el('small', { text: t('optFabLicenceHint') })), licence),
         flag(
           'fabAcceptEula',
           t('optFabEula'),
           t('optFabEulaHint')
         )
       );
+    }
     case 'prime':
       return subGroup(
         el('p', { class: 'sub', text: t('primeGoTo') }),

@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Added
+- Fab: choose which licence to take, **Personal** (as before) or **Professional**, when an asset is free under both. If yours isn't free, the other is taken only if it is, and the activity log says which one it was. Tested on a copy of Fab's page; not yet seen on the real one. ([#156](https://github.com/BL4CKZ375U/loot-magpie/issues/156))
+
 ### Changed
 - Epic: a game with an age check or a parental PIN no longer holds up Epic's other games. They are claimed first, then you're asked, and meanwhile the list says **Needs you** at the game that waits. ([#155](https://github.com/BL4CKZ375U/loot-magpie/issues/155))
 - Store screenshots in 13 languages, and the website's popup pictures, show the popup's new design. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))

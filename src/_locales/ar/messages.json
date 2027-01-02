@@ -545,6 +545,18 @@
   "wheelSpun": {
     "message": "عجلة IndieGala: لقد ربحت"
   },
+  "optFabLicence": {
+    "message": "الترخيص المطلوب"
+  },
+  "optFabLicenceHint": {
+    "message": "للأصول المجانية بكلا الترخيصين. إذا لم يكن هذا الترخيص مجانيًا، يُؤخذ الآخر، ولكن فقط إذا كان مجانيًا. الترخيص الاحترافي مخصص للإيرادات التي تتجاوز 100,000 دولار أمريكي."
+  },
+  "licencePersonal": {
+    "message": "شخصي"
+  },
+  "licenceProfessional": {
+    "message": "احترافي"
+  },
   "optFabEula": {
     "message": "قبول اتفاقية ترخيص Fab نيابةً عني"
   },

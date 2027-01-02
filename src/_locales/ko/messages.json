@@ -485,6 +485,18 @@
   "wheelSpun": {
     "message": "IndieGala 룰렛: 당첨"
   },
+  "optFabLicence": {
+    "message": "받을 라이선스"
+  },
+  "optFabLicenceHint": {
+    "message": "두 라이선스 모두 무료인 에셋에 적용됩니다. 선택한 라이선스가 무료가 아니면 다른 라이선스가 무료일 때만 그것을 받습니다. 프로페셔널은 수익이 10만 미국 달러를 넘는 경우를 위한 것입니다."
+  },
+  "licencePersonal": {
+    "message": "퍼스널"
+  },
+  "licenceProfessional": {
+    "message": "프로페셔널"
+  },
   "optFabEula": {
     "message": "Fab 라이선스 계약에 대신 동의"
   },

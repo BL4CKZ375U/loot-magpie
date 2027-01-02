@@ -1251,6 +1251,33 @@ const scenarios = {
     expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.clicked,
   },
 
+  // Which licence is taken. `licences`: what each one shows; `got`: the one the order was for (null: none).
+  ...Object.fromEntries([
+    // As before the setting: Personal is preselected and free, so the picker stays shut.
+    ['', { got: 'Personal', opened: 0, said: /taking the Personal licence/ }],
+    ['pro', { want: 'professional', got: 'Professional', said: /taking the Professional licence/ }],
+    ['propaid', { want: 'professional', pro: '$49.99', got: 'Personal', said: /Professional licence can't be had for free here: taking the Personal one/ }],
+    ['prooff', { want: 'professional', off: 'Professional', got: 'Personal', said: /Professional licence can't be had for free here: taking the Personal one/ }],
+    ['promissing', { want: 'professional', pro: null, got: 'Personal', said: /no Professional licence found here: taking the Personal one/ }],
+    ['proback', { want: 'professional', back: true, got: 'Personal', said: /went back from the Professional licence: taking the Personal one/ }],
+    ['probackpaid', { want: 'professional', personal: '$9.99', back: true, got: null, fails: /isn't shown as free/ }],
+    ['paid', { personal: '$9.99', got: 'Professional', said: /Personal licence can't be had for free here: taking the Professional one/ }],
+    ['preset', { preset: 'Professional', got: 'Personal', said: /taking the Personal licence/ }],
+    ['none', { personal: '$9.99', pro: '$49.99', got: null, fails: /isn't shown as free/ }],
+    ['noneold', { old: true, personal: '$9.99', pro: '$49.99', got: null, fails: /isn't shown as free/ }],
+    ['old', { old: true, got: 'Personal', said: /taking the Personal licence/ }],
+    ['oldpro', { old: true, want: 'professional', got: 'Professional', said: /taking the Professional licence/ }],
+    ['oldpropaid', { old: true, want: 'professional', pro: '$49.99', got: 'Personal', said: /no free Professional licence found here: taking the Personal one/ }],
+  ].map(([name, { want, got, said, fails, opened, ...licences }]) => [`fablicence${name}`, {
+    stores: ['fab'],
+    settings: want ? { fabLicence: want } : {},
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, licences }); },
+    expect: (s, st) => (got
+      ? s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.licence === got && st.clicked && s.log.some((l) => said.test(l.msg))
+      : !s.claimed[`fab:${FAB_ID}`] && !st.licence && !st.clicked && fails.test(s.attempts[`fab:${FAB_ID}`]?.message || '')) &&
+      (opened === undefined || (st.opened || 0) === opened),
+  }])),
+
   fabowneddata: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, owned: 'data' }); },
@@ -1599,7 +1626,34 @@ function askingCheckout({ text, behind, plain, price = '', checkbox, footer = ''
   </script>`;
 }
 
-async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed, ask, closes }) {
+/**
+ * Fab's choice of licence. Only its button was seen live (#license-select, "Personal · Free*"): the list
+ * it opens is a guess (a listbox), and so are the prices in it. `old`: radio buttons instead.
+ * `back`: after Professional is picked, it goes back to Personal, as users have reported.
+ */
+function fabLicences({ personal = '<s>$9.99</s> Free* -100%', pro = '<s>$49.99</s> Free* -100%', preset = 'Personal', off = '', back, old }) {
+  const all = [['Personal', personal], ['Professional', pro]].filter(([, price]) => price);
+  if (old) {
+    return `<fieldset>${all.map(([name, price]) => `<label><input type="radio" name="licence" value="${name}"> ${name} ${price}</label>`).join('')}</fieldset>
+      <script>window.licence = () => document.querySelector('[name="licence"]:checked')?.value;</script>`;
+  }
+  return `<button id="license-select" aria-haspopup="listbox" aria-expanded="false"></button><div id="list"></div><script>{
+    const all = ${JSON.stringify(Object.fromEntries(all))}, button = document.getElementById('license-select'), list = document.getElementById('list');
+    let now;
+    const show = (name) => { now = name; button.innerHTML = name.toUpperCase() + ' ' + all[name]; list.innerHTML = ''; button.setAttribute('aria-expanded', 'false'); };
+    show('${preset}');
+    window.licence = () => now;
+    button.onclick = () => {
+      if (list.innerHTML) return show(now);
+      fetch('/picker-opened');
+      button.setAttribute('aria-expanded', 'true');
+      list.innerHTML = '<ul role="listbox">' + Object.keys(all).map((n) => '<li role="option" data-n="' + n + '"' + (n === '${off}' ? ' aria-disabled="true"' : '') + '><b>' + n + '</b> ' + all[n] + '</li>').join('') + '</ul>';
+      for (const o of list.querySelectorAll('li')) o.onclick = () => { show(o.dataset.n); if (${!!back} && o.dataset.n === 'Professional') setTimeout(() => show('Personal'), 300); };
+    };
+  }</script>`;
+}
+
+async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed, ask, closes, licences }) {
   st.clicked = false;
   const pre = (o) => `<script id="js-json-data-prefetched-data" type="application/json">${JSON.stringify(o)}</script>`;
   const me = { '/i/users/me': { isAnonymous: false } };
@@ -1627,7 +1681,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
     }
     if (u.host === 'www.fab.com' && /^\/listings\/[0-9a-f-]{36}$/.test(u.pathname)) {
       return route.fulfill(html(`${pre(me)}<header><button aria-label="Profile">B</button></header><main><h1>${u.pathname.includes(FAB_ID2) ? 'Frostscape' : 'VLGS 2D Sidescroller Framework'}</h1></main>
-        <aside><button id="license-select" aria-haspopup="listbox">PERSONAL <s>$9.99</s> Free* -100%</button>
+        <aside>${licences ? fabLicences(licences) : '<button id="license-select" aria-haspopup="listbox">PERSONAL <s>$9.99</s> Free* -100%</button>'}
         <button id="buy" disabled>Buy now</button><button disabled>Add to cart</button></aside><div id="modal"></div>
         <script>
           const b = document.getElementById('buy');
@@ -1639,6 +1693,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
           window.closeCheckout = () => { document.querySelector('#modal iframe').remove(); if (${closes?.back || 0}) setTimeout(openCheckout, ${closes?.back || 0}); };
           b.onclick = () => {
             if (STALL) return;
+            if (window.licence) fetch('/ordered?licence=' + window.licence());
             if (!${eula && eula !== 'epichost' ? 'true' : 'false'} || localStorage.eulaOk) return openCheckout();
             if (${eula === 'fabkit' ? 'true' : 'false'}) {
               const d = document.createElement('dialog');
@@ -1680,6 +1735,8 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
         setTimeout(() => { document.body.innerHTML = '<h2>It&rsquo;s all yours</h2><p>Thanks for your purchase!</p>'; }, 600); };</script>`));
     }
     if (u.pathname === '/clicked') { st.clicked = true; st.clicks = (st.clicks || 0) + 1; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/ordered') { st.licence = u.searchParams.get('licence'); return route.fulfill({ body: '' }); }
+    if (u.pathname === '/picker-opened') { st.opened = (st.opened || 0) + 1; return route.fulfill({ body: '' }); }
     if (u.pathname === '/accepted') { st.accepted = (st.accepted || 0) + 1; return route.fulfill({ body: '' }); }
     if (u.pathname === '/asked') { st.asked = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/eula-accepted') { st.eula = true; return route.fulfill({ body: '' }); }

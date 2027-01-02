@@ -14,6 +14,11 @@ const assert = require('node:assert/strict');
   assert.equal(fresh.primeRedeemGog, false);
   assert.ok(!fresh.stores.prime && !fresh.stores.indiegala && !fresh.autoClaim);
 
+  // Fab's licence: Personal, and only a licence that exists.
+  assert.equal(fresh.fabLicence, 'personal');
+  assert.equal(sanitizeSettings({ fabLicence: 'professional' }).fabLicence, 'professional');
+  for (const fabLicence of ['toString', 'Professional', '', true, null]) assert.equal(sanitizeSettings({ fabLicence }).fabLicence, 'personal');
+
   // Never switched on: the new start values.
   assert.deepEqual(update({}).primeDestinations, all);
   assert.equal(update({}).indiegalaWheel, true);

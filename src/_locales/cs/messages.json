@@ -515,6 +515,18 @@
   "optFabEulaHint": {
     "message": "Fab se ptá jednou na každý účet. Když je volba zapnutá, rozšíření zaškrtne políčko a smlouvu přijme; když je vypnutá, počká, až to uděláte vy."
   },
+  "optFabLicence": {
+    "message": "Licence, která se má získat"
+  },
+  "optFabLicenceHint": {
+    "message": "Pro položky, které jsou zdarma v obou licencích. Pokud tato není zdarma, použije se druhá, ale jen když je zdarma. Profesionální je určena pro příjmy nad 100 000 amerických dolarů."
+  },
+  "licencePersonal": {
+    "message": "Osobní"
+  },
+  "licenceProfessional": {
+    "message": "Profesionální"
+  },
   "primeGoTo": {
     "message": "Získávat nabídky pro:"
   },

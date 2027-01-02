@@ -497,6 +497,18 @@
   "wheelSpun": {
     "message": "IndieGala çarkı: kazandınız"
   },
+  "optFabLicence": {
+    "message": "Alınacak lisans"
+  },
+  "optFabLicenceHint": {
+    "message": "İki lisansta da ücretsiz olan varlıklar için. Bu lisans ücretsiz değilse diğeri alınır, ama yalnızca ücretsizse. Profesyonel lisans, 100.000 ABD dolarının üzerindeki gelirler içindir."
+  },
+  "licencePersonal": {
+    "message": "Kişisel"
+  },
+  "licenceProfessional": {
+    "message": "Profesyonel"
+  },
   "optFabEula": {
     "message": "Fab lisans sözleşmesini benim yerime kabul et"
   },

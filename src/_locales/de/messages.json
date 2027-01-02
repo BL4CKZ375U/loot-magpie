@@ -497,6 +497,18 @@
   "wheelSpun": {
     "message": "IndieGalas Glücksrad: Du hast gewonnen"
   },
+  "optFabLicence": {
+    "message": "Gewünschte Lizenz"
+  },
+  "optFabLicenceHint": {
+    "message": "Für Assets, die unter beiden gratis sind. Ist diese nicht gratis, wird die andere genommen, aber nur, wenn sie gratis ist. Professional ist für Einnahmen über 100.000 US-Dollar gedacht."
+  },
+  "licencePersonal": {
+    "message": "Personal"
+  },
+  "licenceProfessional": {
+    "message": "Professional"
+  },
   "optFabEula": {
     "message": "Lizenzvertrag von Fab für mich akzeptieren"
   },

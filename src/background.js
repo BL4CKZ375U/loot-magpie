@@ -953,7 +953,7 @@ async function claimItem(item, { askLater = false } = {}) {
   const { settings: now } = await getAll();
   const data = {
     epic: { rememberedAccount: now.epicRememberedAccount === true, askLater },
-    fab: { acceptEula: now.fabAcceptEula === true },
+    fab: { acceptEula: now.fabAcceptEula === true, licence: now.fabLicence },
     stove: { acceptTerms: now.stoveAcceptTerms === true },
   }[item.store];
   const r = await runTask(

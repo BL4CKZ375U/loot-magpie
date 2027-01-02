@@ -287,26 +287,79 @@ FGC.run(async (task) => {
   // (Nothing is bought here; the next try reads the price again first.)
   if (free === false) return { status: 'error', message: 'Fab shows no free licence for this listing right now (will check again later)' };
 
+  // Which licence to take (a setting), when Fab offers more than one. Only a free one is ever taken:
+  // the chosen one, or else the other. The listing is read again before the order, because Fab has
+  // been seen going back to Personal after a choice (docs/RESEARCH-2.md).
+  const want = task.data?.licence === 'professional' ? 'professional' : 'personal';
+  const other = want === 'personal' ? 'professional' : 'personal';
+  const called = (name) => (name === 'personal' ? 'Personal' : 'Professional');
+  /** Which licence a button or option is about: the first of the two names in it. */
+  const licenceOf = (el) => text(el).match(/\b(personal|professional)\b/i)?.[1].toLowerCase() || null;
+  /** 'free', 'paid', or null when it shows no price. Fab's word "Free" stands next to the normal price. */
+  const licencePrice = (el) => {
+    if (/\bnot free\b/i.test(text(el))) return 'paid';
+    if (/(?<![\w-])free\b/i.test(text(el))) return 'free';
+    const amounts = amountsIn(shownText(el));
+    return amounts.length ? (amounts.every(isZero) ? 'free' : 'paid') : null;
+  };
+  /** The elements about one licence, without a box around both. */
+  const single = (els) => els.filter((e) => !els.some((x) => x !== e && e.contains(x) && licenceOf(x) !== licenceOf(e)));
+  const freeIn = (options, name) => options.find((o) => licenceOf(o) === name && !isDisabled(o) && licencePrice(o) === 'free');
   // The licence picker (live markup: button#license-select, "Personal · Free*" preselected).
-  // If it shows a licence that isn't free, open it and pick a free Personal one.
-  const licenseBtn = document.querySelector('#license-select, button[aria-haspopup][id*="license" i]');
-  if (licenseBtn && !/\bfree\b/i.test(text(licenseBtn))) {
-    click(licenseBtn);
-    await sleep(800);
-    const options = byText('[role="option"], [role="menuitem"], [role="menuitemradio"], [role="radio"], li', /personal/i);
-    const pick = options.find((o) => /\bfree\b/i.test(text(o))) || options[0];
-    if (pick) {
-      click(pick);
-      await sleep(800);
+  const picker = () => /** @type {HTMLElement | null} */ (document.querySelector('#license-select, button[aria-haspopup][id*="license" i]'));
+  const menuOptions = () => {
+    const marked = single(byText('[role="option"], [role="menuitem"], [role="menuitemradio"], [role="radio"]', /\b(personal|professional)\b/i));
+    return marked.length ? marked : single(byText('li', /^(personal|professional)\b/i));
+  };
+  async function openPicker() {
+    for (let i = 0; i < 2; i++) {
+      const button = picker();
+      if (button && button.getAttribute('aria-expanded') !== 'true') click(button);
+      if (await waitFor(() => menuOptions().length, { timeout: 3000, interval: 400 })) {
+        await sleep(400); // the rest of the list
+        return menuOptions();
+      }
     }
-  } else if (!licenseBtn) {
-    // Older layout: licences as labels / radios.
-    const personal = byText('label, [role="radio"], [role="option"]', /^personal\b/i)[0];
-    if (personal) {
-      click(personal);
-      await sleep(800);
-    }
+    return [];
   }
+  // Older layout: licences as labels / radios.
+  const radios = () => single(byText('label, [role="radio"], [role="option"]', /^(personal|professional)\b/i));
+  const isOn = (o) => o.control?.checked === true || ['aria-checked', 'aria-selected'].some((a) => o.getAttribute(a) === 'true');
+
+  let picked = null; // what was clicked: { name, price }
+  let why = ''; // why it isn't the chosen one
+  const take = async (option) => {
+    picked = { name: licenceOf(option), price: licencePrice(option) };
+    click(option);
+    await sleep(800);
+  };
+  const noFree = { status: 'error', message: "The licence selected on Fab isn't shown as free right now (will check again later)" };
+  const button = picker();
+  const preset = button && { name: licenceOf(button), price: licencePrice(button) };
+  if (preset && !(preset.price === 'free' && (preset.name || 'personal') === want)) {
+    const options = await openPicker();
+    const option = freeIn(options, want) || freeIn(options, other);
+    if (!freeIn(options, want)) {
+      why = options.some((o) => licenceOf(o) === want) ? `the ${called(want)} licence can't be had for free here` : `no ${called(want)} licence found here`;
+    }
+    if (option) await take(option);
+    else if (picker()?.getAttribute('aria-expanded') === 'true') click(picker()); // close it again
+  } else if (!button) {
+    const options = radios();
+    // A Personal label without a price is fine: the order itself must still be free.
+    const personal = options.find((o) => licenceOf(o) === 'personal' && licencePrice(o) !== 'paid');
+    const option = freeIn(options, want) || (want === 'personal' && personal) || freeIn(options, other) || personal;
+    if (!option && options.some((o) => licencePrice(o) === 'paid')) return noFree;
+    if (option && licenceOf(option) !== want) why = `no free ${called(want)} licence found here`;
+    if (option) await take(option);
+  }
+  /** The licence the page has selected now: { name, price }, or null when it shows none. */
+  const selected = () => {
+    const el = picker() || radios().find(isOn);
+    const now = el ? { name: licenceOf(el), price: licencePrice(el) } : picked;
+    // The button may leave out the price that its option showed.
+    return now && picked && now.name === picked.name ? { name: now.name, price: now.price || picked.price } : now;
+  };
 
   // Permanently free listings: "Add to My Library". Limited-time free (-100%) ones:
   // "Buy now" and a $0.00 checkout. Both buttons may render disabled for a moment.
@@ -416,6 +469,12 @@ FGC.run(async (task) => {
     await sleep(1500);
     return eulaDialog() ? `the dialog stayed open after Accept (${describeEula(d)})` : '';
   }
+  const licence = selected();
+  // Professional is only taken when Fab shows it as free; Personal unless it shows a price.
+  if (licence && (licence.price === 'paid' || (licence.name === 'professional' && licence.price !== 'free'))) return noFree;
+  if (licence?.name === want) FGC.log(`taking the ${called(want)} licence`);
+  else if (licence?.name) FGC.log(`${why || `Fab went back from the ${called(want)} licence`}: taking the ${called(licence.name)} one`);
+  else if (picked || want !== 'personal') FGC.log("Fab doesn't show which licence is selected");
   FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
 

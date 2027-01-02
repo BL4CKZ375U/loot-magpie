@@ -485,6 +485,18 @@
   "wheelSpun": {
     "message": "IndieGala 转盘：你赢得了"
   },
+  "optFabLicence": {
+    "message": "要领取的许可"
+  },
+  "optFabLicenceHint": {
+    "message": "适用于两种许可都免费的资产。如果所选许可不免费，则改用另一种，但仅限其免费时。专业许可面向收入超过 10 万美元的用户。"
+  },
+  "licencePersonal": {
+    "message": "个人"
+  },
+  "licenceProfessional": {
+    "message": "专业"
+  },
   "optFabEula": {
     "message": "代我接受 Fab 的许可协议"
   },

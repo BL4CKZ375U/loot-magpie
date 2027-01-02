@@ -567,6 +567,18 @@
     "message": "IndieGala's wheel: you won",
     "description": "Notification title; the prize is the text below it"
   },
+  "optFabLicence": {
+    "message": "Licence to take"
+  },
+  "optFabLicenceHint": {
+    "message": "For assets that are free under both. If this one isn't free, the other is taken, but only if it is free. Professional is meant for earnings over 100,000 US dollars."
+  },
+  "licencePersonal": {
+    "message": "Personal"
+  },
+  "licenceProfessional": {
+    "message": "Professional"
+  },
   "optFabEula": {
     "message": "Accept Fab's licence agreement for me"
   },
