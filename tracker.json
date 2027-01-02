@@ -1803,6 +1803,16 @@
    ],
    "milestone": "2.8.0",
    "body": "When a store can't be reached (no internet after waking up, an outage), the next try is the next scheduled check, which can be a week away. It should check that store again after 15 minutes, and the popup should say what happened and offer Try again, not only \"Last check had errors\"."
+  },
+  {
+   "id": "epic-wait-for-a-slow-price-know-pay-now-and-reload-an-error",
+   "title": "Epic: wait for a slow price, know \"Pay Now\", and reload an error page before asking for you",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.8.0",
+   "body": "Reported for other tools and likely here too: the checkout can show Pay Now until the price has loaded; an error page can appear in the same place as the age question and go away by itself; after a fresh sign-in the store can need half a minute to notice. None of these ordered anything, but each can end a claim for no reason."
   }
  ]
 }
