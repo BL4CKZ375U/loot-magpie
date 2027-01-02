@@ -2071,6 +2071,16 @@
    ],
    "milestone": "2.9.0",
    "body": "While a check runs, the popup redraws often. The list keeps the keyboard's place since 2.8.0, but the notices above it (log in, allow access, what's new) don't: the focus jumps away from their buttons. After clicking \"I've logged in, continue\", the button's answer (\"Queued for the end of this check\") is gone at the next redraw, and the button looks as if it was never clicked.\n\n**Done when**\n- a redraw leaves the focus on the same button of the same notice\n- the answer stays, and the button stays off, until that check is over"
+  },
+  {
+   "id": "website-chrome-has-approved-2-8-0",
+   "title": "Website: Chrome has approved 2.8.0",
+   "labels": [
+    "documentation",
+    "area: website"
+   ],
+   "milestone": "2.9.0",
+   "body": "The Chrome Web Store has 2.8.0 since 2 January 2027. The website and the roadmap still say 2.7.0."
   }
  ]
 }
