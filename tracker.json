@@ -197,6 +197,10 @@
   "2.8.0": {
    "state": "open",
    "description": "Fab in the EU, and small things in the popup"
+  },
+  "2.9.0": {
+   "state": "open",
+   "description": "Epic's age check no longer holds up other games, and a choice of Fab licence. Needs real claims on both."
   }
  },
  "issues": [
