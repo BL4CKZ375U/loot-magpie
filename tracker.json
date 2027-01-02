@@ -1992,6 +1992,15 @@
     "area: website"
    ],
    "body": "Together After Dark was listed as free on 2 January although its sale was over. Epic's 100%-off sales come from GamerPower there, which gives the last day but no time.\n\n- Epic's own answer, read in a real browser, comes first: exact end times and Epic's own links. It's kept in site/epic-sales.json.\n- A sale only GamerPower knows is listed up to the day before its last one.\n- The page hides a game the moment its time is up, and the list is made eight times a day instead of four."
+  },
+  {
+   "id": "website-search-filters-reviews-add-ons-and-recently-ended-ga",
+   "title": "Website: search, filters, reviews, add-ons and recently ended games on the free-games page",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "body": "Compared with the free-games page of another claimer on 2 January. Ideas only, no code or text copied.\n\nIt has and ours lacks: search, sorting, filters, Steam's review scores, genres, free add-ons, Epic's phone games, and a list of what ended recently.\n\nOurs also gets what it lacks: times in the visitor's own time zone with a countdown, and a mark for games already claimed (kept only in the visitor's browser).\n\nLinks to other websites open in a new tab, on every page."
   }
  ]
 }
