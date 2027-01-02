@@ -31,6 +31,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Makes the games' pictures smaller; without it they are published as they are.
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends imagemagick
+        continue-on-error: true
+        timeout-minutes: 3
       - run: node tools/free-games.mjs
         env:
           EGDATA_API_KEY: ${{ secrets.EGDATA_API_KEY }} # optional; see tools/free-games.mjs
