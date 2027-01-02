@@ -1883,6 +1883,16 @@
     "store: fab"
    ],
    "body": "The extension takes the Personal licence. Some assets are also free under the Professional one. A choice in the Fab options."
+  },
+  {
+   "id": "another-account-check-its-games-afresh-and-keep-the-history",
+   "title": "Another account: check its games afresh, and keep the history",
+   "labels": [
+    "enhancement",
+    "area: settings"
+   ],
+   "milestone": "2.8.0",
+   "body": "What was claimed is remembered per game, not per account. After signing in to a store with another account, its games show as done and are never claimed. A button per store should start afresh there without losing the history."
   }
  ]
 }
