@@ -9,6 +9,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Changed
 - Website: [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/) shows each game with its picture, normal price and end date, lists Epic's 100%-off games too, and has a button on the home page. ([#166](https://github.com/BL4CKZ375U/loot-magpie/issues/166))
+- Website: the list is made eight times a day. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
+
+### Fixed
+- Website: a free Epic game stayed on the list after its sale was over. Epic's own end times are used now, and a game leaves the page the moment its time is up. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
 
 ## [2.8.0-rc.4] — 2027-01-02
 

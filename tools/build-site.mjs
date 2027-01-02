@@ -144,7 +144,7 @@ function freeGames() {
   const PICTURES = path.join(ROOT, '.free-games-img');
   const day = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' });
   // GamerPower gives a day, not a time.
-  const end = (g) => (/T23:59:00/.test(g.until) ? day(g.until) : when(g.until));
+  const end = (g) => (g.via ? `about ${day(g.until)}` : /T23:59:00/.test(g.until) ? day(g.until) : when(g.until));
   const picture = (g, name) => {
     if (!/^[0-9a-f]{16}\.\w+$/.test(g.picture || '') || !fs.existsSync(path.join(PICTURES, g.picture))) return `<span class="noart">${name}</span>`;
     fs.mkdirSync(path.join(OUT, 'free-games', 'img'), { recursive: true });
@@ -180,7 +180,8 @@ ${feed.map((g) => `<item><title>${esc(g.title)} (${esc(g.store)})</title><link>$
     '@type': 'ItemList',
     name: 'Free PC games right now',
     itemListElement: now_.slice(0, 30).map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title.replace(/</g, ''), url: g.url.replace(/</g, '%3C') })),
-  }]));
+  }]).replace('</body>', '  <script src="../ended.js" defer></script>\n</body>'));
+  fs.copyFileSync(path.join(ROOT, 'site', 'ended.js'), path.join(OUT, 'ended.js'));
   return list.updated.slice(0, 10);
 }
 const listDate = freeGames();

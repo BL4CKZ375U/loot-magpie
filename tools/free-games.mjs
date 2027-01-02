@@ -33,11 +33,20 @@ const plain = (title) => String(title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,
 
 /**
  * Epic's own 100%-off sales. Its store search, where the extension finds them, asks a server for a
- * browser check, so here they come from GamerPower's feed. It knows a game's price, too.
- * @param {any[]} feed GamerPower's answer. @param {any[]} items What Epic itself listed.
+ * browser check. So Epic's answer is read in a real browser now and then and kept in
+ * site/epic-sales.json, with exact end times. GamerPower's feed adds sales that started later. It
+ * only tells the last day, so those leave the list when that day begins: better gone a few hours
+ * early than listed after the end. What it had listed before Epic was read, and Epic hadn't, is over.
+ * @param {any[]} feed GamerPower's answer. @param {any[]} items What Epic's weekly list has.
+ * @param {{ at: string, games: any[] }} [seen] site/epic-sales.json
  */
-export function epicSales(feed, items) {
-  const sales = [];
+export function epicSales(feed, items, seen = { at: '1970-01-01T00:00:00Z', games: [] }) {
+  const sales = seen.games
+    .filter((g) => !items.some((i) => plain(i.title) === plain(g.title)))
+    .map((g) => ({
+      key: `epic:${g.slug}`, store: 'epic', title: g.title, url: `https://store.epicgames.com/en-US/p/${g.slug}`, status: 'available',
+      endDate: g.until, worth: g.worth, kind: 'sale', image: `${g.image}?w=360&h=203&resize=1&quality=medium`, description: g.about,
+    }));
   for (const g of feed) {
     if (!/epic games store/i.test(g?.platforms || '') || /android|\bios\b/i.test(g.platforms) || !/^game$/i.test(g.type || '')) continue;
     if (g.status && !/active/i.test(g.status)) continue;
@@ -50,7 +59,9 @@ export function epicSales(feed, items) {
       same.worth ||= worth;
       continue;
     }
-    const end = Date.parse(`${String(g.end_date).replace(' ', 'T')}Z`);
+    if (seen.games.some((s) => plain(s.title) === plain(title))) continue;
+    if (Date.parse(`${String(g.published_date).replace(' ', 'T')}Z`) <= Date.parse(seen.at)) continue;
+    const end = Date.parse(`${String(g.end_date).slice(0, 10)}T00:00:00Z`);
     sales.push({ key: `epic:gamerpower-${g.id}`, store: 'epic', title, url, status: 'available', endDate: Number.isNaN(end) ? null : new Date(end).toISOString(), worth, kind: 'sale', image: g.thumbnail, via: 'gamerpower' });
   }
   return sales;
@@ -132,8 +143,9 @@ async function main() {
       let kept = [];
       if (store === 'epic') {
         const list = await feed;
-        if (list) items.push(...epicSales(list, items));
-        else kept = leftOver(before).filter((g) => g.via);
+        const seen = JSON.parse(fs.readFileSync(new URL('../site/epic-sales.json', import.meta.url), 'utf8'));
+        items.push(...epicSales(list || [], items, seen));
+        if (!list) kept = leftOver(before).filter((g) => g.via);
       }
       stores[store] = { at: new Date().toISOString(), games: [...entries(items, before?.games), ...kept] };
     } catch (e) {

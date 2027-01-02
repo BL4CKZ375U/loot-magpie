@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
   assert.equal(list[1].from, '2027-01-07T16:00:00.000Z');
 
   // Epic's 100%-off sales, as GamerPower's feed gives them.
-  const gp = (id, title, more) => ({ id, title, type: 'Game', status: 'Active', worth: '$4.99', platforms: 'PC, Epic Games Store', end_date: '2027-01-09 23:59:00', thumbnail: 'https://www.gamerpower.com/a.jpg', open_giveaway_url: `https://www.gamerpower.com/open/${id}`, ...more });
+  const gp = (id, title, more) => ({ id, title, type: 'Game', status: 'Active', worth: '$4.99', platforms: 'PC, Epic Games Store', end_date: '2027-01-09 23:59:00', published_date: '2027-01-02 09:00:00', thumbnail: 'https://www.gamerpower.com/a.jpg', open_giveaway_url: `https://www.gamerpower.com/open/${id}`, ...more });
   const weekly = [item('big-heist', { title: 'BIG HEIST 3', kind: 'weekly' })];
   const sales = epicSales([
     gp(1, 'Big Heist 3 (Epic Games) Giveaway', { worth: '$29.99' }),
@@ -30,8 +30,15 @@ const assert = require('node:assert/strict');
     gp(6, 'Bad Link (Epic Games) Giveaway', { open_giveaway_url: 'javascript:alert(1)' }),
     gp(7, 'No End (Epic Games) Giveaway', { end_date: 'N/A', worth: 'N/A' }),
   ], weekly);
-  assert.deepEqual(sales.map((g) => [g.title, g.worth || null, g.endDate]), [['Small Sale', 4.99, '2027-01-09T23:59:00.000Z'], ['No End', null, null]]);
+  assert.deepEqual(sales.map((g) => [g.title, g.worth || null, g.endDate]), [['Small Sale', 4.99, '2027-01-09T00:00:00.000Z'], ['No End', null, null]]);
   assert.equal(weekly[0].worth, 29.99, 'the weekly game is not listed twice, and gets its price');
+  // Epic's own answer comes first: exact times, and a game it no longer listed is over.
+  const seen = { at: '2027-01-02T10:00:00Z', games: [{ title: 'Small Sale', slug: 'small-sale-1', worth: 4.99, until: '2027-01-09T01:28:00.000Z', image: 'https://cdn1.epicgames.com/a.jpg', about: 'x' }] };
+  const both = epicSales([gp(2, 'SMALL sale (Epic Games) Giveaway'), gp(8, 'Over Already (Epic Games) Giveaway'), gp(9, 'Brand New (Epic Games) Giveaway', { published_date: '2027-01-02 11:00:00' })], [], seen);
+  assert.deepEqual(both.map((g) => [g.title, g.endDate]), [['Small Sale', '2027-01-09T01:28:00.000Z'], ['Brand New', '2027-01-09T00:00:00.000Z']]);
+  assert.equal(both[0].url, 'https://store.epicgames.com/en-US/p/small-sale-1');
+  assert.deepEqual(entries([{ ...both[1], endDate: '2027-01-02T00:00:00.000Z' }], [], now), [], 'on its last day a sale without a time is gone');
+
   const shown = entries([...weekly, ...sales], [], now);
   assert.deepEqual(shown.map((g) => g.kind), ['Free this week', '100% off', '100% off']);
   assert.equal(shown[1].image, 'https://www.gamerpower.com/a.jpg');

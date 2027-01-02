@@ -1,4 +1,4 @@
-# Publishes the website to GitHub Pages, and four times a day again for its list of free games:
+# Publishes the website to GitHub Pages, and eight times a day again for its list of free games:
 # https://bl4ckz375u.github.io/loot-magpie/
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions" (needs a public repo).
 name: Pages
@@ -9,7 +9,7 @@ on:
     paths: ['site/**', 'PRIVACY.md', 'CHANGELOG.md', 'docs/store/**', 'docs/brand/**', 'src/icons/**', 'tools/build-site.mjs', 'tools/free-games.mjs', 'src/shared/constants.js', '.github/workflows/pages.yml']
   schedule:
     # A few minutes after the hours at which Epic's games change (16:00 UTC, 15:00 in summer).
-    - cron: '12 4,10,16,22 * * *'
+    - cron: '12 1,4,7,10,13,16,19,22 * * *'
   workflow_dispatch:
 
 permissions:
