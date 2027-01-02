@@ -1784,6 +1784,16 @@
    ],
    "milestone": "2.8.0",
    "body": "The CI run of baa17d5 took 23.5 minutes, and CI and the release build both stop at 30. Every new scenario brings them closer, and a release that runs out of time isn't published.\n\n**Done when**\n- the scenarios are split over several jobs that run at the same time, in CI and in the release\n- every scenario still runs each time, and a test checks that none is left out\n- the release still needs all parts to pass"
+  },
+  {
+   "id": "a-game-that-comes-back-as-a-free-game-stays-skipped",
+   "title": "A game that comes back as a free game stays skipped",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.8.0",
+   "body": "Once a claim ended with \"not free\" or \"unavailable\", the game was never tried again by itself, also when the store gave it away again months later (only itch.io and STOVE noticed a new sale). Found by comparing with other tools. A new giveaway, or enough time, should start afresh."
   }
  ]
 }
