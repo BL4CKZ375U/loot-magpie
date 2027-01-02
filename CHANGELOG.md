@@ -10,6 +10,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Changed
 - Store screenshots in 13 languages, and the website's popup pictures, show the popup's new design. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
 
+### Fixed
+- Settings: the notice with **Allow all** stays in sight while you scroll. Since 2.8.0 it scrolled away, so after switching on a store further down you didn't see it. ([#174](https://github.com/BL4CKZ375U/loot-magpie/issues/174))
+
 ## [2.8.0] — 2027-01-02
 
 ### Added

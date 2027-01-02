@@ -60,6 +60,9 @@ const check = (name, ok, detail = '') => {
   const banner = page.locator('#banners .banner', { hasText: 'need access' });
   const text = (await banner.textContent().catch(() => '')) || '';
   check('One box lists all three stores', /GOG, IndieGala and Fab need access/.test(text), text.trim());
+  await page.locator('main').evaluate((m) => { m.scrollTop = m.scrollHeight; });
+  const seen = () => page.locator('#banners .access button').evaluate((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; });
+  check('"Allow all" stays in sight at the end of Settings', await seen());
   check('Only one "Allow" box in the popup', (await page.locator('button', { hasText: /^Allow( all)?$/ }).count()) === 1);
   const heads = await page.locator('#settingsRoot h2').allTextContents();
   check('Settings order: Schedule, Notifications, Filters, Stores, Data', heads.join() === 'Schedule,Notifications,Filters,Stores,Data', heads.join());

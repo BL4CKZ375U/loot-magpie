@@ -95,6 +95,12 @@ main { flex: 1; overflow-y: auto; }
 #banners:empty { display: none; }
 /* In the part that scrolls: notices must not take the list's room for good. */
 #banners { padding: 10px 12px 0; display: grid; gap: 8px; }
+/* In Settings, the notice about access stays in sight: switching on a store further down is what
+   brings it up. The others scroll away with the list. */
+main:has(#tab-settings:not([hidden])) #banners { display: contents; }
+main:has(#tab-settings:not([hidden])) #banners > * { margin: 10px 12px 0; }
+main:has(#tab-settings:not([hidden])) #banners > .access { position: sticky; top: 8px; z-index: 5; box-shadow: 0 -10px 0 2px var(--bg), 0 6px 14px #0003; }
+main:has(#tab-settings:not([hidden])):has(#banners > .access) { scroll-padding-top: 84px; } /* the keyboard's place isn't under it */
 .banner {
   display: flex;
   align-items: center;
