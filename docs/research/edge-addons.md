@@ -4,6 +4,15 @@ Researched on **24 December 2026** from Microsoft's public documentation, withou
 
 **Recommendation: do it.** It's free, an individual account is enough, and the Chrome zip should work as it is. The two costs are a listing text for every one of our 13 languages, and an API key that expires every 72 days.
 
+## Where it stands (2 January 2027)
+
+The account is registered and the listing is filled in as a draft with the 2.7.0 package, not submitted. Microsoft's check accepted the package. Learned on the way:
+
+- All 13 languages are found by themselves; each needs its description and a logo. The logo and the two tiles can be copied to all languages.
+- Screenshots must be **PNG**, so the JPG ones in `docs/store/<language>/` were converted.
+- The category list has no games category: Entertainment it is.
+- The privacy page wants three statements certified, which only the owner does. The notes for certification come after **Publish**.
+
 ## What the owner does once
 
 1. **Get an account.** Sign in to [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login) with a personal Microsoft account. A personal GitHub account also works (**Sign-in options → Sign in with GitHub**); Microsoft then creates a Microsoft account linked to it. Work or school accounts don't. [1][2]

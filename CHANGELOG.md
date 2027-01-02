@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Added
+- Docs: what it would take to run in Safari, and how the Edge listing was filled in. ([#162](https://github.com/BL4CKZ375U/loot-magpie/issues/162), [#135](https://github.com/BL4CKZ375U/loot-magpie/issues/135))
+
 ## [2.8.0-rc.2] — 2027-01-02
 
 ### Added

@@ -65,7 +65,8 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [x] GitHub automation: an alert issue when several problem reports name the same problem, and hiding scam "download this fix" comments
 - [x] A gentle "rate us" prompt after several successful claims (2.1.0; in Edge off until `REVIEW_URLS` in `src/shared/constants.js` has its link)
 - [ ] A way to run it on a server (Docker): researched, the prototype was never run; decide after a trial at home ([research](research/server-mode.md))
-- [ ] Publishing on Edge Add-ons: the steps and a draft release job are ready ([research](research/edge-addons.md)); needs a Partner Center account and native checks of the listing translations
+- [ ] Publishing on Edge Add-ons: the listing is filled in as a draft and the release step is ready ([research](research/edge-addons.md)); the owner submits it
+- [ ] Safari on Mac, iPhone and iPad: possible in part ([research](research/safari.md), [#162](https://github.com/BL4CKZ375U/loot-magpie/issues/162))
 
 ## Testing
 
