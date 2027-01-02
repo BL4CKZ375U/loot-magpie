@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Changed
+- Store screenshots in 13 languages, and the website's popup pictures, show the popup's new design. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
+
 ## [2.8.0] — 2027-01-02
 
 ### Added
