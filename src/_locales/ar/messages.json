@@ -606,7 +606,7 @@
     "message": "عند ظهور ألعاب مجانية جديدة"
   },
   "notifyNewHint": {
-    "message": "مفيد عند إيقاف الاستلام التلقائي، ولقسم «متاجر أخرى»"
+    "message": "مفيد عند إيقاف الاستلام التلقائي، ولقسم «متاجر أخرى». ويذكّرك أيضًا مرة واحدة قبل يوم من انتهاء مجانية اللعبة"
   },
   "notifyAlways": {
     "message": "تصلك دائمًا إشعارات تسجيل الدخول والتحقق الأمني والرموز"
@@ -904,5 +904,116 @@
   },
   "noteCodeOnPage": {
     "message": "تم الاستلام. يمكنك رؤية الرمز في صفحة العرض."
+  },
+  "totalWorth": {
+    "message": "تساوي نحو $1 (السعر معروف في $2 من أصل $3 لعبة)"
+  },
+  "nothingFree": {
+    "message": "لا شيء مجاني حاليًا: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "في Steam تُحتسب فقط الألعاب المدفوعة المخفّضة 100%، وليس الألعاب المجانية دائمًا"
+  },
+  "steamRefused": {
+    "message": "يرفض Steam عمليات التحقق حاليًا. المحاولة التالية: $1"
+  },
+  "stateRefused": {
+    "message": "رُفض آخر تحقق"
+  },
+  "optEpicAddons": {
+    "message": "استلام الإضافات أيضًا"
+  },
+  "optEpicAddonsHint": {
+    "message": "فقط الإضافات المدفوعة عادةً. يحتاج معظمها إلى اللعبة الأساسية في مكتبتك"
+  },
+  "optEpicAccount": {
+    "message": "استخدام الحساب الذي يتذكره Epic"
+  },
+  "optEpicAccountHint": {
+    "message": "إذا سجّل Epic خروجك لكنه ما زال يعرض حسابك، فستنقر الإضافة عليه. لا تُدخل كلمة مرور أبدًا، وقد يعرض Epic فحوصات أمان أكثر"
+  },
+  "endingGames_zero": {
+    "message": "لا توجد ألعاب تنتهي مجانيتها قريبًا"
+  },
+  "endingGames_one": {
+    "message": "لعبة واحدة تنتهي مجانيتها قريبًا"
+  },
+  "endingGames_two": {
+    "message": "لعبتان تنتهي مجانيتهما قريبًا"
+  },
+  "endingGames_few": {
+    "message": "$1 ألعاب تنتهي مجانيتها قريبًا"
+  },
+  "endingGames_many": {
+    "message": "$1 لعبة تنتهي مجانيتها قريبًا"
+  },
+  "endingGames_other": {
+    "message": "$1 لعبة تنتهي مجانيتها قريبًا"
+  },
+  "skipTag": {
+    "message": "تم التخطي: $1"
+  },
+  "optSkipTags": {
+    "message": "تخطّي الألعاب ذات وسوم Steam هذه"
+  },
+  "whyUnreachable": {
+    "message": "تعذّر الوصول إلى $1 في آخر تحقق. ربما الموقع معطّل أو كنت غير متصل."
+  },
+  "whySecurity": {
+    "message": "طلب $1 فحصًا أمنيًا. افتح موقعه مرة واحدة ثم أعد المحاولة."
+  },
+  "whyUnknown": {
+    "message": "أعطى $1 ردًا لا تعرفه الإضافة. إذا استمر ذلك فأبلغ عنه."
+  },
+  "secRegion": {
+    "message": "غير متاحة للبيع في منطقتك"
+  },
+  "otherAccount": {
+    "message": "غيّرت الحساب"
+  },
+  "otherAccountHint": {
+    "message": "هل تستخدم حسابًا آخر هناك الآن؟ عندها يُعاد فحص كل لعبة. ويبقى سجلّك."
+  },
+  "tagHorror": {
+    "message": "Horror"
+  },
+  "tagGore": {
+    "message": "Gore"
+  },
+  "tagViolent": {
+    "message": "Violent"
+  },
+  "tagNudity": {
+    "message": "Nudity"
+  },
+  "tagSexual": {
+    "message": "Sexual Content"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Visual Novel"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "Massively Multiplayer"
+  },
+  "tagCasual": {
+    "message": "Casual"
+  },
+  "tagSimulation": {
+    "message": "Simulation"
+  },
+  "tagPuzzle": {
+    "message": "Puzzle"
+  },
+  "tagRacing": {
+    "message": "Racing"
+  },
+  "tagSports": {
+    "message": "Sports"
   }
 }

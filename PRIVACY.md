@@ -28,7 +28,7 @@ Every other background request is made **without cookies** (`credentials: 'omit'
 1. **Content-Security-Policy network lock.** The manifest's CSP has `connect-src` set to the store sites and the GamerPower giveaway list (used only if you switch on *Other stores*). The browser itself refuses any request from the popup or background to another host, so the extension *cannot* send data to an analytics service, a server or an attacker. Adding such a host would mean changing `tools/build.mjs`, where it would be visible in review.
 2. **Request allowlist in code.** Every background request goes through one function that refuses any non-https URL or any host outside that same list. Cookies are only included where a store requires them to read your own library.
 3. **Same-origin page requests.** The page scripts can only make requests to the same store page they run on. A request to any other origin is refused before it's sent. This means a page's cookies or CSRF tokens can't be carried to another site.
-4. **Scripts only in its own tabs.** There are no static content scripts. Store scripts are injected only into tabs the extension opened for a claim (or, for Epic, to check a claimed game's page right after the claim, and for IndieGala's wheel, if you switch it on). Your own browsing on the stores is never scripted, read or recorded.
+4. **Scripts only in its own tabs.** There are no static content scripts. Store scripts are injected only into tabs the extension opened for a claim (or, for Epic, to check a claimed game's page right after the claim, and for IndieGala's wheel, if you switch it on). When Steam's sign-in has lapsed, the extension opens one Steam game page for a few seconds, at most once a day, because that renews it; no script runs in that tab. Your own browsing on the stores is never scripted, read or recorded.
 5. **Locked-down messaging.** Websites and other extensions can't message it: it registers no external message or connection listener, so anything they send is dropped. Within the extension, only the popup can change settings, start runs or reset data. A page script can only talk about its own claim tab, and only from that store's own pages. Embedded third-party frames are ignored.
 6. **No untrusted links are opened or scripted.**
    * Game links from feeds and store pages are checked: a claim tab only ever opens an https page on that store's own domain.
@@ -55,8 +55,10 @@ To claim a game, the page script in the claim tab reads what a normal click woul
 * **IndieGala:** the CSRF token, from the page's own form or the `csrftoken` cookie, sent only to `indiegala.com` in the page's own "add to library" request. The daily wheel (off unless you switch it on) opens IndieGala's showcase page in a tab of its own and clicks the wheel's button; the script reads only whether you're logged in, whether the wheel is ready, and the prize's name.
 * **Prime Gaming:** game codes shown after claiming. They're saved only to local storage, shown in the popup, and (if you enable it) typed into GOG's redeem page.
 
+* **Epic, only if you switch on *Use the account Epic remembers*** (off at first): when a claim finds you signed out, the script opens Epic's own sign-in page in that claim tab and clicks the one account Epic offers there. It looks only at whether there's exactly one, and doesn't read, save or log its name. It never types anything and never touches a password or a security check; with no account or several, it does nothing.
+
 These values never leave the store they came from.
 
 ## Reporting a security problem
 
-Please open a GitHub issue without exploit details, or contact the repository owner privately. Don't include cookies, codes or account details in reports. **Copy diagnostics** already leaves them out.
+See [SECURITY.md](SECURITY.md). Don't include cookies, codes or account details in reports. **Copy diagnostics** already leaves them out.

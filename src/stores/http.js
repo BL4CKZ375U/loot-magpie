@@ -16,12 +16,23 @@ export const decode = (s = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** fetch, with the store's name in the error when nothing answers (offline, an outage, a time-out). */
+async function reach(url, init) {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    const err = /** @type {FgcRequestError} */ (new Error(`${new URL(url).host} could not be reached (${e.name === 'TimeoutError' ? 'no answer in time' : 'no connection'})`));
+    err.unreachable = true;
+    throw err;
+  }
+}
+
 // Every request goes to a store host over https, and carries no cookies unless the
 // caller asks for them (only to read the signed-in user's own library on that store).
 /** @param {string} url @param {RequestInit & { withCookies?: boolean }} [opts] */
 export async function request(url, { withCookies = false, ...init } = {}) {
   if (!isStoreUrl(url)) throw new Error(`Blocked a request outside the store sites: ${String(url).slice(0, 80)}`);
-  const res = await fetch(url, {
+  const res = await reach(url, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
     referrerPolicy: 'no-referrer',
     ...init,
@@ -37,6 +48,7 @@ export async function request(url, { withCookies = false, ...init } = {}) {
       challenged ? `${host} asked for a browser security check (Cloudflare); skipped this time` : `${host} answered HTTP ${res.status}`
     ));
     err.status = res.status;
+    err.unreachable = res.status >= 500;
     err.challenged = challenged;
     throw err;
   }

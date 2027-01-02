@@ -47,5 +47,22 @@ For each store, click **Claim now** on one game:
 - [ ] **Schedule:** set "Once a day at…" to the next hour and leave the browser open. The check runs on time.
 - [ ] **Restart:** restart the browser with "Also check when the browser starts" on. A check runs about a minute later.
 
+## For 2.8.0
+
+What changed since 2.7.0 and hasn't been seen on the real stores yet. The first two decide whether it can be released (`npm run release-proof`); the rest can follow.
+
+- [ ] **Epic:** claim a free game with an account that doesn't own it. The log ends with "checked: in your library".
+- [ ] **Fab:** claim a free asset, signed in on fab.com itself. Best with Fab set to another language, and from the EU, where it asks about the 14-day right of withdrawal.
+- [ ] **Notification:** minimize the browser, click a "claimed" notification. The window comes back with the popup open at **Claimed**.
+- [ ] **Several accounts:** switch the account in a store, click **I switched accounts** in Settings. Its games are claimed again and the history keeps the old ones.
+- [ ] **Epic signs you out:** with **Use the account Epic remembers** on, a claim while signed out clicks the account and goes on. Epic may show a security check first.
+- [ ] **Epic add-ons:** with the option on, an add-on at 100% off is listed with its own page, and claimed when you own its game.
+- [ ] **Steam, a day after the last visit:** games you own show as owned, not as free.
+- [ ] **No internet:** disconnect, **Check now**, connect again. The popup says the store couldn't be reached, and checks it again after 15 minutes.
+
+### Epic in another language
+
+`node tools/build.mjs --epic-lang ar-AR` makes a test build in `dist-lang/` whose claim tabs open Epic in that language (any language Epic has, such as `th` or `zh-CN`). Load it by hand, claim one game and send the diagnostics. It says "test only" in its version, and its claims don't count as proof for a release.
+
 ## 4. Report
 Open **Claimed → Activity log → Copy diagnostics** and paste it into the release issue together with the ticked checklist. The report has no cookies, account details or codes.

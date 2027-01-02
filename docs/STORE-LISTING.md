@@ -62,6 +62,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 > • The giveaway on GOG's homepage.
 > • Freebies on IndieGala.
 > • Paid games that itch.io creators make free for a while.
+> • Paid games that STOVE makes free for a while.
 > • Games included with Prime Gaming, if you're a Prime member.
 > • Free Unreal Engine assets on Fab.
 > • Giveaways on some other stores, listed for you to claim yourself.
@@ -69,7 +70,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 > **How it works**
 > • Checks on a schedule you choose (every few hours, daily, at browser start, or only when you click).
 > • Lists the free games first, and asks whether you want them claimed automatically.
-> • Claims one game at a time in a background tab, with pauses between claims so stores don't flag your account.
+> • Claims one game at a time in a background tab, with pauses between claims, which avoids most security checks.
 > • Asks for you only when needed: a login, a security check, or a licence agreement you haven't accepted.
 > • Never confirms a checkout that asks for money.
 > • Claimed games move to a Done list, and a searchable history keeps every claim. Export it as CSV.
@@ -86,7 +87,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 
 Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md), [Italian](store-listing/it.md), [Polish](store-listing/pl.md), [Russian](store-listing/ru.md), [Turkish](store-listing/tr.md), [Korean](store-listing/ko.md), [Simplified Chinese](store-listing/zh_CN.md), [Arabic](store-listing/ar.md). From 2.1.0 on, the popup and notifications are in all 13 languages too.
 
-**These texts describe 2.1.0** (itch.io): don't use them for a 2.0.x release.
+Changed on 2 January 2027 in every language: STOVE is in the list, and the line about pauses no longer promises what stores will do. Paste them again with the next release.
 
 ## Category
 

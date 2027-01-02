@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • GOG 首页的赠送游戏。
 > • IndieGala 上的免费游戏。
 > • itch.io 创作者限时免费的付费游戏。
+> • STOVE 限时免费的付费游戏。
 > • 如果你是 Prime 会员，还有 Prime Gaming 包含的游戏。
 > • Fab 上的免费 Unreal Engine 资源。
 > • 其他一些商店的赠送活动：会列出来，由你自行领取。
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **工作方式**
 > • 按你选择的时间检查（每隔几小时、每天、浏览器启动时，或仅在你点击时）。
 > • 先列出免费游戏，再询问是否要自动领取。
-> • 在后台标签页中一次领取一个游戏，并留有间隔，以免商店将你的帐户标记为可疑。
+> • 在后台标签页中一次领取一个游戏，并留有间隔，可避免大多数安全验证。
 > • 仅在必要时才需要你操作：登录、安全验证，或你尚未接受的许可协议。
 > • 绝不会确认需要付款的订单。
 > • 已领取的游戏会移入完成列表，可搜索的历史记录会保存每一次领取，并可导出为 CSV。

@@ -635,7 +635,7 @@
     "message": "When new free games appear"
   },
   "notifyNewHint": {
-    "message": "Handy when claiming automatically is off, and for Other stores"
+    "message": "Handy when claiming automatically is off, and for Other stores. Also reminds you once, a day before a game stops being free"
   },
   "notifyAlways": {
     "message": "Logins, security checks and codes are always notified"
@@ -933,5 +933,137 @@
   },
   "noteCodeOnPage": {
     "message": "Claimed. Open the offer page to see the code."
+  },
+  "totalWorth": {
+    "message": "Worth about $1 ($2 of $3 games have a known price)",
+    "description": "Claimed tab. $1: a sum such as $240; $2: games with a known price; $3: all claimed games"
+  },
+  "nothingFree": {
+    "message": "Nothing free right now: $1",
+    "description": "Under the list of games. $1: store names"
+  },
+  "nothingFreeSteam": {
+    "message": "On Steam, only paid games at 100% off count, not games that are always free",
+    "description": "Hint on the line above, when Steam is in it"
+  },
+  "steamRefused": {
+    "message": "Steam is turning down checks for now. Next try: $1",
+    "description": "Under the list of games. $1: a time"
+  },
+  "stateRefused": {
+    "message": "Refused the last check",
+    "description": "In Settings, next to a store"
+  },
+  "optEpicAddons": {
+    "message": "Also claim add-ons",
+    "description": "Setting"
+  },
+  "optEpicAddonsHint": {
+    "message": "Only add-ons that normally cost money. Most need the base game in your library",
+    "description": "Setting, second line"
+  },
+  "optEpicAccount": {
+    "message": "Use the account Epic remembers",
+    "description": "Setting"
+  },
+  "optEpicAccountHint": {
+    "message": "When Epic signed you out but still offers your account, the extension clicks it. It never enters a password, and Epic may show more security checks",
+    "description": "Setting, second line"
+  },
+  "endingGames_one": {
+    "message": "$1 game stops being free soon",
+    "description": "Notification title, for games within their last free day"
+  },
+  "endingGames_other": {
+    "message": "$1 games stop being free soon",
+    "description": "Notification title, for games within their last free day"
+  },
+  "skipTag": {
+    "message": "Skipped: $1",
+    "description": "In the popup"
+  },
+  "optSkipTags": {
+    "message": "Skip games with these Steam tags",
+    "description": "In the popup"
+  },
+  "whyUnreachable": {
+    "message": "Couldn't reach $1 at the last check. It may be down, or you were offline.",
+    "description": "In the popup"
+  },
+  "whySecurity": {
+    "message": "$1 asked for a security check. Open its site once, then try again.",
+    "description": "In the popup"
+  },
+  "whyUnknown": {
+    "message": "$1 gave an answer the extension doesn't know. If that stays so, report it.",
+    "description": "In the popup"
+  },
+  "secRegion": {
+    "message": "Not sold in your region",
+    "description": "In the popup"
+  },
+  "otherAccount": {
+    "message": "I switched accounts",
+    "description": "In the popup"
+  },
+  "otherAccountHint": {
+    "message": "Uses another account there now? Then every game is checked again. Your history stays.",
+    "description": "In the popup"
+  },
+  "tagHorror": {
+    "message": "Horror",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagGore": {
+    "message": "Gore",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagViolent": {
+    "message": "Violent",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagNudity": {
+    "message": "Nudity",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagSexual": {
+    "message": "Sexual Content",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagAnime": {
+    "message": "Anime",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagVisualNovel": {
+    "message": "Visual Novel",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagVr": {
+    "message": "VR",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagMmo": {
+    "message": "Massively Multiplayer",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagCasual": {
+    "message": "Casual",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagSimulation": {
+    "message": "Simulation",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagPuzzle": {
+    "message": "Puzzle",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagRacing": {
+    "message": "Racing",
+    "description": "A tag on Steam, in Steam's own words"
+  },
+  "tagSports": {
+    "message": "Sports",
+    "description": "A tag on Steam, in Steam's own words"
   }
 }

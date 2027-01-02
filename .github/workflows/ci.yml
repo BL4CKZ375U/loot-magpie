@@ -10,39 +10,5 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # the update test builds the last released version from history
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dev tools
-        run: npm ci
-
-      - name: Build (also checks the changelog has an entry for this version)
-        run: npm run build
-
-      - name: ESLint
-        run: npm run lint
-
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Firefox add-on lint
-        run: npm run lint:firefox
-
-      - name: Install Chromium for the tests
-        run: npx playwright install --with-deps chromium
-
-      - name: Tests (mocked stores + security checks)
-        # Two browsers at a time: with three, Chromium crashed now and then on GitHub's machines.
-        env:
-          FGC_TEST_JOBS: 2
-        run: npm test
+  checks:
+    uses: ./.github/workflows/checks.yml

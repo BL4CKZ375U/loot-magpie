@@ -558,7 +558,7 @@
     "message": "Yeni ücretsiz oyunlar çıktığında"
   },
   "notifyNewHint": {
-    "message": "Otomatik alma kapalıyken ve “Diğer mağazalar” için kullanışlıdır"
+    "message": "Otomatik alma kapalıyken ve “Diğer mağazalar” için kullanışlıdır. Ayrıca bir oyun ücretsiz olmaktan çıkmadan bir gün önce bir kez hatırlatır"
   },
   "notifyAlways": {
     "message": "Giriş, güvenlik doğrulaması ve kodlar her zaman bildirilir"
@@ -832,5 +832,104 @@
   },
   "noteCodeOnPage": {
     "message": "Alındı. Kodu görmek için teklif sayfasını açın."
+  },
+  "totalWorth": {
+    "message": "Yaklaşık $1 değerinde ($3 oyundan $2 tanesinin fiyatı biliniyor)"
+  },
+  "nothingFree": {
+    "message": "Şu anda ücretsiz bir şey yok: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Steam'de yalnızca %100 indirimli ücretli oyunlar sayılır, her zaman ücretsiz olanlar değil"
+  },
+  "steamRefused": {
+    "message": "Steam şimdilik kontrolleri reddediyor. Sonraki deneme: $1"
+  },
+  "stateRefused": {
+    "message": "Son kontrolü reddetti"
+  },
+  "optEpicAddons": {
+    "message": "Eklentileri de al"
+  },
+  "optEpicAddonsHint": {
+    "message": "Yalnızca normalde ücretli olanlar. Çoğu için temel oyunun kütüphanende olması gerekir"
+  },
+  "optEpicAccount": {
+    "message": "Epic'in hatırladığı hesabı kullan"
+  },
+  "optEpicAccountHint": {
+    "message": "Epic oturumunu kapattığında hesabını hâlâ öneriyorsa uzantı ona tıklar. Asla şifre girmez ve Epic daha fazla güvenlik kontrolü gösterebilir"
+  },
+  "endingGames_one": {
+    "message": "$1 oyun yakında ücretsiz olmaktan çıkıyor"
+  },
+  "endingGames_other": {
+    "message": "$1 oyun yakında ücretsiz olmaktan çıkıyor"
+  },
+  "skipTag": {
+    "message": "Atlandı: $1"
+  },
+  "optSkipTags": {
+    "message": "Bu Steam etiketlerine sahip oyunları atla"
+  },
+  "whyUnreachable": {
+    "message": "Son kontrolde $1 sitesine ulaşılamadı. Site çalışmıyor olabilir ya da çevrimdışıydın."
+  },
+  "whySecurity": {
+    "message": "$1 güvenlik kontrolü istedi. Sitesini bir kez aç, sonra yeniden dene."
+  },
+  "whyUnknown": {
+    "message": "$1 uzantının bilmediği bir yanıt verdi. Böyle devam ederse bildir."
+  },
+  "secRegion": {
+    "message": "Bölgende satılmıyor"
+  },
+  "otherAccount": {
+    "message": "Hesap değiştirdim"
+  },
+  "otherAccountHint": {
+    "message": "Orada artık başka bir hesap mı kullanıyorsun? O zaman her oyun yeniden kontrol edilir. Geçmişin kalır."
+  },
+  "tagHorror": {
+    "message": "Korku"
+  },
+  "tagGore": {
+    "message": "Vahşet"
+  },
+  "tagViolent": {
+    "message": "Şiddet"
+  },
+  "tagNudity": {
+    "message": "Çıplaklık"
+  },
+  "tagSexual": {
+    "message": "Cinsel İçerik"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Görsel Roman"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "Devasa Çok Oyunculu"
+  },
+  "tagCasual": {
+    "message": "Basit Eğlence"
+  },
+  "tagSimulation": {
+    "message": "Simülasyon"
+  },
+  "tagPuzzle": {
+    "message": "Bulmaca"
+  },
+  "tagRacing": {
+    "message": "Yarış"
+  },
+  "tagSports": {
+    "message": "Spor"
   }
 }

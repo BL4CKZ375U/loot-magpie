@@ -19,7 +19,12 @@
     return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0';
   };
 
-  const text = (el) => (el?.innerText || el?.textContent || '').replace(/\s+/g, ' ').trim();
+  // The page as a whole only counts once it shows: before its styles have loaded, its "text" is
+  // also that of its scripts, which can hold every message the store knows.
+  const text = (el) => {
+    const raw = el && el === document.body ? (el.getClientRects().length ? el.innerText : '') : el?.innerText || el?.textContent;
+    return (raw || '').replace(/\s+/g, ' ').trim();
+  };
 
   async function waitFor(fn, { timeout = 20000, interval = 500 } = {}) {
     const end = Date.now() + timeout;

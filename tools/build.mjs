@@ -1,5 +1,7 @@
 // Builds dist/chrome and dist/firefox from src/, plus a zip for each.
-// Usage: node tools/build.mjs [--out <dir>]   (default: dist/)
+// Usage: node tools/build.mjs [--out <dir>] [--epic-lang <language>]   (default: dist/)
+// --epic-lang ar-AR is for testing only: Epic's claim pages open in that language. Such a build
+// goes to dist-lang/, says so in its name, and never into dist/.
 import * as fsSync from 'node:fs';
 import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -11,10 +13,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
 const outArg = process.argv.indexOf('--out');
 // Absolute, because zip runs with its cwd inside the output folder.
-const dist = outArg > 0 && process.argv[outArg + 1] ? resolve(process.argv[outArg + 1]) : join(root, 'dist');
+const langArg = process.argv.indexOf('--epic-lang');
+const epicLang = langArg > 0 ? process.argv[langArg + 1] || '' : '';
+if (langArg > 0 && !/^[a-z]{2}(-[A-Z][A-Za-z]{1,3})?$/.test(epicLang)) throw new Error('--epic-lang needs a language such as ar-AR, th or zh-CN');
+const dist = outArg > 0 && process.argv[outArg + 1] ? resolve(process.argv[outArg + 1]) : join(root, epicLang ? 'dist-lang' : 'dist');
+if (epicLang && dist === join(root, 'dist')) throw new Error('A language test build never goes into dist/');
 const pkg = JSON.parse(fsSync.readFileSync(join(root, 'package.json'), 'utf8'));
 
-// Versioning (see the Versioning section of README.md): package.json holds the
+// Versioning (see the Versioning section of CONTRIBUTING.md): package.json holds the
 // full SemVer version, e.g. "2.0.0" or a release candidate "2.0.0-rc.3".
 // Browsers only accept dot-separated numbers in `version`, so the manifest gets
 // the numeric core and Chrome also shows the full string as `version_name`, with the
@@ -89,7 +95,7 @@ const base = {
 const targets = {
   chrome: {
     ...base,
-    version_name: versionName(pkg.version, root),
+    version_name: versionName(pkg.version, root) + (epicLang ? ` Epic in ${epicLang}, test only` : ''),
     minimum_chrome_version: '116',
     background: { service_worker: 'background.js', type: 'module' },
   },
@@ -126,6 +132,13 @@ for (const [name, manifest] of Object.entries(targets)) {
   const out = join(dist, name);
   mkdirSync(out, { recursive: true });
   cpSync(src, out, { recursive: true, filter: (f) => !f.endsWith('.d.ts') }); // type declarations are for the checker only
+  if (epicLang) {
+    const file = join(out, 'shared', 'constants.js');
+    const code = fsSync.readFileSync(file, 'utf8');
+    const line = "export const EPIC_TEST_LANG = '';";
+    if (!code.includes(line)) throw new Error('EPIC_TEST_LANG not found in constants.js');
+    writeFileSync(file, code.replace(line, `export const EPIC_TEST_LANG = '${epicLang}';`));
+  }
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const zip = join(dist, `loot-magpie-${name}-${pkg.version}.zip`);
   if (existsSync(zip)) rmSync(zip);

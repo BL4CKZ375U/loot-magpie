@@ -2,6 +2,8 @@
 // Checked when a game is shown or claimed, not saved with it, so a changed setting counts at once.
 // Steam's own filters are in src/stores/steam.js. Tested by tests/filters.cjs.
 
+import { STEAM_TAGS } from './constants.js';
+
 /** Fewer ratings than this say too little to skip a game for them. */
 const MIN_RATINGS = 5;
 
@@ -27,12 +29,14 @@ export const waitsForPrice = (item, settings) => settings.minPrice > 0 && item.s
 
 /**
  * Why the filters skip this game: a message's name and its values, or null. What isn't known
- * about a game never skips it.
+ * about a game never skips it. A value can itself be a message: { message: name }.
  * @param {any} item @param {any} settings @returns {[string, ...any[]] | null}
  */
 export function skipReason(item, settings) {
   if (settings.minPrice && item.worth && item.worth < settings.minPrice) return ['skipPrice', `$${item.worth.toFixed(2)}`];
   if (settings.minRating && item.rating && item.rating < settings.minRating) return ['skipRating', item.rating];
   if (settings.skipAdult && item.adult === true) return ['skipAdultRated'];
+  const tag = item.store === 'steam' && item.tagIds?.find((id) => settings.steamSkipTags?.[id]);
+  if (tag) return ['skipTag', { message: STEAM_TAGS[tag] }];
   return null;
 }

@@ -176,12 +176,15 @@ export const DEFAULT_SETTINGS = {
   skipAdult: false, // rated 18+
   // Epic
   epicSales: true, // paid games temporarily 100% off
+  epicRememberedAccount: false, // signed out: pick the one account Epic's sign-in page still offers
+  epicAddons: false, // add-ons that normally cost money, at 100% off
   epicMobileAndroid: false,
   epicMobileIos: false,
   epicPace: true, // one Epic claim at a time with a 30–90 s pause (fewer captchas)
   // Steam
   steamMinPositive: 0,
   steamMinReviews: 0,
+  steamSkipTags: { 1667: false, 4345: false, 4667: false, 6650: false, 12095: false, 4085: false, 3799: false, 21978: false, 128: false, 597: false, 599: false, 1664: false, 699: false, 701: false },
   steamIncludeDlc: true,
   steamSkipMature: true,
   steamSkipAi: true,
@@ -215,6 +218,19 @@ export const EPIC_MAX_ORDERS = 3;
 export const EPIC_ORDERS_MS = 5 * 60 * 1000;
 // Epic says this account can't take more free games for now: no automatic Epic claims this long.
 export const EPIC_LIMIT_MS = 24 * 60 * 60 * 1000;
+// Steam refused a check (too many requests): no automatic Steam checks this long. Less than a
+// day, so that a daily check misses one turn and not two.
+export const STEAM_REFUSED_MS = 23 * 60 * 60 * 1000;
+// Steam's sign-in for the store lapses after a day, and opening a page renews it: done at most this often.
+export const STEAM_RENEW_MS = 20 * 60 * 60 * 1000;
+// After a store couldn't be reached, it's checked again this much later.
+export const RETRY_SOON_MIN = 15;
+// "Not available" is believed for two weeks: a region or a missing base game can change.
+export const UNAVAILABLE_MS = 14 * 24 * 60 * 60 * 1000;
+// A game that stops being free within this time is worth a reminder.
+export const ENDING_SOON_MS = 24 * 60 * 60 * 1000;
+// Only in test builds (node tools/build.mjs --epic-lang ar-AR): the language Epic's claim pages open in.
+export const EPIC_TEST_LANG = '';
 // Pause between Fab claims (random in this range), so a week with many free assets
 // isn't bought in a quick burst.
 export const FAB_PAUSE_MS = [10_000, 25_000];
@@ -303,6 +319,36 @@ export const REPO_URL = 'https://github.com/BL4CKZ375U/loot-magpie';
 export const SITE_URL = 'https://bl4ckz375u.github.io/loot-magpie/';
 
 export const safeLink = (url) => parseHttps(url)?.href || null;
+
+/**
+ * The address a game's claim tab opens. Fab in English, whatever the account's language: its page
+ * script knows English only, and "?lang=" changes that page alone, not the user's setting.
+ */
+export function claimUrl(item) {
+  const lang = item.store === 'fab' ? 'en' : item.store === 'epic' ? EPIC_TEST_LANG : '';
+  const u = lang && parseHttps(item.url);
+  if (!u) return item.url;
+  u.searchParams.set('lang', lang);
+  return u.href;
+}
+
+// Steam tags that can be skipped: the tag's number there, and the message with its name (Steam's own words).
+export const STEAM_TAGS = {
+  1667: 'tagHorror',
+  4345: 'tagGore',
+  4667: 'tagViolent',
+  6650: 'tagNudity',
+  12095: 'tagSexual',
+  4085: 'tagAnime',
+  3799: 'tagVisualNovel',
+  21978: 'tagVr',
+  128: 'tagMmo',
+  597: 'tagCasual',
+  599: 'tagSimulation',
+  1664: 'tagPuzzle',
+  699: 'tagRacing',
+  701: 'tagSports',
+};
 
 /** Cover images are shown only from https URLs. */
 export const safeImage = (url) => parseHttps(url)?.href || '';

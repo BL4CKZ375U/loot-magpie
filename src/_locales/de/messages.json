@@ -558,7 +558,7 @@
     "message": "Wenn es neue Gratisspiele gibt"
   },
   "notifyNewHint": {
-    "message": "Praktisch, wenn automatisches Abholen aus ist, und für „Andere Stores“"
+    "message": "Praktisch, wenn automatisches Abholen aus ist, und für „Andere Stores“. Erinnert dich auch einmal, einen Tag bevor ein Spiel nicht mehr gratis ist"
   },
   "notifyAlways": {
     "message": "Anmeldungen, Sicherheitsprüfungen und Codes werden immer gemeldet"
@@ -832,5 +832,104 @@
   },
   "noteCodeOnPage": {
     "message": "Abgeholt. Öffne die Angebotsseite, um den Code zu sehen."
+  },
+  "totalWorth": {
+    "message": "Zusammen etwa $1 wert (Preis bei $2 von $3 Spielen bekannt)"
+  },
+  "nothingFree": {
+    "message": "Gerade nichts gratis: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Bei Steam zählen nur Kaufspiele mit 100 % Rabatt, keine dauerhaft kostenlosen Spiele"
+  },
+  "steamRefused": {
+    "message": "Steam lehnt Prüfungen gerade ab. Nächster Versuch: $1"
+  },
+  "stateRefused": {
+    "message": "Letzte Prüfung abgelehnt"
+  },
+  "optEpicAddons": {
+    "message": "Auch Zusatzinhalte abholen"
+  },
+  "optEpicAddonsHint": {
+    "message": "Nur solche, die normalerweise Geld kosten. Die meisten brauchen das Basisspiel in deiner Bibliothek"
+  },
+  "optEpicAccount": {
+    "message": "Das von Epic gemerkte Konto verwenden"
+  },
+  "optEpicAccountHint": {
+    "message": "Wenn Epic dich abgemeldet hat, dein Konto aber noch anbietet, klickt die Erweiterung es an. Sie gibt nie ein Passwort ein, und Epic zeigt womöglich mehr Sicherheitsprüfungen"
+  },
+  "endingGames_one": {
+    "message": "$1 Spiel ist bald nicht mehr gratis"
+  },
+  "endingGames_other": {
+    "message": "$1 Spiele sind bald nicht mehr gratis"
+  },
+  "skipTag": {
+    "message": "Übersprungen: $1"
+  },
+  "optSkipTags": {
+    "message": "Spiele mit diesen Steam-Tags überspringen"
+  },
+  "whyUnreachable": {
+    "message": "$1 war bei der letzten Prüfung nicht erreichbar. Vielleicht ist der Store gestört, oder du warst offline."
+  },
+  "whySecurity": {
+    "message": "$1 wollte eine Sicherheitsprüfung. Öffne die Seite einmal und versuche es dann erneut."
+  },
+  "whyUnknown": {
+    "message": "$1 hat etwas geantwortet, das die Erweiterung nicht kennt. Bleibt das so, melde es."
+  },
+  "secRegion": {
+    "message": "In deiner Region nicht erhältlich"
+  },
+  "otherAccount": {
+    "message": "Konto gewechselt"
+  },
+  "otherAccountHint": {
+    "message": "Nutzt du dort jetzt ein anderes Konto? Dann wird jedes Spiel neu geprüft. Dein Verlauf bleibt."
+  },
+  "tagHorror": {
+    "message": "Horror"
+  },
+  "tagGore": {
+    "message": "Blut und Verstümmelung"
+  },
+  "tagViolent": {
+    "message": "Gewalt"
+  },
+  "tagNudity": {
+    "message": "Nacktheit"
+  },
+  "tagSexual": {
+    "message": "Sexuelle Inhalte"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Visual Novel"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "MMO"
+  },
+  "tagCasual": {
+    "message": "Gelegenheitsspiel"
+  },
+  "tagSimulation": {
+    "message": "Simulation"
+  },
+  "tagPuzzle": {
+    "message": "Rätsel"
+  },
+  "tagRacing": {
+    "message": "Rennspiel"
+  },
+  "tagSports": {
+    "message": "Sport"
   }
 }

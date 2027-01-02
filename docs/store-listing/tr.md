@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • GOG ana sayfasındaki hediye oyun.
 > • IndieGala'daki ücretsiz oyunlar.
 > • itch.io'da yapımcıların bir süreliğine ücretsiz yaptığı ücretli oyunlar.
+> • STOVE'un bir süreliğine ücretsiz yaptığı ücretli oyunlar.
 > • Prime üyesiyseniz Prime Gaming'e dahil oyunlar.
 > • Fab'deki ücretsiz Unreal Engine içerikleri.
 > • Bazı diğer mağazalardaki hediyeler: listelenir, siz kendiniz alırsınız.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **Nasıl çalışır**
 > • Seçtiğiniz zamanlamayla denetler (birkaç saatte bir, her gün, tarayıcı açıldığında ya da yalnızca siz tıkladığınızda).
 > • Önce ücretsiz oyunları listeler, sonra otomatik alınmalarını isteyip istemediğinizi sorar.
-> • Oyunları arka plandaki bir sekmede, mağazalar hesabınızı şüpheli bulmasın diye aralar vererek tek tek alır.
+> • Oyunları arka plandaki bir sekmede tek tek, aralar vererek alır; bu, güvenlik denetimlerinin çoğunu önler.
 > • Yalnızca gerektiğinde size başvurur: oturum açma, güvenlik denetimi ya da henüz kabul etmediğiniz bir lisans sözleşmesi.
 > • Para isteyen bir siparişi asla onaylamaz.
 > • Alınan oyunlar tamamlananlar listesine geçer; aranabilir bir geçmiş hepsini saklar. CSV olarak dışa aktarabilirsiniz.

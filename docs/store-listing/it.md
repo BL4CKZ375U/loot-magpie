@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Il gioco in regalo sulla pagina iniziale di GOG.
 > • I giochi gratuiti di IndieGala.
 > • Giochi a pagamento che i creatori rendono gratuiti per un periodo su itch.io.
+> • Giochi a pagamento che STOVE regala per un periodo.
 > • I giochi inclusi in Prime Gaming, se sei membro Prime.
 > • Risorse gratuite per Unreal Engine su Fab.
 > • Giochi in regalo di alcuni altri negozi, elencati perché li riscatti tu.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **Come funziona**
 > • Controlla con la frequenza che scegli (ogni poche ore, ogni giorno, all'avvio del browser o solo quando fai clic).
 > • Prima elenca i giochi gratuiti, poi chiede se vuoi riscattarli automaticamente.
-> • Riscatta un gioco alla volta in una scheda in background, con pause tra uno e l'altro perché i negozi non segnalino il tuo account.
+> • Riscatta un gioco alla volta in una scheda in background, con pause tra uno e l'altro, il che evita la maggior parte dei controlli di sicurezza.
 > • Ti chiama solo quando serve: un accesso, un controllo di sicurezza o un contratto di licenza che non hai ancora accettato.
 > • Non conferma mai un ordine che chiede denaro.
 > • I giochi riscattati passano in un elenco dei completati e una cronologia con ricerca li conserva tutti. Puoi esportarla in CSV.

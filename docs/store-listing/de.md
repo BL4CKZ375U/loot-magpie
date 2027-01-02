@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Das Giveaway auf der Startseite von GOG.
 > • Gratisspiele auf IndieGala.
 > • Bezahlspiele, die Entwickler auf itch.io für eine Weile verschenken.
+> • Bezahlspiele, die STOVE für eine Weile verschenkt.
 > • Spiele, die in Prime Gaming enthalten sind, wenn du Prime-Mitglied bist.
 > • Kostenlose Unreal-Engine-Assets auf Fab.
 > • Giveaways in einigen anderen Stores: Sie werden aufgelistet, und du holst sie dir selbst.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **So funktioniert es**
 > • Prüft nach einem Zeitplan, den du festlegst (alle paar Stunden, täglich, beim Browserstart oder nur, wenn du klickst).
 > • Zeigt dir die Gratisspiele zuerst als Liste und fragt, ob sie automatisch geholt werden sollen.
-> • Holt ein Spiel nach dem anderen in einem Hintergrund-Tab, mit Pausen dazwischen, damit die Stores dein Konto nicht als auffällig einstufen.
+> • Holt ein Spiel nach dem anderen in einem Hintergrund-Tab, mit Pausen dazwischen, was die meisten Sicherheitsprüfungen vermeidet.
 > • Meldet sich nur bei dir, wenn es nötig ist: für eine Anmeldung, eine Sicherheitsprüfung oder eine Lizenzvereinbarung, der du noch nicht zugestimmt hast.
 > • Bestätigt nie einen Kauf, bei dem Geld verlangt wird.
 > • Geholte Spiele wandern in eine Erledigt-Liste, und ein durchsuchbarer Verlauf bewahrt jedes geholte Spiel auf. Du kannst ihn als CSV exportieren.

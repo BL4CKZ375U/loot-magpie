@@ -4,7 +4,7 @@
 interface FgcTask {
   id: string;
   store: string;
-  mode: 'claim' | 'scan' | 'redeem' | 'unsubscribe' | 'verify' | 'wheel';
+  mode: 'claim' | 'open' | 'scan' | 'redeem' | 'unsubscribe' | 'verify' | 'wheel';
   url: string;
   title?: string;
   data?: any;
@@ -55,4 +55,6 @@ interface FgcStorageArea {
 interface FgcRequestError extends Error {
   status?: number;
   challenged?: boolean;
+  /** Nothing answered, or the store's server had a problem: worth another try soon. */
+  unreachable?: boolean;
 }

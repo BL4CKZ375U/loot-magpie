@@ -4,7 +4,8 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 
 ## Next, in this order
 
-1. The total value of the games it claimed.
+1. Trying 2.8.0 on the real stores ([what to try](TESTING.md#for-280)).
+2. An Epic age check that doesn't hold up other games, and a choice of Fab's licence.
 
 ## Owner steps (store publishing)
 
@@ -38,6 +39,10 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 - [ ] Native speakers check the 12 translations: popup, store name and description, long store texts
 - [x] Filters for all stores: a minimum normal price, a minimum rating, and skipping games rated 18+
 - [ ] Idea from user requests: Firefox for Android ([research](research/user-requests.md))
+
+- [x] 2.8.0: what the games were worth, a reminder in a game's last day, "nothing free" under the list, Epic's add-ons, the account Epic remembers, skipping by Steam tag, switching accounts
+- [x] 2.8.0: a store that can't be reached is checked again soon; Steam rests for a day when it refuses; a game given away again is claimed again
+- [ ] More languages, with someone to check them ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
 
 ## Future features (not scheduled yet)
 

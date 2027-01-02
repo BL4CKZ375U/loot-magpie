@@ -24,6 +24,10 @@ const SALES = [epicGame('Lantern Isle', 'lantern-isle', 'real', 2499), epicGame(
   assert.equal(skip(game, { minPrice: 4.99 }), null, 'exactly the minimum is enough');
   assert.deepEqual(skip(game, { minRating: 65 }), ['skipRating', 60]);
   assert.deepEqual(skip(game, { skipAdult: true }), ['skipAdultRated']);
+  const tagged = { store: 'steam', tagIds: [9, 1667] };
+  assert.deepEqual(skip(tagged, { steamSkipTags: { 1667: true } }), ['skipTag', { message: 'tagHorror' }]);
+  assert.equal(skip(tagged, { steamSkipTags: { 4085: true } }), null);
+  assert.equal(sanitizeSettings({ steamSkipTags: { 1667: true } }).steamSkipTags[1667], true, 'a chosen tag is kept');
   assert.equal(skip({ store: 'prime' }, { minPrice: 5, minRating: 90, skipAdult: true }), null, "what isn't known never skips a game");
 
   assert.equal(ratingOf(4.5, 5), 90);

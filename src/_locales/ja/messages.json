@@ -546,7 +546,7 @@
     "message": "新しい無料ゲームが出たとき"
   },
   "notifyNewHint": {
-    "message": "自動受け取りがオフのときや、「その他のストア」に便利です"
+    "message": "自動受け取りがオフのときや、「その他のストア」に便利です。無料期間が終わる1日前にも一度お知らせします"
   },
   "notifyAlways": {
     "message": "ログイン、セキュリティチェック、コードは常に通知されます"
@@ -814,5 +814,101 @@
   },
   "noteCodeOnPage": {
     "message": "受け取りました。コードは特典のページで確認できます。"
+  },
+  "totalWorth": {
+    "message": "合計約$1相当（$3本中$2本の価格が判明）"
+  },
+  "nothingFree": {
+    "message": "現在無料のものなし：$1"
+  },
+  "nothingFreeSteam": {
+    "message": "Steamでは100%オフの有料ゲームだけが対象で、常に無料のゲームは含まれません"
+  },
+  "steamRefused": {
+    "message": "Steamが現在確認を拒否しています。次回：$1"
+  },
+  "stateRefused": {
+    "message": "前回の確認を拒否"
+  },
+  "optEpicAddons": {
+    "message": "アドオンも受け取る"
+  },
+  "optEpicAddonsHint": {
+    "message": "通常は有料のものだけです。多くはライブラリにゲーム本編が必要です"
+  },
+  "optEpicAccount": {
+    "message": "Epicが記憶しているアカウントを使う"
+  },
+  "optEpicAccountHint": {
+    "message": "サインアウトされてもEpicがアカウントを候補に表示している場合、拡張機能がそれをクリックします。パスワードは入力しません。セキュリティチェックが増えることがあります"
+  },
+  "endingGames_other": {
+    "message": "まもなく無料でなくなるゲームが$1本あります"
+  },
+  "skipTag": {
+    "message": "スキップ：$1"
+  },
+  "optSkipTags": {
+    "message": "次のSteamタグのゲームをスキップ"
+  },
+  "whyUnreachable": {
+    "message": "前回の確認で$1に接続できませんでした。サイトが停止しているか、オフラインだった可能性があります。"
+  },
+  "whySecurity": {
+    "message": "$1がセキュリティチェックを求めました。サイトを一度開いてから、もう一度お試しください。"
+  },
+  "whyUnknown": {
+    "message": "$1から拡張機能が知らない応答がありました。続く場合は報告してください。"
+  },
+  "secRegion": {
+    "message": "お住まいの地域では販売されていません"
+  },
+  "otherAccount": {
+    "message": "アカウントを変更した"
+  },
+  "otherAccountHint": {
+    "message": "別のアカウントを使っていますか？すべてのゲームを確認し直します。履歴は残ります。"
+  },
+  "tagHorror": {
+    "message": "ホラー"
+  },
+  "tagGore": {
+    "message": "血"
+  },
+  "tagViolent": {
+    "message": "暴力"
+  },
+  "tagNudity": {
+    "message": "ヌード"
+  },
+  "tagSexual": {
+    "message": "性的表現"
+  },
+  "tagAnime": {
+    "message": "アニメ"
+  },
+  "tagVisualNovel": {
+    "message": "ビジュアルノベル"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "MMO"
+  },
+  "tagCasual": {
+    "message": "カジュアル"
+  },
+  "tagSimulation": {
+    "message": "シミュレーション"
+  },
+  "tagPuzzle": {
+    "message": "パズル"
+  },
+  "tagRacing": {
+    "message": "レース"
+  },
+  "tagSports": {
+    "message": "スポーツ"
   }
 }

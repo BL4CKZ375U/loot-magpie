@@ -15,11 +15,12 @@ function epicSlug(el) {
 }
 
 function epicImage(el) {
-  return (
+  const url =
     ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail', 'OfferImageTall']
       .map((t) => el.keyImages?.find((k) => k.type === t)?.url)
-      .find(Boolean) || ''
-  );
+      .find(Boolean) || '';
+  // Epic's image server makes them smaller when asked: 12 KB and not 500.
+  return /^https:\/\/cdn\d*\.epicgames\.com\/[^?]+$/.test(url) ? `${url}?w=360&h=203&resize=1&quality=medium` : url;
 }
 
 function epicItem(el, slug, extra) {
@@ -43,7 +44,9 @@ async function epicWeekly() {
   const url =
     'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
   const json = await fetchJson(url);
-  const elements = json?.data?.Catalog?.searchStore?.elements || [];
+  const elements = json?.data?.Catalog?.searchStore?.elements;
+  // No list is an answer we don't know, not "nothing is free": the last list stays.
+  if (!Array.isArray(elements)) throw new Error("Epic's list of free games has an unexpected form");
   const now = Date.now();
   const items = [];
 
@@ -115,6 +118,10 @@ const EPIC_SALES_QUERY = `query freeSales($count: Int, $start: Int, $country: St
   }
 }`;
 
+// Add-ons that stay in the account; packs of in-game money and the like ("addons/consumable") don't.
+const ADDON_TYPES = ['DLC', 'ADD_ON'];
+const isAddon = (el) => ADDON_TYPES.includes(el.offerType) && !(el.categories || []).some((c) => /consumable/i.test(c.path));
+
 async function epicSales() {
   const items = [];
   let start = 0;
@@ -130,13 +137,15 @@ async function epicSales() {
     }
     for (const el of store.elements) {
       const total = el.price?.totalPrice;
-      const slug = epicSlug(el);
-      if (!['BASE_GAME', 'BUNDLE'].includes(el.offerType)) continue; // no add-ons / extras
+      const addon = isAddon(el);
+      // An add-on's own page: the "productHome" one is its game's.
+      const slug = addon ? el.offerMappings?.find((m) => m.pageSlug)?.pageSlug || el.urlSlug : epicSlug(el);
+      if (!addon && !['BASE_GAME', 'BUNDLE'].includes(el.offerType)) continue; // no extras
       if (total?.discountPrice !== 0 || !(total?.originalPrice > 0)) continue; // must be a real -100%
       if (!slug || EPIC_MOBILE_SLUG.test(slug)) continue;
       const promo = el.promotions?.promotionalOffers?.[0]?.promotionalOffers?.[0];
       const end = promo?.endDate || el.price?.lineOffers?.[0]?.appliedRules?.[0]?.endDate || null;
-      items.push(epicItem(el, slug, { endDate: end, kind: 'sale', note: '100% off sale' }));
+      items.push(epicItem(el, slug, { endDate: end, kind: addon ? 'addon' : 'sale', note: '100% off sale' }));
     }
     start += store.elements.length;
     if (!store.elements.length || start >= (store.paging?.total ?? 0)) break;
@@ -272,7 +281,7 @@ export async function discoverEpic(settings) {
   const items = await epicWeekly();
   const optional = [];
   // Also asked for the minimum price: it knows what this week's games normally cost.
-  const sales = settings.epicSales || settings.minPrice ? epicSales() : null;
+  const sales = settings.epicSales || settings.epicAddons || settings.minPrice ? epicSales() : null;
   if (sales) optional.push(['100%-off sales', sales]);
   if (settings.epicMobileAndroid) optional.push(['Android giveaway', epicMobile('android')]);
   if (settings.epicMobileIos) optional.push(['iOS giveaway', epicMobile('ios')]);
@@ -287,7 +296,7 @@ export async function discoverEpic(settings) {
         if (weekly) {
           weekly.worth ||= found.worth;
           weekly.details = found.offer;
-        } else if (found.kind !== 'sale' || settings.epicSales) items.push(found);
+        } else if (found.kind === 'sale' ? settings.epicSales : found.kind === 'addon' ? settings.epicAddons : true) items.push(found);
       }
     } else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
   });

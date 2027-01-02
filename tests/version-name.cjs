@@ -42,6 +42,21 @@ const { ROOT, WORK } = require('./helpers.cjs');
   const manifest = (browser) => JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', browser, 'manifest.json'), 'utf8'));
   assert.equal(manifest('chrome').version_name, versionName(version, ROOT), 'dist/chrome has the right name (is the build current?)');
   assert.ok(!('version_name' in manifest('firefox')), 'Firefox has no version_name');
+
+  // A language test build: marked in its name, in a folder of its own, and dist/ stays as it is.
+  const lang = (browser, dir) => /EPIC_TEST_LANG = '(.*)'/.exec(fs.readFileSync(path.join(dir, browser, 'shared', 'constants.js'), 'utf8'))[1];
+  for (const b of ['chrome', 'firefox']) assert.equal(lang(b, path.join(ROOT, 'dist')), '', `dist/${b} is no language test build`);
+  const out = fs.mkdtempSync(path.join(WORK, 'lang-build-'));
+  const build = (...args) => execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.mjs'), ...args], { stdio: 'pipe' });
+  try {
+    build('--out', out, '--epic-lang', 'ar-AR');
+    assert.equal(lang('chrome', out), 'ar-AR');
+    assert.match(JSON.parse(fs.readFileSync(path.join(out, 'chrome', 'manifest.json'), 'utf8')).version_name, /Epic in ar-AR, test only$/);
+    assert.throws(() => build('--out', out, '--epic-lang', "x';alert(1)//"));
+    assert.throws(() => build('--out', path.join(ROOT, 'dist'), '--epic-lang', 'th'));
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true });
+  }
   console.log(`version-name: PASS (${manifest('chrome').version_name})`);
 })().catch((e) => {
   console.error('version-name: FAIL', e.message);

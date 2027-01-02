@@ -13,10 +13,15 @@ import {
   ITCH_MAX_PER_CHECK,
   ITCH_PAUSE_MS,
   STOVE_PAUSE_MS,
+  STEAM_REFUSED_MS,
+  STEAM_RENEW_MS,
+  RETRY_SOON_MIN,
+  UNAVAILABLE_MS,
   PRIME_DESTINATIONS,
   RATE_SNOOZE_MS,
   RATE_MAX_ASKS,
   originsFor,
+  claimUrl,
   isStoreUrl,
   safeRedeemUrl,
   safeImage,
@@ -25,14 +30,16 @@ import {
 import { skipReason, waitsForPrice } from './shared/filters.js';
 import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
+import { steamOwnedApps } from './stores/steam.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
-import { missedCheck, orderWait, plannedTime, recentOrders, unlockTime } from './background/schedule.js';
+import { endingSoon, missedCheck, orderWait, plannedTime, recentOrders, unlockTime } from './background/schedule.js';
 import { keepAlive, sleepAwake, pending, lookupTask, focusTab, userWindow, closeClaimWindow, runTask } from './background/tabs.js';
 
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
 const ALARM_UNLOCK = 'fgc-unlock'; // an announced free Epic game starts
+const ALARM_RETRY = 'fgc-retry'; // a store couldn't be reached
 
 /* -------------------------------------------------------------- schedule */
 
@@ -107,16 +114,26 @@ api.runtime.onStartup.addListener(async () => {
 const MIN_GAP_MS = 10 * 60_000;
 let unlocking = false; // the Epic-only check below is running
 api.alarms.onAlarm.addListener(async (alarm) => {
-  if (![ALARM_PERIODIC, ALARM_SOON, ALARM_UNLOCK].includes(alarm.name)) return;
+  if (![ALARM_PERIODIC, ALARM_SOON, ALARM_UNLOCK, ALARM_RETRY].includes(alarm.name)) return;
   const { lastRun } = await local.get('lastRun');
   const sinceLast = Date.now() - (lastRun?.at || 0);
   const wait = sinceLast >= 0 && sinceLast < MIN_GAP_MS ? MIN_GAP_MS - sinceLast : 0;
   if (alarm.name === ALARM_UNLOCK) return checkUnlocked(wait);
+  if (alarm.name === ALARM_RETRY) return retryUnreachable();
   // An Epic-only check doesn't replace a check of all stores: a weekly one would be a week late.
   if (unlocking) return runSoon(5);
-  if (wait && lastRun.trigger === ALARM_UNLOCK) return runSoon(Math.max(1, Math.ceil(wait / 60_000)));
+  if (wait && [ALARM_UNLOCK, ALARM_RETRY].includes(lastRun.trigger)) return runSoon(Math.max(1, Math.ceil(wait / 60_000)));
   if (!wait) runAll(alarm.name);
 });
+
+/** The stores that couldn't be reached a quarter of an hour ago, once more. After that, the next check has to do. */
+async function retryUnreachable() {
+  const { retryStores = [] } = await local.get('retryStores');
+  await local.remove('retryStores');
+  const { settings } = await getAll();
+  const only = STORE_ORDER.filter((s) => retryStores.includes(s) && settings.stores[s]);
+  if (only.length && INTERVALS[settings.interval]?.minutes) await runAll(ALARM_RETRY, { only });
+}
 
 /** An announced Epic game has started: checks Epic only, or later if a check is running or just ran. */
 async function checkUnlocked(wait) {
@@ -301,6 +318,20 @@ async function handlePopupMessage(msg) {
       runAll('manual', { force: true, only: [store] });
       return { ok: true, queued: false };
     }
+    case 'fgc:otherAccount': {
+      // Another account in this store: what the last one claimed stays in the history, under a name
+      // no game on the list has, and every game is looked at afresh.
+      const store = typeof msg.store === 'string' && Object.hasOwn(STORES, msg.store) ? msg.store : null;
+      if (!store || STORES[store].notifyOnly || busy) return { ok: false };
+      const { claimed, attempts } = await getAll();
+      const mine = (key) => key.startsWith(`${store}:`);
+      const moved = Object.entries(claimed).map(([key, c]) => (mine(key) && !key.includes('@') ? [`${key}@${c.at}`, c] : [key, c]));
+      await patch({ claimed: Object.fromEntries(moved), attempts: Object.fromEntries(Object.entries(attempts).filter(([key]) => !mine(key))) });
+      if (store === 'epic') await local.remove(['epicLimitUntil', 'epicOrders']);
+      if (store === 'steam') await local.remove('steamRenewedAt');
+      runAll('manual', { force: true, only: [store] });
+      return { ok: true };
+    }
     case 'fgc:redeemCode':
       if (typeof msg.code === 'string') redeemCode(msg.code);
       return { ok: true };
@@ -324,8 +355,8 @@ async function handlePopupMessage(msg) {
     case 'fgc:rateAnswer':
       return answerRateAsk(msg.answer);
     case 'fgc:resetHistory':
-      await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
-      await local.remove(['epicLimitUntil', 'epicOrders']);
+      await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {}, reminded: {} });
+      await local.remove(['retryStores', 'steamRenewedAt', 'epicLimitUntil', 'epicOrders', 'steamWaitUntil']);
       updateBadge();
       return { ok: true };
     case 'fgc:refreshBadge':
@@ -413,18 +444,23 @@ function runAll(trigger, { force = false, only = null } = {}) {
     const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, lastStoveClaimAt: 0, itchTabs: 0 };
     await setRunning(t('checkingStores'));
     if (!only) await patch({ lastFull: Date.now() });
-    if (trigger === ALARM_UNLOCK) await log('Checking Epic: an announced free game has started');
-    else await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
+    if (trigger === ALARM_RETRY) await log(`Checking ${only.map((s) => STORES[s].name).join(', ')} once more: not reached before`);
+    else if (trigger === ALARM_UNLOCK) await log('Checking Epic: an announced free game has started');
+    else await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you asked for it)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
     // Look up every store's list at once: these are background requests to different
     // sites, with no tabs. Claims, scan tabs and the pauses between claims stay one
     // at a time, in store order, as before.
     ctx.discovered = new Map();
+    ctx.unreachable = new Set();
     ctx.listed = new Set(); // stores whose turn has written their list
+    // After Steam refused a check, only "Check now" asks it again for a while.
+    const { steamWaitUntil = 0 } = await local.get('steamWaitUntil');
+    const steamWaits = () => !ctx.force && steamWaitUntil > Date.now();
     const stores = (only || STORE_ORDER).filter((s) => settings.stores[s]);
     await Promise.all(
       stores.map(async (store) => {
-        if (!(await hasAccess(store))) return;
+        if (!(await hasAccess(store)) || (store === 'steam' && steamWaits())) return;
         const found = (async () => discover[store](settings, lists[store]))().then(
           // async wrapper: some lookups (Prime, Fab) answer straight away, not with a promise
           (value) => ({ value }),
@@ -441,11 +477,18 @@ function runAll(trigger, { force = false, only = null } = {}) {
         await updateStoreStatus(store, 'noAccess', 'Site access not granted');
         return;
       }
+      if (store === 'steam' && steamWaits()) {
+        await log('[steam] not checked: Steam refused the last check, so it gets a day of rest. "Check now" still asks');
+        return;
+      }
       try {
         await processStore(store, settings, ctx);
         if (store === 'indiegala' && settings.indiegalaWheel) await spinWheel(settings);
       } catch (e) {
-        await updateStoreStatus(store, 'error', e.message);
+        const refused = store === 'steam' && [403, 429].includes(e.status);
+        if (refused) await patch({ steamWaitUntil: Date.now() + STEAM_REFUSED_MS });
+        await updateStoreStatus(store, refused ? 'refused' : 'error', e.message, e.unreachable ? 'unreachable' : /security check/.test(e.message) ? 'security' : 'unknown');
+        if (e.unreachable) ctx.unreachable.add(store);
         await log(`[${store}] ${e.message}`, 'error');
       }
     };
@@ -465,6 +508,11 @@ function runAll(trigger, { force = false, only = null } = {}) {
     }
 
     await patch({ lastRun: { at: Date.now(), trigger, claimed: ctx.claimed.length } });
+    if (trigger !== ALARM_RETRY && ctx.unreachable.size && INTERVALS[settings.interval]?.minutes) {
+      await patch({ retryStores: [...ctx.unreachable] });
+      await api.alarms.create(ALARM_RETRY, { delayInMinutes: RETRY_SOON_MIN });
+      await log(`Checking ${[...ctx.unreachable].join(', ')} again in ${RETRY_SOON_MIN} minutes`);
+    }
     await log(`Check finished: ${ctx.claimed.length} new game(s) claimed`);
 
     if (ctx.claimed.length && settings.notifyClaimed) {
@@ -481,8 +529,28 @@ function runAll(trigger, { force = false, only = null } = {}) {
         ctx.newItems.slice(0, 6).map((i) => `${i.title} (${storeShort(i.store)})`).join('\n')
       );
     }
+    await remindEnding(ctx);
     await askAutoClaim(trigger);
   });
+}
+
+/** Once per game, within its last day: a reminder of what is still unclaimed. Part of "new free games". */
+async function remindEnding(ctx) {
+  const { settings, games, claimed, ignored, attempts } = await getAll();
+  if (!settings.notifyNew) return;
+  const open = STORE_ORDER.filter((s) => settings.stores[s]).flatMap((s) => games[s] || [])
+    .filter((i) => ['available', 'manual'].includes(i.status) && !i.regionLocked && !claimed[i.key] && !ignored[i.key] && !skipReason(i, settings))
+    .filter((i) => !['unavailable', 'notFree'].includes(attempts[i.key]?.status))
+    .filter((i) => i.store !== 'prime' || settings.primeDestinations[i.destination || 'aga']);
+  const { due, reminded } = endingSoon(open, (await local.get('reminded')).reminded);
+  await patch({ reminded });
+  const fresh = due.filter((i) => !ctx.newItems.some((n) => n.key === i.key)); // just announced as new
+  if (!fresh.length) return;
+  notify(
+    'fgc-ending',
+    tn('endingGames', fresh.length),
+    fresh.slice(0, 6).map((i) => `${i.title} (${storeShort(i.store)})`).join('\n')
+  );
 }
 
 /* ------------------------------------------------ "claim automatically?" */
@@ -579,7 +647,8 @@ async function showEarly(store, found, ctx) {
 
 function canTryAgain(attempt) {
   if (!attempt) return true;
-  if (['unavailable', 'external', 'notFree', 'linkRequired'].includes(attempt.status)) return false;
+  if (['external', 'linkRequired'].includes(attempt.status)) return false;
+  if (attempt.status === 'unavailable') return Date.now() - attempt.at > UNAVAILABLE_MS;
   if (attempt.count < MAX_ATTEMPTS) return true;
   return Date.now() - attempt.at > RETRY_AFTER_MS; // a fresh round once a day
 }
@@ -616,6 +685,10 @@ async function processStore(store, settings, ctx) {
   const res = found.value;
   let items = res.items || [];
   for (const err of res.errors || []) await log(`[${store}] ${err}`, 'error');
+  if (store === 'steam') {
+    await local.remove('steamWaitUntil'); // it answered
+    await markSteamOwned(items);
+  }
 
   let stop = false;
   let scanError = '';
@@ -671,9 +744,11 @@ async function processStore(store, settings, ctx) {
   }
   await patch({ seen });
 
-  // "Ended" or "not free" was about an earlier sale of the same game (itch.io, STOVE): try the new one.
+  // "Ended" or "not free" was about an earlier giveaway of the same game: try the new one.
+  // itch.io and STOVE number their sales. Elsewhere it's a new one when it ends on another day.
   const { attempts } = await getAll();
-  const oldSale = items.filter((i) => i.saleId && attempts[i.key]?.saleId && attempts[i.key].saleId !== i.saleId);
+  const oldSale = items.filter((i) => i.saleId && attempts[i.key]?.saleId && attempts[i.key].saleId !== i.saleId)
+    .concat(items.filter((i) => !i.saleId && Math.abs(Date.parse(i.endDate) - Date.parse(attempts[i.key]?.ends)) > 86_400_000));
   if (oldSale.length) {
     for (const i of oldSale) delete attempts[i.key];
     await patch({ attempts });
@@ -785,6 +860,23 @@ async function processStore(store, settings, ctx) {
   }
 }
 
+/**
+ * Steam's sign-in for the store lapses after a day without a visit. The library then can't be
+ * read and owned games look unclaimed, although opening any page renews it (seen live, January
+ * 2027). So with games to claim and no library, one of their pages is opened, and it is read again.
+ */
+async function markSteamOwned(items) {
+  if (!items.some((i) => i.status === 'available') || (await steamOwnedApps())) return;
+  const { steamRenewedAt = 0 } = await local.get('steamRenewedAt');
+  if (Date.now() - steamRenewedAt < STEAM_RENEW_MS) return; // signed out, then
+  await patch({ steamRenewedAt: Date.now() });
+  const r = await runTask({ store: 'steam', mode: 'open', url: items.find((i) => i.status === 'available').url }, { timeout: 45_000 });
+  const owned = r.status === 'ok' ? await steamOwnedApps() : null;
+  if (!owned) return;
+  await log('[steam] the sign-in had lapsed; opening a page renewed it');
+  for (const i of items) if (i.status === 'available' && owned.has(Number(i.appid))) i.status = 'owned';
+}
+
 const SEEN_KEEP_MS = 90 * 24 * 60 * 60 * 1000;
 
 function normalizeScanned(store, list) {
@@ -841,12 +933,15 @@ async function addCode(entry) {
 async function claimItem(item) {
   await setRunning(t('claimingGame', item.title));
   await log(`[${item.store}] claiming "${item.title}"`);
-  // The page script never sees the settings; Fab and STOVE only get the one choice they act on.
+  // The page script never sees the settings; Epic, Fab and STOVE only get the one choice they act on.
   const { settings: now } = await getAll();
-  const data =
-    item.store === 'fab' ? { acceptEula: now.fabAcceptEula === true } : item.store === 'stove' ? { acceptTerms: now.stoveAcceptTerms === true } : undefined;
+  const data = {
+    epic: { rememberedAccount: now.epicRememberedAccount === true },
+    fab: { acceptEula: now.fabAcceptEula === true },
+    stove: { acceptTerms: now.stoveAcceptTerms === true },
+  }[item.store];
   const r = await runTask(
-    { store: item.store, mode: 'claim', url: item.url, item, data },
+    { store: item.store, mode: 'claim', url: claimUrl(item), item, data },
     { timeout: item.store === 'epic' ? 240_000 : 150_000 }
   );
   const { claimed, attempts, settings } = await getAll();
@@ -901,6 +996,8 @@ async function claimItem(item) {
         how: r.status,
         note: r.message || '',
         at: Date.now(),
+        // Its normal price in US dollars, for the total in the popup. Owned games were no gain of ours.
+        ...(r.status === 'claimed' && item.worth ? { worth: item.worth } : {}),
         // true: seen in the library after the claim; false: couldn't check; absent: no check for this store.
         ...(check === 'owned' ? { verified: true } : check === 'unknown' ? { verified: false } : {}),
       };
@@ -937,6 +1034,7 @@ async function claimItem(item) {
   }
   // Which sale it was about: a later sale of the same game (itch.io, STOVE) starts afresh (see processStore).
   if (item.saleId && attempts[item.key]) attempts[item.key].saleId = item.saleId;
+  else if (item.endDate && attempts[item.key]) attempts[item.key].ends = item.endDate;
   await patch({ claimed, attempts });
   return r;
 }
@@ -954,7 +1052,7 @@ async function verifyClaim(item) {
       // The page can lag behind the order for a few seconds: look twice before saying no.
       for (const delay of [3000, 15000]) {
         await sleepAwake(delay);
-        const v = await runTask({ store: item.store, mode: 'verify', url: item.url, item }, { timeout: 60_000 });
+        const v = await runTask({ store: item.store, mode: 'verify', url: claimUrl(item), item }, { timeout: 60_000 });
         if (v.status === 'owned') return 'owned';
         if (v.status !== 'notOwned') return 'unknown';
       }
@@ -1165,7 +1263,7 @@ async function openNotification(id) {
     const url = safeLink(Object.values(games).flat().find((g) => g.key === key)?.url);
     await (url ? openTab(url) : showPopup());
   } else {
-    await showPopup(['fgc-claimed', 'fgc-wheel'].includes(id) ? 'history' : 'games'); // the rest: new games, codes, "claim automatically?"
+    await showPopup(['fgc-claimed', 'fgc-wheel'].includes(id) ? 'history' : 'games'); // the rest: new or ending games, codes, "claim automatically?"
   }
 }
 

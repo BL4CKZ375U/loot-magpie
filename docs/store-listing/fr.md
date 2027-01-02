@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Le jeu offert sur la page d'accueil de GOG.
 > • Les jeux gratuits d'IndieGala.
 > • Les jeux payants que des créateurs offrent pour un temps sur itch.io.
+> • Les jeux payants que STOVE offre pour un temps.
 > • Les jeux inclus dans Prime Gaming, si vous êtes membre Prime.
 > • Les ressources Unreal Engine gratuites sur Fab.
 > • Les jeux offerts sur quelques autres boutiques, affichés dans une liste pour que vous les récupériez vous-même.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **Comment ça marche**
 > • Vérifie selon la fréquence que vous choisissez (toutes les quelques heures, chaque jour, au démarrage du navigateur ou seulement quand vous cliquez).
 > • Affiche d'abord la liste des jeux gratuits, puis demande si vous voulez les récupérer automatiquement.
-> • Récupère un jeu à la fois dans un onglet en arrière-plan, avec des pauses entre chaque jeu pour que les boutiques ne signalent pas votre compte.
+> • Récupère un jeu à la fois dans un onglet en arrière-plan, avec des pauses entre chaque jeu, ce qui évite la plupart des contrôles de sécurité.
 > • Ne vous sollicite qu'en cas de besoin : une connexion, un contrôle de sécurité ou un contrat de licence que vous n'avez pas encore accepté.
 > • Ne valide jamais une commande qui demande de l'argent.
 > • Les jeux récupérés passent dans une liste des jeux terminés, et un historique consultable garde la trace de chacun d'eux. Vous pouvez l'exporter en CSV.

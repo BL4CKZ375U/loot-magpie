@@ -325,6 +325,12 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 /* The "Allow all" box above the store list in Settings. */
 .banner.allow-settings { margin: 0 0 8px; }
 
+/* One quiet line under the list, such as the stores with nothing free. */
+.quiet { margin: 10px 2px 0; color: var(--muted); font-size: 11.5px; }
+
+.problem { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tags summary { padding: 8px 0; cursor: pointer; color: var(--muted); }
+
 /* Shown when every current free game is claimed or owned. */
 .caught-up { margin: 10px 2px; padding: 10px 12px; border-radius: 10px; background: #10241a; color: #b8f5cf; border: 1px solid #1d4a31; font-size: 12.5px; }
 

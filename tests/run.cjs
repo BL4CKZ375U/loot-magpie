@@ -1,5 +1,7 @@
 // Runs every mocked end-to-end scenario, then the security checks.
 // Usage: npm test [-- <scenario> ...]   (FGC_TEST_JOBS=n to change parallelism; 1 = one at a time)
+//        FGC_TEST_PART=2/4 node tests/run.cjs   (one of four parts that cover everything together)
+//        node tests/run.cjs --list              (what would run)
 // Needs a build first (npm run build) and Playwright's Chromium.
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
@@ -8,9 +10,36 @@ const { WORK } = require('./helpers.cjs');
 
 const node = process.execPath;
 const e2e = path.join(__dirname, 'e2e.cjs');
-const only = process.argv.slice(2);
+const listOnly = process.argv.includes('--list');
+const only = process.argv.slice(2).filter((a) => a !== '--list');
+const EXTRAS = ['security', 'popup', 'languages', 'upgrade'];
 const all = execFileSync(node, [e2e, '--list'], { encoding: 'utf8' }).trim().split('\n');
-const scenarios = only.length ? all.filter((s) => only.includes(s)) : all;
+// Every name goes to exactly one part: dealt out in turn, so that a new scenario needs no list.
+// The language tests take about a quarter of the time, so their part gets fewer scenarios.
+const [part, parts] = (process.env.FGC_TEST_PART || '1/1').split('/').map(Number);
+if (!(Number.isInteger(part) && Number.isInteger(parts) && part >= 1 && part <= parts)) throw new Error('FGC_TEST_PART must look like 2/4');
+const LANGS_COUNT_AS = 24;
+const owner = new Map();
+if (parts > 1) {
+  const load = Array.from({ length: parts }, (_, i) => (i === 0 ? LANGS_COUNT_AS : 0));
+  for (const name of all) {
+    const least = load.indexOf(Math.min(...load));
+    load[least]++;
+    owner.set(name, least + 1);
+  }
+}
+function partOf(name) {
+  if (parts === 1) return 1;
+  if (name === 'languages') return 1;
+  if (EXTRAS.includes(name)) return 2 + (EXTRAS.indexOf(name) % (parts - 1));
+  return owner.get(name);
+}
+const wanted = (name) => (only.length ? only.includes(name) : true) && partOf(name) === part;
+const scenarios = all.filter(wanted);
+if (listOnly) {
+  console.log([...scenarios, ...EXTRAS.filter(wanted)].join('\n'));
+  process.exit(0);
+}
 const jobs = Math.max(1, Number(process.env.FGC_TEST_JOBS) || 3);
 const TIMEOUT_MS = 5 * 60_000;
 // The log of every failed try is kept here, also when the scenario passes the second time.
@@ -102,8 +131,7 @@ function run(name, file, args) {
     }
   }
 
-  for (const extra of ['security', 'popup', 'languages', 'upgrade']) {
-    if (only.length && !only.includes(extra)) continue;
+  for (const extra of EXTRAS.filter(wanted)) {
     const r = await run(extra, path.join(__dirname, `${extra}.cjs`), []);
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${extra.padEnd(14)} ${String(r.secs).padStart(3)} s`);
     if (!r.ok || process.env.FGC_TEST_VERBOSE) console.log(r.out);

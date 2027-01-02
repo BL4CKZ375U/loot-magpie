@@ -1,16 +1,47 @@
 # Changelog
 
 All notable changes to Loot Magpie (called Free Game Claimer until 2.1.0) are recorded here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). See *Versioning* in the README.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). See *Versioning* in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
 
+## [2.8.0-rc.2] — 2027-01-02
+
+### Added
+- The Claimed tab says what your claimed games normally cost in total, for those with a known price, and the CSV has a column for it. ([#126](https://github.com/BL4CKZ375U/loot-magpie/issues/126))
+- A reminder, once, when a game that's still unclaimed is in its last free day. It's part of "New free games" notifications. ([#129](https://github.com/BL4CKZ375U/loot-magpie/issues/129))
+- Under the list: which of your stores have nothing free right now, and a store that couldn't be read says why, with a **Retry** button. ([#128](https://github.com/BL4CKZ375U/loot-magpie/issues/128)) ([#147](https://github.com/BL4CKZ375U/loot-magpie/issues/147))
+- Epic: an option to also claim add-ons that are 100% off. Off at first. ([#130](https://github.com/BL4CKZ375U/loot-magpie/issues/130))
+- Epic: an option to use the account Epic's sign-in page still offers when you were signed out. Off at first. It never enters a password. Tested on a copy of that page; not yet seen on the real one. ([#132](https://github.com/BL4CKZ375U/loot-magpie/issues/132))
+- Steam: skip games by tag, such as Horror, Anime or VR. ([#149](https://github.com/BL4CKZ375U/loot-magpie/issues/149))
+- **I switched accounts**, under each store in Settings: its games are checked afresh for the new account, and your history stays. ([#157](https://github.com/BL4CKZ375U/loot-magpie/issues/157))
+- Website: [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/), made four times a day, with an RSS feed. ([#151](https://github.com/BL4CKZ375U/loot-magpie/issues/151))
+- Website: a comparison with the extension that is called Free Game Claimer. ([#152](https://github.com/BL4CKZ375U/loot-magpie/issues/152))
+- SECURITY.md: how to report a security problem, and what we never ask for. ([#153](https://github.com/BL4CKZ375U/loot-magpie/issues/153))
+- For testing: `--epic-lang` makes a build whose claims open Epic in another language. Released builds can't do that. ([#142](https://github.com/BL4CKZ375U/loot-magpie/issues/142))
+- Releases can also go to Microsoft Edge Add-ons. The step is skipped until its keys are saved. ([#135](https://github.com/BL4CKZ375U/loot-magpie/issues/135))
+
 ### Fixed
+- A game that was "not free" or "not available" once is claimed when the store gives it away again. Before, it stayed skipped until you clicked **Claim now**. ([#146](https://github.com/BL4CKZ375U/loot-magpie/issues/146))
+- When a store can't be reached, it's checked again after 15 minutes instead of at the next scheduled check. ([#147](https://github.com/BL4CKZ375U/loot-magpie/issues/147))
+- Steam: games you own could show as free when Steam's sign-in had lapsed after a day. One game page is opened for a few seconds to renew it, at most once a day. ([#131](https://github.com/BL4CKZ375U/loot-magpie/issues/131))
+- Steam: after it refuses a check, automatic checks leave it alone for a day. ([#127](https://github.com/BL4CKZ375U/loot-magpie/issues/127))
+- Fab: its pages open in English, which the extension knows, whatever your account's language is. Your setting on Fab stays as it is. ([#125](https://github.com/BL4CKZ375U/loot-magpie/issues/125))
+- Epic: a checkout that shows the normal price or "Pay Now" for a moment is given time for the discount to arrive. Nothing is pressed meanwhile. ([#148](https://github.com/BL4CKZ375U/loot-magpie/issues/148))
+- Epic: an error page in front of a game is loaded once more before it counts as an age check that needs you. ([#148](https://github.com/BL4CKZ375U/loot-magpie/issues/148))
+- Epic: an answer without a list of games is an error, and the last list stays. And text that a page's scripts hold no longer counts as shown, which could have looked like a finished order. ([#159](https://github.com/BL4CKZ375U/loot-magpie/issues/159))
+- Firefox for Android: the popup fills the screen, and the option to claim in a window isn't shown, since there are none. Claiming without windows has a test, but nobody has tried it on a phone yet. ([#133](https://github.com/BL4CKZ375U/loot-magpie/issues/133))
 - Tests: one cause of scenarios that now and then failed on the first try. A claim tab is created blank and then sent to the store; with the test tool attached, it sometimes stayed blank, and the tool then reported a crashed page. The tests now wait for the blank page first. The extension itself is unchanged. ([#141](https://github.com/BL4CKZ375U/loot-magpie/issues/141))
 
 ### Changed
+- Games that aren't sold in your region are in a group of their own. ([#158](https://github.com/BL4CKZ375U/loot-magpie/issues/158))
+- Epic's cover images load in a small size (about 12 KB instead of 500), and the browser's page translation leaves game titles alone. ([#150](https://github.com/BL4CKZ375U/loot-magpie/issues/150))
+- README: shorter at the top, with a table of permissions. What contributors need moved to CONTRIBUTING.md. ([#153](https://github.com/BL4CKZ375U/loot-magpie/issues/153))
+- Store texts: STOVE is listed, and the line about pauses no longer promises what stores will do. ([#153](https://github.com/BL4CKZ375U/loot-magpie/issues/153))
+- Website: a note for phones, Epic's question about the right of withdrawal, permissions one by one, and no versions in the changelog that aren't out yet. Videos load only when they're watched. ([#152](https://github.com/BL4CKZ375U/loot-magpie/issues/152))
+- CI: the checks run side by side on five machines, the same ones before a release, and nothing is published unless all pass. ([#145](https://github.com/BL4CKZ375U/loot-magpie/issues/145))
 - Tests: when a scenario fails on the first try, its log is kept and the summary says why. A crashed browser page is named, and ends the try at once instead of after minutes of waiting. The README says where the logs are. ([#141](https://github.com/BL4CKZ375U/loot-magpie/issues/141))
 
 ## [2.8.0-rc.1] — 2027-01-02

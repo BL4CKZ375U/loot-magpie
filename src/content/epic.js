@@ -48,6 +48,8 @@ FGC.run(async (task) => {
       'Place Order', 'Bestellung aufgeben', 'Realizar pedido', 'Passer la commande', 'Effettua ordine', 'Złóż zamówienie',
       'Fazer pedido', 'Разместить заказ', 'Оформить заказ', 'Sipariş Ver', '下订单', '下單', '下訂單', '注文する', '주문하기',
       'تقديم الطلب', 'สั่งซื้อ',
+      // Seen in English while the price was still loading; the others are our own words.
+      'Pay Now', 'Jetzt bezahlen', 'Jetzt zahlen', 'Pagar ahora', 'Payer maintenant', 'Paga ora', 'Zapłać teraz', 'Pagar agora', 'Оплатить сейчас', 'Оплатить', 'Şimdi Öde', '立即付款', '立即支付', '今すぐ支払う', '지금 결제', 'ادفع الآن', 'ชำระเงินตอนนี้', 'ชำระเงินเลย',
     ]),
     // Confirmations around the order: the EU's right of withdrawal, "Device not supported",
     // mature content. Most of the languages other than English are our own
@@ -130,9 +132,31 @@ FGC.run(async (task) => {
   const launcherPrompt =
     '#launcher-onboard-install-prompt-title, #launcher-onboard-rewards-intro-title, #launcher-onboard-install-retry-title';
 
+  // Only with the setting on: Epic's sign-in page can still offer the account used before, as one
+  // card to click. Once per claim, and never anything else on that page: no password, no check.
+  const SIGN_IN_TRIED = 'fgcEpicSignIn';
+  async function useRememberedAccount() {
+    if (sessionStorage.getItem(SIGN_IN_TRIED) === task.id) return false;
+    const cards = () => [...document.querySelectorAll('[id^="account-"]')].filter((c) => visible(c) && !c.parentElement?.closest('[id^="account-"]'));
+    await waitFor(() => FGC.detectCaptcha() || cards().length, { timeout: 20_000 });
+    await sleep(1000); // the rest of the list
+    const found = cards();
+    if (FGC.detectCaptcha() || found.length !== 1) {
+      FGC.log(found.length > 1 ? 'Epic remembers several accounts, so none was picked' : 'Epic offers no account to pick');
+      return false;
+    }
+    sessionStorage.setItem(SIGN_IN_TRIED, task.id);
+    FGC.log('signed out: picking the account Epic remembers');
+    click(found[0]);
+    await sleep(30_000); // Epic goes back to the store, which ends this script
+    return false;
+  }
+
   // Login page: the session has expired.
   if (/^(\/[a-z]{2}(-[a-z]{2})?)?\/(id\/)?login(\/|$)/i.test(location.pathname)) {
-    return inFrame ? null : { status: 'notLoggedIn' };
+    if (inFrame) return null;
+    if (task.mode === 'claim' && task.data?.rememberedAccount === true) await useRememberedAccount();
+    return { status: 'notLoggedIn' };
   }
 
   /* ---------------------------------------------------------- checkout */
@@ -242,6 +266,7 @@ FGC.run(async (task) => {
     let clickedAt = 0;
     let pressAgainAt = 0;
     let paidSeenAt = 0;
+    let pricedSince = 0;
     let unclearSince = 0;
     let orderSeen = false;
     let endedSince = 0;
@@ -270,7 +295,14 @@ FGC.run(async (task) => {
       // amount without a clearly free order counts as one.
       const ordering = buttons.some((b) => L.freeOrder.has(label(b)) || L.paidOrder.has(label(b)));
       if (isFree || (!total && !ordering && !anyPrice())) for (const b of buttons) if (answerable(b)) click(b);
-      if (total && (free || paid)) return { status: 'notFree', message: `Not free for you (total ${total})` };
+      // The normal price can show for a moment before the discount arrives. Nothing is pressed meanwhile.
+      if (total && (free || paid)) {
+        pricedSince ||= Date.now();
+        if (Date.now() - pricedSince > 8000) return { status: 'notFree', message: `Not free for you (total ${total})` };
+        await sleep(1000);
+        continue;
+      }
+      pricedSince = 0;
       if (free) {
         if (isFree) {
           unclearSince = 0;
@@ -299,7 +331,7 @@ FGC.run(async (task) => {
           }
         } else if (!paidSeenAt) {
           paidSeenAt = Date.now();
-        } else if (Date.now() - paidSeenAt > 20_000) {
+        } else if (Date.now() - paidSeenAt > 60_000) {
           return { status: 'notFree', message: 'The checkout asks for payment' };
         }
       }
@@ -357,7 +389,9 @@ FGC.run(async (task) => {
   // worth that wait: there it only means "can't tell".
   const RELOADED = 'fgcEpicReloaded';
   const reloaded = sessionStorage.getItem(RELOADED) === task.id;
-  const signedOutFor = task.mode === 'verify' ? 5000 : reloaded ? 10_000 : 20_000;
+  // Right after signing in, the store can take half a minute to notice.
+  const justSignedIn = sessionStorage.getItem(SIGN_IN_TRIED) === task.id;
+  const signedOutFor = task.mode === 'verify' ? 5000 : justSignedIn ? 40_000 : reloaded ? 10_000 : 20_000;
   let signedOutSince = 0;
   let signedInAt = 0;
   let needsBaseSince = 0;
@@ -407,7 +441,16 @@ FGC.run(async (task) => {
     return null;
   }
   if (state === 'signedOut') {
-    if (reloaded) return { status: 'notLoggedIn' };
+    if (reloaded) {
+      // The header's own "Sign in" link leads back here afterwards.
+      const signIn = document.querySelector('egs-navigation')?.getAttribute('signinlinkhref');
+      if (task.data?.rememberedAccount !== true || !signIn || sessionStorage.getItem(SIGN_IN_TRIED) === task.id) return { status: 'notLoggedIn' };
+      sessionStorage.setItem(SIGN_IN_TRIED, task.id);
+      const to = new URL(signIn, location.href);
+      if (to.origin !== location.origin) return { status: 'notLoggedIn' };
+      location.assign(to.href);
+      return null;
+    }
     sessionStorage.setItem(RELOADED, task.id);
     FGC.log('the page says signed out; loading it once more');
     location.reload(); // the reloaded page runs this script again
@@ -421,6 +464,15 @@ FGC.run(async (task) => {
     const gateText = `${gate.getAttribute('aria-label') || ''} ${text(gate)}`;
     if (REGION_GATE.some((re) => re.test(gateText))) {
       return { status: 'unavailable', message: 'Not available in your region' };
+    }
+    // Epic's error page shows in the same place, and is gone after loading again. A question has fields.
+    const GATE_RELOADED = 'fgcEpicGate';
+    if (!gate.querySelector('input, select, [role="combobox"]') && sessionStorage.getItem(GATE_RELOADED) !== task.id) {
+      sessionStorage.setItem(GATE_RELOADED, task.id);
+      FGC.log('a page in front of the game; loading it once more');
+      await sleep(3000);
+      location.reload(); // the reloaded page runs this script again
+      return null;
     }
     // Age check or parental PIN: only the user can answer it.
     FGC.attention('epicGate');

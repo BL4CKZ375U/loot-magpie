@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Grę rozdawaną na stronie głównej GOG.
 > • Darmowe gry w IndieGala.
 > • Płatne gry, które twórcy na itch.io udostępniają przez jakiś czas za darmo.
+> • Płatne gry, które STOVE udostępnia przez jakiś czas za darmo.
 > • Gry dostępne w Prime Gaming, jeśli masz Prime.
 > • Darmowe zasoby do Unreal Engine w Fab.
 > • Gry rozdawane w kilku innych sklepach: są na liście, a odbierasz je samodzielnie.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **Jak to działa**
 > • Sprawdza według wybranego harmonogramu (co kilka godzin, codziennie, przy starcie przeglądarki albo tylko po kliknięciu).
 > • Najpierw pokazuje listę darmowych gier i pyta, czy odbierać je automatycznie.
-> • Odbiera po jednej grze w karcie w tle, z przerwami, żeby sklepy nie uznały Twojego konta za podejrzane.
+> • Odbiera po jednej grze w karcie w tle, z przerwami, co pozwala uniknąć większości kontroli bezpieczeństwa.
 > • Prosi o pomoc tylko wtedy, gdy to konieczne: przy logowaniu, kontroli bezpieczeństwa lub umowie licencyjnej, której jeszcze nie zaakceptowano.
 > • Nigdy nie potwierdza zamówienia, za które trzeba zapłacić.
 > • Odebrane gry trafiają na listę ukończonych, a historia z wyszukiwarką przechowuje każdą z nich. Można ją wyeksportować do CSV.

@@ -558,7 +558,7 @@
     "message": "Cuando aparecen nuevos juegos gratis"
   },
   "notifyNewHint": {
-    "message": "Útil si no reclamas automáticamente, y para «Otras tiendas»"
+    "message": "Útil si no reclamas automáticamente, y para «Otras tiendas». También te avisa una vez, un día antes de que un juego deje de ser gratis"
   },
   "notifyAlways": {
     "message": "Los inicios de sesión, controles de seguridad y códigos siempre se notifican"
@@ -832,5 +832,104 @@
   },
   "noteCodeOnPage": {
     "message": "Reclamado. Abre la página de la oferta para ver el código."
+  },
+  "totalWorth": {
+    "message": "Valor aproximado: $1 (precio conocido en $2 de $3 juegos)"
+  },
+  "nothingFree": {
+    "message": "Nada gratis ahora mismo: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "En Steam solo cuentan los juegos de pago con un 100 % de descuento, no los que siempre son gratis"
+  },
+  "steamRefused": {
+    "message": "Steam rechaza las búsquedas por ahora. Próximo intento: $1"
+  },
+  "stateRefused": {
+    "message": "Rechazó la última búsqueda"
+  },
+  "optEpicAddons": {
+    "message": "Reclamar también complementos"
+  },
+  "optEpicAddonsHint": {
+    "message": "Solo los que normalmente cuestan dinero. La mayoría necesita el juego base en tu biblioteca"
+  },
+  "optEpicAccount": {
+    "message": "Usar la cuenta que Epic recuerda"
+  },
+  "optEpicAccountHint": {
+    "message": "Si Epic cerró tu sesión pero aún ofrece tu cuenta, la extensión hace clic en ella. Nunca escribe una contraseña, y Epic puede mostrar más controles de seguridad"
+  },
+  "endingGames_one": {
+    "message": "$1 juego dejará pronto de ser gratis"
+  },
+  "endingGames_other": {
+    "message": "$1 juegos dejarán pronto de ser gratis"
+  },
+  "skipTag": {
+    "message": "Omitido: $1"
+  },
+  "optSkipTags": {
+    "message": "Omitir juegos con estas etiquetas de Steam"
+  },
+  "whyUnreachable": {
+    "message": "No se pudo acceder a $1 en la última búsqueda. Puede que esté caído o que no tuvieras conexión."
+  },
+  "whySecurity": {
+    "message": "$1 pidió un control de seguridad. Abre su sitio una vez y vuelve a intentarlo."
+  },
+  "whyUnknown": {
+    "message": "$1 dio una respuesta que la extensión no conoce. Si sigue así, avísanos."
+  },
+  "secRegion": {
+    "message": "No se vende en tu región"
+  },
+  "otherAccount": {
+    "message": "He cambiado de cuenta"
+  },
+  "otherAccountHint": {
+    "message": "¿Usas ahora otra cuenta allí? Entonces se revisa de nuevo cada juego. Tu historial se conserva."
+  },
+  "tagHorror": {
+    "message": "Terror"
+  },
+  "tagGore": {
+    "message": "Sangrientos"
+  },
+  "tagViolent": {
+    "message": "Violentos"
+  },
+  "tagNudity": {
+    "message": "Desnudos"
+  },
+  "tagSexual": {
+    "message": "Contenido sexual"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Novelas visuales"
+  },
+  "tagVr": {
+    "message": "RV"
+  },
+  "tagMmo": {
+    "message": "Multijugador masivo"
+  },
+  "tagCasual": {
+    "message": "Casuales"
+  },
+  "tagSimulation": {
+    "message": "Simulación"
+  },
+  "tagPuzzle": {
+    "message": "Puzles"
+  },
+  "tagRacing": {
+    "message": "Carreras"
+  },
+  "tagSports": {
+    "message": "Deportes"
   }
 }

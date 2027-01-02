@@ -582,7 +582,7 @@
     "message": "Gdy pojawią się nowe darmowe gry"
   },
   "notifyNewHint": {
-    "message": "Przydatne, gdy automatyczne odbieranie jest wyłączone, oraz dla listy „Inne sklepy”"
+    "message": "Przydatne, gdy automatyczne odbieranie jest wyłączone, oraz dla listy „Inne sklepy”. Przypomina też raz, dzień przed końcem darmowej oferty"
   },
   "notifyAlways": {
     "message": "Powiadomienia o logowaniu, kontrolach bezpieczeństwa i kodach są zawsze włączone"
@@ -868,5 +868,110 @@
   },
   "noteCodeOnPage": {
     "message": "Odebrano. Otwórz stronę oferty, aby zobaczyć kod."
+  },
+  "totalWorth": {
+    "message": "Warte około $1 (cena znana dla $2 z $3 gier)"
+  },
+  "nothingFree": {
+    "message": "Teraz nic za darmo: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Na Steamie liczą się tylko płatne gry przecenione o 100%, a nie gry zawsze darmowe"
+  },
+  "steamRefused": {
+    "message": "Steam na razie odrzuca sprawdzanie. Następna próba: $1"
+  },
+  "stateRefused": {
+    "message": "Odrzucono ostatnie sprawdzenie"
+  },
+  "optEpicAddons": {
+    "message": "Odbieraj też dodatki"
+  },
+  "optEpicAddonsHint": {
+    "message": "Tylko te, które normalnie są płatne. Większość wymaga podstawowej wersji gry w bibliotece"
+  },
+  "optEpicAccount": {
+    "message": "Używaj konta zapamiętanego przez Epic"
+  },
+  "optEpicAccountHint": {
+    "message": "Gdy Epic Cię wyloguje, ale nadal proponuje Twoje konto, rozszerzenie je klika. Nigdy nie wpisuje hasła, a Epic może częściej wyświetlać kontrole bezpieczeństwa"
+  },
+  "endingGames_one": {
+    "message": "$1 gra wkrótce przestanie być darmowa"
+  },
+  "endingGames_few": {
+    "message": "$1 gry wkrótce przestaną być darmowe"
+  },
+  "endingGames_many": {
+    "message": "$1 gier wkrótce przestanie być darmowych"
+  },
+  "endingGames_other": {
+    "message": "$1 gry wkrótce przestanie być darmowe"
+  },
+  "skipTag": {
+    "message": "Pominięto: $1"
+  },
+  "optSkipTags": {
+    "message": "Pomijaj gry z tymi tagami Steam"
+  },
+  "whyUnreachable": {
+    "message": "Przy ostatnim sprawdzaniu nie udało się połączyć z: $1. Sklep może mieć awarię albo nie było internetu."
+  },
+  "whySecurity": {
+    "message": "$1: wymagana kontrola bezpieczeństwa. Otwórz raz stronę sklepu i spróbuj ponownie."
+  },
+  "whyUnknown": {
+    "message": "$1: odpowiedź, której rozszerzenie nie zna. Jeśli to się powtarza, zgłoś to."
+  },
+  "secRegion": {
+    "message": "Niedostępne w Twoim regionie"
+  },
+  "otherAccount": {
+    "message": "Zmieniono konto"
+  },
+  "otherAccountHint": {
+    "message": "Używasz tam teraz innego konta? Każda gra zostanie sprawdzona od nowa. Historia zostaje."
+  },
+  "tagHorror": {
+    "message": "Horror"
+  },
+  "tagGore": {
+    "message": "Krew"
+  },
+  "tagViolent": {
+    "message": "Przemoc"
+  },
+  "tagNudity": {
+    "message": "Nagość"
+  },
+  "tagSexual": {
+    "message": "Treści seksualne"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Powieść wizualna"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "MMO"
+  },
+  "tagCasual": {
+    "message": "Rekreacyjne"
+  },
+  "tagSimulation": {
+    "message": "Symulatory"
+  },
+  "tagPuzzle": {
+    "message": "Łamigłówki"
+  },
+  "tagRacing": {
+    "message": "Wyścigowe"
+  },
+  "tagSports": {
+    "message": "Sportowe"
   }
 }

@@ -43,8 +43,8 @@ export function log(msg, level = 'info') {
   return logQueue;
 }
 
-export async function updateStoreStatus(store, status, message = '') {
+export async function updateStoreStatus(store, status, message = '', reason = '') {
   const { storeStatus = {} } = await local.get('storeStatus');
-  storeStatus[store] = { status, message, at: Date.now() };
+  storeStatus[store] = { status, message, ...(reason ? { reason } : {}), at: Date.now() };
   await local.set({ storeStatus });
 }

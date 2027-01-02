@@ -16,6 +16,7 @@ import {
   safeImage,
   REPO_URL,
   SITE_URL,
+  STEAM_TAGS,
 } from '../shared/constants.js';
 import { IS_FIREFOX } from '../background/storage.js';
 import { LANG, joinNames, relative, storedText, storeName, storeShort, t, tn, translatePage } from '../shared/i18n.js';
@@ -102,6 +103,7 @@ async function loadState() {
     whatsNew: s.whatsNew || null,
     rateAsk: s.rateAsk || {},
     log: s.log || [],
+    steamWaitUntil: s.steamWaitUntil || 0,
   };
   for (const store of STORE_ORDER) {
     try {
@@ -334,6 +336,9 @@ function renderBanners() {
               b.textContent = r?.queued ? t('queued') : r?.ok ? t('checking') : t('couldNotStart');
             },
           }),
+          // Signed out after claims worked: the option for that, without looking for it.
+          s === 'epic' && !state.settings.epicRememberedAccount && Object.values(state.claimed).some((c) => c.store === 'epic' && c.how === 'claimed') &&
+            el('label', { class: 'login-hint' }, el('input', { type: 'checkbox', onchange: () => { state.settings.epicRememberedAccount = true; save().then(render); } }), ` ${t('optEpicAccount')}`),
           STORES[s].loginHint && el('div', { class: 'login-hint', text: t(STORES[s].loginHint) })
         )
       );
@@ -459,7 +464,7 @@ function gameCard(g) {
   const a = state.attempts[g.key];
   const isIgnored = !!state.ignored[g.key];
   const skip = label === t('stSkipped') ? skipReason(g, state.settings) : null;
-  const note = skip ? t(...skip) : g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
+  const note = skip ? t(skip[0], ...skip.slice(1).map((v) => (v?.message ? t(v.message) : v))) : g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
   const canClaim =
     !state.running && !state.claimed[g.key] && !isIgnored && g.status === 'available' && !STORES[g.store].notifyOnly;
   const isNew = g.firstSeen && Date.now() - g.firstSeen < NEW_TAG_MS && !state.claimed[g.key] && kind !== 'ok';
@@ -468,7 +473,7 @@ function gameCard(g) {
     thumb(g.image),
     el('div', { class: 'info' },
       el('div', { class: 'title-row' },
-        el('div', { class: 'title', text: g.title }),
+        el('div', { class: 'title', translate: 'no', text: g.title }),
         isNew ? el('span', { class: 'new', text: t('new') }) : null
       ),
       el('div', { class: 'meta', text: metaLine(g) }),
@@ -502,6 +507,26 @@ function gameCard(g) {
   );
 }
 
+/** Under the list: why a store that's switched on has nothing in it. Otherwise it looks broken. */
+function quietLines({ empty = false } = {}) {
+  const shown = enabledStores().filter((s) => access[s] && (filter === 'all' || filter === s));
+  const lines = [];
+  const none = shown.filter((s) => state.storeStatus[s]?.status === 'ok' && !state.games[s]?.length);
+  if (none.length && !empty) {
+    lines.push(el('p', { class: 'quiet', title: none.includes('steam') ? t('nothingFreeSteam') : null, text: t('nothingFree', joinNames(none.map(storeShort))) }));
+  }
+  if (shown.includes('steam') && state.storeStatus.steam?.status === 'refused') {
+    lines.push(el('p', { class: 'quiet', text: t('steamRefused', until(Math.max(state.steamWaitUntil, Date.now()))) }));
+  }
+  for (const s of shown) {
+    const st = state.storeStatus[s];
+    if (st?.status !== 'error') continue;
+    const why = st.reason === 'unreachable' ? t('whyUnreachable', storeShort(s)) : st.reason === 'security' ? t('whySecurity', storeShort(s)) : t('whyUnknown', storeShort(s));
+    lines.push(el('p', { class: 'quiet problem' }, `${why} `, !state.running && el('button', { class: 'mini', text: t('retry'), onclick: () => send({ type: 'fgc:loggedIn', store: s }) })));
+  }
+  return lines;
+}
+
 function renderGames() {
   const box = $('gameSections');
   const games = visibleGames().filter((g) => filter === 'all' || g.store === filter);
@@ -512,17 +537,19 @@ function renderGames() {
       el('div', { class: 'empty-state' },
         el('strong', { text: never ? t('noChecksYet') : t('noGiveaways') }),
         never ? t('noChecksYetText') : t('noGiveawaysText')
-      )
+      ),
+      ...quietLines({ empty: true })
     );
     return;
   }
 
-  const groups = { now: [], upcoming: [], other: [], done: [], ignored: [] };
+  const groups = { now: [], upcoming: [], other: [], region: [], done: [], ignored: [] };
   for (const g of games) {
     const [, kind] = itemState(g);
     if (isDone(g)) groups.done.push(g);
     else if (state.ignored[g.key]) groups.ignored.push(g);
     else if (g.status === 'upcoming') groups.upcoming.push(g);
+    else if (g.regionLocked) groups.region.push(g);
     else if (g.status === 'manual') groups.other.push(g);
     else groups.now.push([g, kind]);
   }
@@ -546,8 +573,10 @@ function renderGames() {
       section(t('secNow'), groups.now),
       section(t('secUpcoming'), groups.upcoming),
       section(t('secOther'), groups.other),
+      section(t('secRegion'), groups.region, { collapsed: true }),
       section(t('secDone'), groups.done, { collapsed: true }),
       section(t('secIgnored'), groups.ignored, { collapsed: true }),
+      ...quietLines(),
     ].filter(Boolean)
   );
 }
@@ -559,12 +588,21 @@ function claimedList() {
     .sort((a, b) => b.at - a.at);
 }
 
+const dollars = (n) => new Intl.NumberFormat(LANG, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+
 function renderHistory() {
   const items = claimedList();
   const all = Object.values(state.claimed);
   const byStore = STORE_ORDER.map((s) => [s, all.filter((c) => c.store === s && c.how === 'claimed').length]).filter(([, n]) => n);
   $('historySummary').textContent = byStore.length
     ? byStore.map(([s, n]) => `${storeShort(s)} ${n}`).join(' · ')
+    : '';
+  // Older claims have no price, and not every store tells one: so it says how many it covers.
+  const mine = all.filter((c) => c.how === 'claimed');
+  const priced = mine.filter((c) => c.worth > 0);
+  $('historyWorth').hidden = !priced.length;
+  $('historyWorth').textContent = priced.length
+    ? t('totalWorth', dollars(priced.reduce((sum, c) => sum + c.worth, 0)), priced.length, mine.length)
     : '';
 
   // Grouped by month.
@@ -582,7 +620,7 @@ function renderHistory() {
             el('li', { class: 'game', onclick: () => openTab(c.url) },
               thumb(c.image),
               el('div', { class: 'info' },
-                el('div', { class: 'title', text: c.title }),
+                el('div', { class: 'title', translate: 'no', text: c.title }),
                 el('div', { class: 'meta', text: `${isolate(storeName(c.store))} · ${isolate(new Date(c.at).toLocaleDateString())}` }),
                 el('div', { class: 'row-actions' },
                   el('span', { class: 'badge ok', text: c.how === 'owned' ? t('alreadyOwned') : t('stClaimed') }),
@@ -660,6 +698,8 @@ function storeOptions(key) {
     case 'epic':
       return subGroup(
         flag('epicSales', t('optSales'), t('optSalesHint')),
+        flag('epicRememberedAccount', t('optEpicAccount'), t('optEpicAccountHint')),
+        flag('epicAddons', t('optEpicAddons'), t('optEpicAddonsHint')),
         flag('epicMobileAndroid', t('optAndroid'), t('optAndroidHint')),
         flag('epicMobileIos', t('optIos'), t('optIosHint')),
         flag('epicPace', t('optPace'), t('optPaceHint'))
@@ -672,7 +712,11 @@ function storeOptions(key) {
         el('label', { class: 'row' }, el('span', {}, t('optMinReviews')), num),
         flag('steamSkipMature', t('optSkipMature')),
         flag('steamSkipAi', t('optSkipAi'), t('optSkipAiHint')),
-        flag('steamIncludeDlc', t('optDlc'))
+        flag('steamIncludeDlc', t('optDlc')),
+        el('details', { class: 'tags' },
+          el('summary', { text: t('optSkipTags') }),
+          ...Object.entries(STEAM_TAGS).map(([id, name]) => toggle(t(name), null, s.steamSkipTags[id], (v) => { s.steamSkipTags[id] = v; save(); }))
+        )
       );
     }
     case 'gog':
@@ -752,6 +796,7 @@ function renderSettings() {
     if (!access[key]) return el('span', { class: 'store-state bad', text: t('stateNoAccess') });
     if (st?.status === 'notLoggedIn') return el('span', { class: 'store-state bad', text: t('stateLoggedOut') });
     if (st?.status === 'noPrime') return el('span', { class: 'store-state bad', text: t('stateNoPrime') });
+    if (st?.status === 'refused') return el('span', { class: 'store-state bad', text: t('stateRefused') });
     if (st?.status === 'error') return el('span', { class: 'store-state bad', text: t('stateErrors') });
     if (st?.status === 'ok') return el('span', { class: 'store-state ok', text: t('stateOk') });
     return null;
@@ -788,6 +833,18 @@ function renderSettings() {
     const listOnly = listOnlyRow(key);
     const options = storeOptions(key) || (listOnly && subGroup());
     if (listOnly) options.prepend(listOnly);
+    // Only once something was claimed there: before that there's nothing to look at afresh.
+    if (!STORES[key].notifyOnly && Object.keys(state.claimed).some((k) => k.startsWith(`${key}:`) && !k.includes('@'))) {
+      const button = el('button', { class: 'mini', text: t('otherAccount'), onclick: async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        const r = await send({ type: 'fgc:otherAccount', store: key });
+        b.textContent = r?.ok ? t('checking') : t('couldNotStart');
+      } });
+      const line = el('div', { class: 'row' }, el('span', {}, el('small', { text: t('otherAccountHint') })), button);
+      (options || subGroup()).append(line);
+      if (!options) return el('div', { class: 'store-block' }, row, subGroup(line));
+    }
     return el('div', { class: 'store-block' }, row, options);
   });
 
@@ -831,7 +888,7 @@ function renderSettings() {
         ? toggle(t('checkOnStart'), null, s.runOnStartup, (v) => { s.runOnStartup = v; save(); })
         : null,
       toggle(t('claimAuto'), t('claimAutoHint'), s.autoClaim, (v) => { s.autoClaim = v; save(); }),
-      el('label', { class: 'row' }, el('span', {}, t('openPagesIn')), tabMode)
+      api.windows && el('label', { class: 'row' }, el('span', {}, t('openPagesIn')), tabMode)
     ),
 
     el('h2', { text: t('notifications') }),
@@ -888,9 +945,9 @@ function renderSettings() {
 /* --------------------------------------------------- export & diagnostics */
 
 function exportCsv() {
-  const rows = [['Title', 'Store', 'Status', 'Date', 'URL', 'Note']];
+  const rows = [['Title', 'Store', 'Status', 'Date', 'URL', 'Note', 'Normal price (USD)']];
   for (const c of claimedList()) {
-    rows.push([c.title, STORES[c.store]?.name || c.store, c.how === 'owned' ? 'Already owned' : 'Claimed', new Date(c.at).toISOString(), c.url, c.note || '']);
+    rows.push([c.title, STORES[c.store]?.name || c.store, c.how === 'owned' ? 'Already owned' : 'Claimed', new Date(c.at).toISOString(), c.url, c.note || '', c.worth ? c.worth.toFixed(2) : '']);
   }
   // Quote every cell, and defuse cells a spreadsheet would run as a formula
   // (a game title from a feed could start with =, +, - or @).
@@ -991,7 +1048,7 @@ $('reportBtn').addEventListener('click', reportProblem);
 
 (async () => {
   // Opened as a page, not as the toolbar popup: fill the window.
-  document.documentElement.classList.toggle('page', new URLSearchParams(location.search).has('page'));
+  document.documentElement.classList.toggle('page', new URLSearchParams(location.search).has('page') || !api.windows); // Android shows the popup as a whole page
   translatePage(document);
   bindTabs();
   await followNotification().catch(() => {});

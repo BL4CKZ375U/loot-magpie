@@ -207,6 +207,27 @@ const check = (name, ok, detail = '') => {
   const caught = (await page.locator('.caught-up').textContent().catch(() => '')) || '';
   check('All done: an "All caught up" line', /All caught up: all 4 free games/.test(caught), caught);
 
+  // What the claims were worth, and why a store that's switched on shows nothing.
+  await sw.evaluate(async () => {
+    const { claimed } = await chrome.storage.local.get('claimed');
+    claimed['epic:still-free'].worth = 29.99;
+    claimed['epic:claimed-just-now'].worth = 9.99;
+    await chrome.storage.local.set({ claimed, storeStatus: { epic: { status: 'ok', at: Date.now() }, steam: { status: 'ok', at: Date.now() } } });
+  });
+  await page.waitForTimeout(700);
+  const quiet = () => page.locator('#gameSections .quiet').allTextContents();
+  check('A store with nothing free says so', (await quiet()).join() === 'Nothing free right now: Steam', (await quiet()).join());
+  if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, 'quiet.png') });
+  await sw.evaluate(() => chrome.storage.local.set({ storeStatus: { steam: { status: 'refused', at: Date.now() } }, steamWaitUntil: Date.now() + 36e5 }));
+  await page.waitForTimeout(700);
+  check('Steam refusing checks shows one quiet line', /^Steam is turning down checks for now\. Next try: /.test((await quiet()).join()), (await quiet()).join());
+  await page.click('.tabs button[data-tab="history"]');
+  const worthLine = (await page.locator('#historyWorth').textContent()) || '';
+  check('The Claimed tab adds up the prices it knows', worthLine === 'Worth about $40 (2 of 3 games have a known price)', worthLine);
+  if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, 'worth.png') });
+  await sw.evaluate(async () => { await chrome.storage.local.set({ storeStatus: {} }); await chrome.storage.local.remove('steamWaitUntil'); });
+  await page.click('.tabs button[data-tab="games"]');
+
   // "Claim free games automatically?" after a check leaves games waiting (default install).
   await sw.evaluate((g) => chrome.storage.local.set({
     games: { epic: [g, { ...g, key: 'epic:two', title: 'two' }], steam: [{ ...g, key: 'steam:three', store: 'steam', title: 'three' }] },

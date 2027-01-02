@@ -558,7 +558,7 @@
     "message": "Quand de nouveaux jeux gratuits apparaissent"
   },
   "notifyNewHint": {
-    "message": "Pratique si la récupération automatique est désactivée, et pour « Autres boutiques »"
+    "message": "Pratique si la récupération automatique est désactivée, et pour « Autres boutiques ». Vous rappelle aussi une fois, un jour avant la fin, qu'un jeu ne sera plus gratuit"
   },
   "notifyAlways": {
     "message": "Les connexions, contrôles de sécurité et codes sont toujours notifiés"
@@ -832,5 +832,104 @@
   },
   "noteCodeOnPage": {
     "message": "Récupéré. Ouvrez la page de l'offre pour voir le code."
+  },
+  "totalWorth": {
+    "message": "Valeur d'environ $1 (prix connu pour $2 jeux sur $3)"
+  },
+  "nothingFree": {
+    "message": "Rien de gratuit en ce moment : $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Sur Steam, seuls comptent les jeux payants à -100 %, pas les jeux toujours gratuits"
+  },
+  "steamRefused": {
+    "message": "Steam refuse les vérifications pour l'instant. Prochain essai : $1"
+  },
+  "stateRefused": {
+    "message": "Dernière vérification refusée"
+  },
+  "optEpicAddons": {
+    "message": "Récupérer aussi les extensions de jeux"
+  },
+  "optEpicAddonsHint": {
+    "message": "Seulement celles qui sont normalement payantes. La plupart nécessitent le jeu de base dans votre bibliothèque"
+  },
+  "optEpicAccount": {
+    "message": "Utiliser le compte mémorisé par Epic"
+  },
+  "optEpicAccountHint": {
+    "message": "Si Epic vous a déconnecté mais propose encore votre compte, l'extension clique dessus. Elle ne saisit jamais de mot de passe, et Epic peut afficher davantage de contrôles de sécurité"
+  },
+  "endingGames_one": {
+    "message": "$1 jeu ne sera bientôt plus gratuit"
+  },
+  "endingGames_other": {
+    "message": "$1 jeux ne seront bientôt plus gratuits"
+  },
+  "skipTag": {
+    "message": "Ignoré : $1"
+  },
+  "optSkipTags": {
+    "message": "Ignorer les jeux avec ces tags Steam"
+  },
+  "whyUnreachable": {
+    "message": "$1 était injoignable lors de la dernière vérification. Le site est peut-être en panne, ou vous étiez hors ligne."
+  },
+  "whySecurity": {
+    "message": "$1 a demandé un contrôle de sécurité. Ouvrez son site une fois, puis réessayez."
+  },
+  "whyUnknown": {
+    "message": "$1 a donné une réponse que l'extension ne connaît pas. Si cela persiste, signalez-le."
+  },
+  "secRegion": {
+    "message": "Non vendu dans votre région"
+  },
+  "otherAccount": {
+    "message": "J'ai changé de compte"
+  },
+  "otherAccountHint": {
+    "message": "Vous utilisez maintenant un autre compte ? Chaque jeu sera revérifié. Votre historique reste."
+  },
+  "tagHorror": {
+    "message": "Horreur"
+  },
+  "tagGore": {
+    "message": "Sanglant"
+  },
+  "tagViolent": {
+    "message": "Violence"
+  },
+  "tagNudity": {
+    "message": "Nudité"
+  },
+  "tagSexual": {
+    "message": "Contenu à caractère sexuel"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Roman graphique"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "Massivement multijoueur"
+  },
+  "tagCasual": {
+    "message": "Casual"
+  },
+  "tagSimulation": {
+    "message": "Simulation"
+  },
+  "tagPuzzle": {
+    "message": "Casse-tête"
+  },
+  "tagRacing": {
+    "message": "Course"
+  },
+  "tagSports": {
+    "message": "Sport"
   }
 }

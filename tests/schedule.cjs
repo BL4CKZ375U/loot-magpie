@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { plannedTime, missedCheck, unlockTime, orderWait, recentOrders } = await import('../src/background/schedule.js');
+  const { plannedTime, missedCheck, unlockTime, orderWait, recentOrders, endingSoon } = await import('../src/background/schedule.js');
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime(); // December 2026: the 24th is a Thursday
   const weekly = { interval: 'weekly', weeklyDay: 4, dailyHour: 18 };
   const daily = { interval: 'daily', dailyHour: 18 };
@@ -62,6 +62,21 @@ const assert = require('node:assert/strict');
   assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, random: () => 0 }), at(25, 20) + 2 * min);
   assert.equal(unlockTime([soon], { now: at(25, 20), missed: true, planned: at(25, 20, 9) }), at(25, 20, 9), 'a postponed check is kept');
   assert.equal(unlockTime([soon], { now: at(26, 20), missed: true }), 0, 'over');
+
+  // The reminder in a game's last free day: once per giveaway.
+  const ends = (key, t) => ({ key, endDate: new Date(t).toISOString() });
+  const list = [ends('a', at(25, 18)), ends('b', at(26, 13)), ends('c', at(25, 11)), { key: 'd' }, { key: 'e', endDate: 'soon' }];
+  const first = endingSoon(list, { old: ends('old', at(25, 11)).endDate }, at(25, 12));
+  assert.deepEqual(first.due.map((i) => i.key), ['a'], 'not the one with more than a day, over, or without a date');
+  assert.deepEqual(Object.keys(first.reminded), ['a'], 'ended ones are forgotten');
+  assert.deepEqual(endingSoon(list, first.reminded, at(25, 13, 1)).due.map((i) => i.key), ['b'], 'each only once');
+  assert.deepEqual(endingSoon([ends('a', at(25, 20))], first.reminded, at(25, 13)).due.length, 1, 'a later end counts again');
+
+  // The address of a claim tab: Fab in English, every other as it is.
+  const { claimUrl, EPIC_TEST_LANG } = await import('../src/shared/constants.js');
+  assert.equal(claimUrl({ store: 'fab', url: 'https://www.fab.com/listings/x' }), 'https://www.fab.com/listings/x?lang=en');
+  assert.equal(claimUrl({ store: 'epic', url: 'https://store.epicgames.com/en-US/p/x' }), 'https://store.epicgames.com/en-US/p/x');
+  assert.equal(EPIC_TEST_LANG, '', 'set by test builds only');
   console.log('schedule: PASS');
 })().catch((e) => {
   console.error(e);

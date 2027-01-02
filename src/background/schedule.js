@@ -1,6 +1,6 @@
-// When the daily and weekly checks are due (local time, so summer time is followed), and
-// how long an Epic order has to wait.
-import { EPIC_MAX_ORDERS, EPIC_ORDERS_MS, INTERVALS } from '../shared/constants.js';
+// When the daily and weekly checks are due (local time, so summer time is followed), how long
+// an Epic order has to wait, and which games stop being free soon.
+import { ENDING_SOON_MS, EPIC_MAX_ORDERS, EPIC_ORDERS_MS, INTERVALS } from '../shared/constants.js';
 
 /** The next planned time of a daily or weekly check, or with `past` the one before it. */
 export function plannedTime(settings, { past = false, now = Date.now() } = {}) {
@@ -50,6 +50,21 @@ export function unlockTime(items, { planned = 0, missed = false, now = Date.now(
     else times.push(retry ? latest : from + min + Math.floor(random() * (max - min)));
   }
   return times.length ? Math.min(...times) : 0;
+}
+
+/**
+ * The games to remind about: free for less than a day more, and not reminded about yet.
+ * `reminded` holds the end that was announced per game, so a later giveaway counts again.
+ * Returns the games, and `reminded` with them added and the ended ones left out.
+ */
+export function endingSoon(items, reminded = {}, now = Date.now()) {
+  const keep = Object.fromEntries(Object.entries(reminded).filter(([, end]) => Date.parse(end) > now));
+  const due = items.filter((i) => {
+    const left = Date.parse(i.endDate) - now;
+    return left > 0 && left <= ENDING_SOON_MS && keep[i.key] !== i.endDate;
+  });
+  for (const i of due) keep[i.key] = i.endDate;
+  return { due, reminded: keep };
 }
 
 /** The Epic orders that still count towards the limit, oldest first. Times in the future (the clock was changed) don't. */

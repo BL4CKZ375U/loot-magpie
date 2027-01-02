@@ -45,7 +45,7 @@ export async function lookupTask(tabId) {
 
 async function inject(tabId, task) {
   const script = STORES[task.store]?.script;
-  if (!script) return;
+  if (!script || task.mode === 'open') return;
   try {
     await api.scripting.executeScript({
       target: { tabId, allFrames: true },
@@ -58,7 +58,13 @@ async function inject(tabId, task) {
 
 api.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== 'complete') return;
-  lookupTask(tabId).then((task) => task && inject(tabId, task));
+  lookupTask(tabId).then(async (task) => {
+    if (task?.mode === 'open') {
+      // Only a page to load, with nothing to do on it. Before that, the tab is on the blank page.
+      const tab = await api.tabs.get(tabId).catch(() => null);
+      if (isStoreUrl(tab?.url, task.store)) pending.get(task.id)?.resolve({ status: 'ok' });
+    } else if (task) inject(tabId, task);
+  });
 });
 
 async function openTaskTab(settings) {
@@ -113,7 +119,7 @@ export async function closeClaimWindow() {
   claimWindowId = null;
 }
 
-/** Opens task.url in a background tab and waits for the page script's result. */
+/** Opens task.url in a background tab and waits for the page script's result (mode 'open': until it has loaded). */
 export async function runTask(task, { timeout = 120_000 } = {}) {
   // Only the store's own https pages are ever opened and scripted, whatever a feed or page said.
   if (!isStoreUrl(task.url, task.store)) {

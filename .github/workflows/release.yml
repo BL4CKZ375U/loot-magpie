@@ -3,11 +3,12 @@
 # commit with that version if it doesn't exist yet, so a release needs no terminal).
 #  1. Checks that the tag matches package.json and that CHANGELOG.md has its section.
 #     A final version also needs a real claim made with exactly this code (docs/live-proof.json).
-#  2. Runs every check (build, ESLint, types, Mozilla's linter, all tests).
+#  2. Runs every check (checks.yml: build, ESLint, types, Mozilla's linter, all tests). If one
+#     fails, nothing below happens.
 #  3. Creates the GitHub release with both zips and the changelog section as notes.
-#  4. For a final version (no "-rc.N"), submits it to the Chrome Web Store and to
-#     addons.mozilla.org. Each store step is skipped, with a notice, until its
-#     secrets are set up (see docs/PUBLISHING.md). Both stores review it before users get it.
+#  4. For a final version (no "-rc.N"), submits it to the Chrome Web Store, addons.mozilla.org
+#     and Microsoft Edge Add-ons. Each store step is skipped, with a notice, until its
+#     secrets are set up (see docs/PUBLISHING.md). Every store reviews it before users get it.
 name: Release
 
 on:
@@ -27,11 +28,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     permissions:
-      contents: write # create the GitHub release
+      contents: write # create the tag
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -96,25 +97,44 @@ jobs:
         if: steps.version.outputs.prerelease == 'false'
         run: node tools/release-proof.mjs || { echo "::error::No proof of a real claim with this code. See tools/release-proof.mjs"; exit 1; }
 
+  checks:
+    needs: version
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.version.outputs.tag }}
+
+  build:
+    needs: [version, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the GitHub release
+    outputs:
+      version: ${{ needs.version.outputs.version }}
+      prerelease: ${{ needs.version.outputs.prerelease }}
+      tag: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          fetch-depth: 0 # the tag gives the build its plain version name
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run lint:firefox
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
-        env:
-          FGC_TEST_JOBS: 2 # as in CI: fewer Chromium crashes on GitHub's machines
+      - run: node tests/version-name.cjs
 
       - name: Release notes from CHANGELOG.md
-        run: node tools/release-notes.mjs "${{ steps.version.outputs.version }}" > release-notes.md
+        run: node tools/release-notes.mjs "${{ needs.version.outputs.version }}" > release-notes.md
 
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.version.outputs.version }}
-          VERSION: ${{ steps.version.outputs.version }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          TAG: v${{ needs.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
           flags=()
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
@@ -196,3 +216,68 @@ jobs:
           npx web-ext sign --channel listed --source-dir dist/firefox \
             --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" \
             --amo-metadata amo-metadata.json --approval-timeout 0
+
+  edge-add-ons:
+    needs: build
+    if: needs.build.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    env:
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+      - name: Upload and submit for review
+        run: |
+          if [ -z "$EDGE_PRODUCT_ID" ] || [ -z "$EDGE_CLIENT_ID" ] || [ -z "$EDGE_API_KEY" ]; then
+            echo "::notice::Edge Add-ons secrets are not set: skipped. See docs/PUBLISHING.md."
+            exit 0
+          fi
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const { EDGE_PRODUCT_ID, EDGE_CLIENT_ID, EDGE_API_KEY, VERSION } = process.env;
+          const host = process.env.EDGE_API || 'https://api.addons.microsoftedge.microsoft.com';
+          const base = `${host}/v1/products/${EDGE_PRODUCT_ID}/submissions`;
+          const auth = { Authorization: `ApiKey ${EDGE_API_KEY}`, 'X-ClientID': EDGE_CLIENT_ID };
+          const wait = Number(process.env.EDGE_WAIT_MS || 5000);
+          const fail = (message) => { console.log(`::error::Edge Add-ons: ${message}`); process.exit(1); };
+
+          async function call(what, url, options = {}) {
+            const res = await fetch(url, { ...options, headers: { ...auth, ...options.headers }, signal: AbortSignal.timeout(300_000) })
+              .catch((e) => fail(`${what}: ${e.message}`));
+            if (res.status === 401) fail(`${what}: not authorized. The API key has probably expired (72 days). Create a new one in Partner Center, update EDGE_API_KEY and run the release again.`);
+            if (!res.ok) fail(`${what}: HTTP ${res.status} ${(await res.text()).slice(0, 500)}`);
+            return res;
+          }
+
+          // Sends the request, then waits until Microsoft has finished working on it.
+          async function run(what, url, statusUrl, headers, body) {
+            const res = await call(what, url, { method: 'POST', headers, body });
+            const operation = (res.headers.get('location') || '').split('/').pop();
+            if (!operation) fail(`${what}: no operation ID in the answer`);
+            for (let i = 0; i < 60; i++) {
+              const s = await (await call(`${what} status`, `${statusUrl}/${operation}`)).json();
+              if (s.status === 'Succeeded') return console.log(`${what}: done`);
+              if (s.status !== 'InProgress') fail(`${what}: ${s.errorCode || 'failed'}: ${s.message || ''} ${JSON.stringify(s.errors ?? '')}`);
+              await new Promise((r) => setTimeout(r, wait));
+            }
+            fail(`${what}: no result in time. Check Partner Center.`);
+          }
+
+          const repo = 'https://github.com/BL4CKZ375U/loot-magpie';
+          const notes = `Version ${VERSION}. Changes: ${repo}/releases/tag/v${VERSION}. Source: ${repo}. `
+            + 'Listing giveaways needs no login. Claiming needs your own account on a store.';
+          await run('upload', `${base}/draft/package`, `${base}/draft/package/operations`,
+            { 'Content-Type': 'application/zip' }, readFileSync(`dist/loot-magpie-chrome-${VERSION}.zip`));
+          await run('publish', base, `${base}/operations`,
+            { 'Content-Type': 'application/json' }, JSON.stringify({ notes }));
+          console.log("Submitted. Microsoft's review takes up to 7 business days.");
+          JS

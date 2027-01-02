@@ -14,6 +14,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • O jogo grátis da página inicial da GOG.
 > • Jogos grátis da IndieGala.
 > • Jogos pagos que criadores do itch.io deixam grátis por um tempo.
+> • Jogos pagos que o STOVE deixa grátis por um tempo.
 > • Jogos incluídos no Prime Gaming, se você for assinante Prime.
 > • Recursos gratuitos para Unreal Engine na Fab.
 > • Jogos grátis de algumas outras lojas, listados para você mesmo resgatar.
@@ -21,7 +22,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > **Como funciona**
 > • Verifica com a frequência que você escolher (a cada poucas horas, diariamente, ao abrir o navegador ou só quando você clicar).
 > • Primeiro lista os jogos grátis e pergunta se você quer que eles sejam resgatados automaticamente.
-> • Resgata um jogo por vez em uma aba em segundo plano, com pausas entre os resgates para que as lojas não sinalizem a sua conta.
+> • Resgata um jogo por vez em uma aba em segundo plano, com pausas entre os resgates, o que evita a maioria das verificações de segurança.
 > • Só chama você quando é preciso: um login, uma verificação de segurança ou um contrato de licença que você ainda não aceitou.
 > • Nunca confirma uma compra que peça dinheiro.
 > • Os jogos resgatados vão para uma lista de concluídos, e um histórico com busca guarda todos os resgates. Você pode exportá-lo em CSV.

@@ -22,6 +22,7 @@ const scenarios = {
       await ctx.addCookies([{ name: 'sessionid', value: 'abc123', domain: 'store.steampowered.com', path: '/' }]);
       await ctx.route(/steampowered\.com/, async (route) => {
         const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+        if (st.refuses && u.pathname.startsWith('/search/results')) return route.fulfill({ status: 429, body: '' });
         if (u.pathname.startsWith('/search/results')) {
           return route.fulfill({ json: { success: 1, results_html:
             `<a href="https://store.steampowered.com/app/1234/Pixel_Orchard/?snr=1" data-ds-appid="1234" data-ds-tagids="[1,2]" data-ds-descids="[]" class="search_result_row"><div class="search_price_discount_combined" data-price-final="0"></div><img src="https://x/cap.jpg"><span class="title">Pixel Orchard</span></a>` +
@@ -29,7 +30,7 @@ const scenarios = {
         }
         if (u.pathname.startsWith('/api/appdetails')) return route.fulfill({ json: { 1234: { success: true, data: { type: 'game', header_image: '', short_description: 'Cozy farming &amp; puzzles.' } } } });
         if (u.pathname.startsWith('/appreviews')) return route.fulfill({ json: { query_summary: { total_reviews: 500, total_positive: 450 } } });
-        if (u.pathname.startsWith('/dynamicstore/userdata')) return route.fulfill({ json: { rgOwnedApps: st.owned ? [1234] : [] } });
+        if (u.pathname.startsWith('/dynamicstore/userdata')) return route.fulfill({ json: { rgOwnedApps: st.owned && !st.lapsed ? [1234] : [] } });
         if (u.pathname.startsWith('/freelicense/addfreelicense/4242') && req.method() === 'POST') {
           if (st.steamReply === 'busy') return route.fulfill(html(`<div class="page_content"><h2 class="pageheader">Oops, sorry!</h2></div><div id="error_box"><h3>An error was encountered while processing your request:</h3><span class="error">You have made too many requests. Please wait and try your request again later.</span></div>`));
           if (st.steamReply === 'refused') return route.fulfill(html(`<div class="page_content"><h2 class="pageheader">Oops, sorry!</h2></div><div id="error_box"><h3>An error was encountered while processing your request:</h3><span class="error">There was a problem adding this product to your Steam account.</span></div>`));
@@ -37,6 +38,7 @@ const scenarios = {
           return route.fulfill({ json: [] });
         }
         if (u.pathname.startsWith('/app/1234')) {
+          st.lapsed = false;
           return route.fulfill(html(`<div id="FGC" data-x="clobber"></div><div id="global_header"><div id="global_actions"><div id="account_pulldown">player</div></div></div>
             ${st.owned ? '<div class="game_area_already_owned">In library</div>' : ''}
             <div class="game_area_purchase_game"><h1>Get Pixel Orchard</h1><div class="discount_pct">-100%</div>
@@ -51,6 +53,61 @@ const scenarios = {
   },
 
 
+
+  // Firefox for Android has no windows, only tabs: claims, and what a click on a notification opens, still work.
+  nowindows: {
+    stores: ['steam'],
+    settings: { tabMode: 'window' },
+    async before(sw) { await sw.evaluate(() => Object.defineProperty(chrome, 'windows', { value: undefined, configurable: true })); },
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); },
+    async after(page, sw, st) {
+      st.without = await sw.evaluate(async () => {
+        chrome.action.openPopup = () => Promise.reject(new Error('no'));
+        await chrome.notifications.onClicked.dispatch('fgc-claimed');
+        return typeof chrome.windows === 'undefined';
+      });
+      const open = () => page.context().pages().filter((p) => p.url().endsWith('popup.html?page')).length;
+      for (let i = 0; i < 40 && !open(); i++) await new Promise((r) => setTimeout(r, 250));
+      await new Promise((r) => setTimeout(r, 1000)); // a second one would show by now
+      st.popupTabs = open();
+    },
+    expect: (s, st) => st.without && st.popupTabs === 1 && s.claimed['steam:1234']?.how === 'claimed',
+  },
+
+  // Steam's sign-in had lapsed: opening one page renews it, and the game turns out to be owned.
+  steamrenews: {
+    stores: ['steam'],
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); st.lapsed = true; st.owned = true; },
+    expect: (s, st) => !st.lapsed && s.games.steam[0].status === 'owned' && !Object.keys(s.attempts || {}).length &&
+      st.hits.filter((h) => h.includes('/app/1234')).length === 1 && !st.hits.some((h) => h.startsWith('POST')),
+  },
+
+  // Steam turns the check down: automatic checks leave it alone, "Check now" asks again.
+  steampaused: {
+    stores: ['steam'],
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); st.refuses = true; },
+    async after(page, sw, st, waitIdle) {
+      const get = () => sw.evaluate(() => chrome.storage.local.get(null));
+      const asked = () => st.hits.filter((h) => h.includes('/search/results')).length;
+      st.first = await get();
+      const before = st.hits.length;
+      await sw.evaluate(async () => {
+        await chrome.storage.local.set({ lastRun: { at: Date.now() - 36e5, trigger: 'manual' } });
+        await chrome.alarms.create('fgc-check', { when: Date.now() });
+      });
+      for (let i = 0; i < 30 && (await get()).lastRun.trigger === 'manual'; i++) await new Promise((r) => setTimeout(r, 500));
+      await waitIdle();
+      st.quiet = st.hits.length === before;
+      st.second = await get();
+      st.refuses = false;
+      const was = asked();
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+      await waitIdle();
+      st.asked = asked() > was;
+    },
+    expect: (s, st) => st.first.storeStatus.steam.status === 'refused' && st.first.steamWaitUntil > Date.now() + 20 * 36e5 && st.quiet &&
+      st.second.lastRun.trigger !== 'manual' && st.second.storeStatus.steam.status === 'refused' && st.asked && !s.steamWaitUntil && s.storeStatus.steam.status === 'ok',
+  },
 
   // Steam refuses the licence with its real "Oops, sorry!" page: unavailable, not retried.
   steamrefused: {
@@ -452,6 +509,126 @@ const scenarios = {
     async after(page, sw, st) { st.notes = await sw.evaluate(() => self.__notes); },
     expect: (s, st) => s.storeStatus.epic?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length &&
       st.pageLoads === 2 && !st.hits.some((h) => /purchase|checkout|ordered/.test(h)) && /Click to sign in\. Signed out often\? Tick “Remember me”/.test(st.notes['fgc-login-epic']),
+  },
+
+  // Signed out, with the option on: the one account Epic's sign-in page offers is clicked, then the game claimed.
+  epicremembered: {
+    stores: ['epic'],
+    settings: { epicPace: false, epicRememberedAccount: true },
+    async routes(ctx, st) { st.accounts = 1; await epicRoutes(ctx, st, { paid: false, loggedOut: true }); },
+    expect: (s, st) => st.picked === 1 && s.claimed['epic:hollow-lantern']?.how === 'claimed' && !s.log.some((l) => /Testperson/.test(l.msg)),
+  },
+  // Two accounts, or only a password field: nothing is clicked.
+  epicrememberedtwo: {
+    stores: ['epic'],
+    settings: { epicPace: false, epicRememberedAccount: true },
+    async routes(ctx, st) { st.accounts = 2; await epicRoutes(ctx, st, { paid: false, loggedOut: true }); },
+    expect: (s, st) => !st.picked && s.storeStatus.epic?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length && st.signInPages === 1,
+  },
+
+  // Add-ons at 100% off: only with the option, on their own page, and without in-game money.
+  epicaddons: {
+    stores: ['epic'],
+    settings: { epicAddons: true, epicSales: false, autoClaim: false },
+    async routes(ctx, st) {
+      const offer = (title, offerType, category, price) => ({
+        title, id: title, namespace: 'nsx', offerType, categories: [{ path: 'addons' }, { path: category }], description: '', keyImages: [],
+        price: { totalPrice: { discountPrice: 0, originalPrice: price } },
+        offerMappings: [{ pageSlug: `train--${title.toLowerCase()}`, pageType: 'offer' }], catalogNs: { mappings: [{ pageSlug: 'train', pageType: 'productHome' }] },
+      });
+      st.sales = [offer('Pack', 'DLC', 'addons/durable', 599), offer('Coins', 'DLC', 'addons/consumable', 499), offer('Always', 'DLC', 'addons/durable', 0),
+        { ...offer('Base', 'BASE_GAME', 'games', 999), offerMappings: [] }];
+      await epicRoutes(ctx, st, { paid: false });
+    },
+    expect: (s) => s.games.epic.filter((g) => g.kind !== 'weekly' && g.status === 'available').map((g) => g.url).join() === 'https://store.epicgames.com/en-US/p/train--pack',
+  },
+
+  // "Not free" was about an earlier giveaway: the same game in a new one is claimed by itself.
+  epicreturns: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async before(sw) {
+      await sw.evaluate(() => chrome.storage.local.set({ attempts: { 'epic:hollow-lantern': { count: 3, at: Date.now() - 36e5, status: 'notFree', message: '', ends: '2026-06-04T15:00:00.000Z' } } }));
+    },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+
+  // No connection: said in the popup, and that store is checked again a quarter of an hour later, once.
+  epicoffline: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { st.down = true; await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      const get = () => sw.evaluate(async () => ({ ...(await chrome.storage.local.get(null)), alarm: await chrome.alarms.get('fgc-retry') }));
+      const ring = async () => {
+        await sw.evaluate(async () => {
+          const { lastRun } = await chrome.storage.local.get('lastRun');
+          await chrome.storage.local.set({ lastRun: { ...lastRun, at: Date.now() - 9e5 } });
+          await chrome.alarms.create('fgc-retry', { when: Date.now() });
+        });
+        await new Promise((r) => setTimeout(r, 1500));
+        await waitIdle();
+      };
+      st.first = await get();
+      st.line = await page.locator('#gameSections .problem').textContent();
+      await ring();
+      st.second = await get();
+      st.down = false;
+      await sw.evaluate(() => chrome.storage.local.set({ retryStores: ['epic'] }));
+      await ring();
+    },
+    expect: (s, st) => st.first.storeStatus.epic.reason === 'unreachable' && st.first.alarm.scheduledTime > Date.now() && /^Couldn't reach Epic /.test(st.line) &&
+      st.second.lastRun.trigger === 'fgc-retry' && !st.second.alarm && s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+
+  // Epic's error page in front of the game: loaded again, without asking for you.
+  epicerrorpage: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, gateOnce: 'This content is currently unavailable. Try again later.' }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && !s.log.some((l) => /needs you/.test(l.msg)),
+  },
+
+  // The checkout shows the normal price for a moment, and "Pay Now", before the discount arrives.
+  epicslowprice: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, slowPrice: true }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && !st.paidClicks,
+  },
+
+  // Another account in the same store: the game is claimed again, and the history keeps both.
+  otheraccount: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      st.owned = false;
+      st.reply = await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:otherAccount', store: 'epic' }));
+      await waitIdle();
+    },
+    expect: (s, st) => st.reply.ok && Object.keys(s.claimed).length === 2 && s.claimed['epic:hollow-lantern']?.how === 'claimed' &&
+      Object.keys(s.claimed).some((k) => /^epic:hollow-lantern@\d+$/.test(k)) && st.hits.filter((h) => h.endsWith('/__fgc/ordered')).length === 2,
+  },
+
+  // A game in its last free day: one reminder, and none for a game announced as new just now.
+  ending: {
+    stores: ['epic'],
+    settings: { autoClaim: false, notifyNew: true },
+    async routes(ctx, st) { st.ends = 0.5; await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      const ids = () => sw.evaluate(async () => Object.keys(await chrome.notifications.getAll()));
+      const again = async (change) => {
+        await sw.evaluate(async (c) => { await chrome.notifications.clear('fgc-ending'); await chrome.storage.local.set(c); }, change);
+        await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+        await waitIdle();
+        return (await ids()).includes('fgc-ending');
+      };
+      st.shown = [(await ids()).includes('fgc-ending'), await again({}), await again({ reminded: {}, seen: { 'epic:other': 1 } }), await again({ reminded: {}, ignored: { 'epic:hollow-lantern': true } })];
+    },
+    // the first check, the same game again, announced as new by the same check, ignored
+    expect: (s, st) => console.log('reminders:', st.shown.join()) || st.shown.join() === 'true,false,false,false',
   },
 
   // Epic in Japanese (signed-in accounts get the account's language).
@@ -896,7 +1073,7 @@ const scenarios = {
   fab: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false }); },
-    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.clicked,
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.clicked && st.lang === 'en' && !/lang=/.test(s.claimed[`fab:${FAB_ID}`].url),
   },
 
   fabeula: {
@@ -1350,6 +1527,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/fab\.com|epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.pathname.startsWith('/listings/')) st.lang = u.searchParams.get('lang');
     if (u.host === 'www.fab.com' && u.pathname === '/limited-time-free') {
       return route.fulfill(html(`${pre({ ...me, '/i/blades/free_content_blade': { tiles: [{ listing: {
         uid: FAB_ID, title: 'VLGS 2D Sidescroller Framework', thumbnails: [],
@@ -1610,7 +1788,7 @@ const secondsAfterGet = (s) => {
   return Math.abs(at(/failed "/) - at(/clicking Get/)) / 1000;
 };
 
-async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, renews, oldLayout }) {
+async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha, loggedOut, renews, oldLayout, gateOnce, slowPrice }) {
   st.owned = false;
   if (frameCaptcha || local?.ended?.captcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -1623,7 +1801,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
         price: { totalPrice: { discountPrice: 0, originalPrice: 1999 } },
         catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
         keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.invalid/img.jpg' }],
-        promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(5), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+        promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(st.ends || 5), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
       }, ...(cfLoop ? [{
         title: 'Second Lantern', id: 'off2', namespace: 'ns2', description: 'Another one.', offerType: 'BASE_GAME',
         price: { totalPrice: { discountPrice: 0, originalPrice: 999 } },
@@ -1648,7 +1826,21 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
     if (region && u.pathname === '/id/api/location') {
       return region.country ? route.fulfill({ json: { country: region.country, city: 'Testville' } }) : route.fulfill({ status: 503, body: '' });
     }
-    if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
+    if (u.pathname === '/graphql') {
+      const elements = /onSale|priceRange/.test(req.postData() || '') ? st.sales || [] : [];
+      return route.fulfill({ json: { data: { Catalog: { searchStore: { elements, paging: { total: elements.length } } } } } });
+    }
+    // Signed out: the store's sign-in link leads to the accounts Epic remembers, and a click leads back.
+    if (u.pathname === '/login') return route.fulfill(html("<script>location.replace('https://www.epicgames.com/id/login/switch-account?x=1')</script>"));
+    if (u.pathname === '/id/login/switch-account') {
+      st.signInPages = (st.signInPages || 0) + 1;
+      return route.fulfill(html(`<h1>Welcome back</h1>${Array.from({ length: st.accounts }, (_, i) => `<div id="account-${i}" role="button"><b id="account-${i}-name">Testperson ${i}</b></div>`).join('')}<button>Use another account</button>
+        <script>for (const c of document.querySelectorAll('[role="button"]')) c.onclick = () => fetch('/__fgc/picked').then(() => (location.href = 'https://store.epicgames.com/en-US/p/hollow-lantern'));</script>`));
+    }
+    if (u.pathname === '/__fgc/picked') {
+      st.picked = (st.picked || 0) + 1;
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (u.pathname === '/__fgc/passed') {
       st.cfPassed = !cfLoop;
       return route.fulfill({ status: 204, body: '' });
@@ -1658,6 +1850,19 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
         <script>window._cf_chl_opt = { cType: 'managed' };
           setTimeout(() => { document.title = ''; document.getElementById('box').remove(); }, 18000);
           setTimeout(() => fetch('/__fgc/passed').then(() => location.reload()), 21000);</script>`));
+    }
+    if (gateOnce && !st.gated && u.pathname.startsWith('/en-US/p/hollow-lantern')) {
+      st.gated = true;
+      return route.fulfill(html(`<egs-navigation isloggedin="true"></egs-navigation><section data-testid="content-gate"><p>${gateOnce}</p><button>Back to Store</button></section>`));
+    }
+    if (u.pathname === '/__fgc/paidclick') {
+      st.paidClicks = (st.paidClicks || 0) + 1;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (slowPrice && isCheckout) {
+      return route.fulfill(html(`<h2>Checkout</h2><div><span>Total</span><span id="t">$19.99</span></div><button id="po" onclick="fetch('/__fgc/paidclick')">Pay Now</button>
+        <script>setTimeout(() => { document.getElementById('t').textContent = '$0.00'; const b = document.getElementById('po'); b.textContent = 'Add to Library';
+          b.onclick = () => { fetch('/__fgc/ordered'); setTimeout(() => { document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); }; }, 5000);</script>`));
     }
     if (gate && u.pathname.startsWith('/en-US/p/hollow-lantern')) {
       return route.fulfill(html(`<egs-navigation isloggedin="true"></egs-navigation><section data-testid="content-gate"><p>${gate}</p><button>OK</button></section>`));
@@ -1673,7 +1878,7 @@ async function epicRoutes(ctx, st, { paid, title = 'Hollow Lantern', local, gate
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
       st.pageLoads = (st.pageLoads || 0) + 1;
       const OWNED_OR_LOADING = st.owned ? local?.owned || 'In Library' : 'Loading';
-      return route.fulfill(html(`<egs-navigation isloggedin="${flip || loggedOut || (renews && st.pageLoads === 1) ? 'false' : 'true'}"></egs-navigation>
+      return route.fulfill(html(`<egs-navigation signinlinkhref="/login?state=x" isloggedin="${flip || (loggedOut && !st.picked) || (renews && st.pageLoads === 1) ? 'false' : 'true'}"></egs-navigation>
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
         ${oldLayout
           ? `<div id="webPurchaseContainer"></div><aside><button id="buy" data-testid="purchase-cta-button">${OWNED_OR_LOADING}</button></aside>`
@@ -1889,6 +2094,7 @@ const settleBlankTabs = (sw) => sw.evaluate(() => {
   }, { stores: sc.stores, extra: sc.settings || {}, newDefaults: !!sc.newDefaults });
 
   await settleBlankTabs(sw);
+  if (sc.before) await sc.before(sw);
 
   // Tell tests/run.cjs the browser is up, so it can launch the next one.
   console.log('fgc:launched');
