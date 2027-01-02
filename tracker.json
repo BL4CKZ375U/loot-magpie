@@ -1943,6 +1943,15 @@
     "on hold"
    ],
    "body": "Can Loot Magpie run in Safari? Researched on 2 January 2027: docs/research/safari.md.\n\n- Mac: probably, while Safari is open. Fab's checkout is doubtful.\n- iPhone and iPad: the list, and probably claims one at a time in a tab you're looking at. Not by itself in the background.\n- Windows: no. Safari for Windows ended long ago.\n\nSafari has no notifications for extensions, and asks for access to each store separately.\n\nWaits for: 2.8.0 to be out (the changes touch shared code), a device to test on, and a decision about publishing in the App Store, which needs a paid membership and shows an individual's legal name."
+  },
+  {
+   "id": "a-short-guided-tour-instead-of-the-long-welcome-text",
+   "title": "A short guided tour instead of the long welcome text",
+   "labels": [
+    "enhancement",
+    "area: popup"
+   ],
+   "body": "After a fresh install the popup greets people with one long paragraph: log in to your stores, switch them on, allow access, when the first check runs, and that they choose about automatic claiming. Few people read that. A short tour through the popup would show each thing where it is.\n\nIdea, one small step at a time, each pointing at the real control:\n\n1. **Welcome**: one sentence on what it does. Buttons: Show me around, Skip.\n2. **Your stores**: pick the ones you use (the real switches).\n3. **Access**: the real Allow all button, and one line on why it's asked.\n4. **Log in**: a link to each chosen store's login page, and a reminder that the extension never asks for a password.\n5. **Check now**: where free games appear, and what Claim now does.\n6. **Automatic or by hand**: the choice, off at first.\n7. **Where to look later**: Claimed, the codes, the badge, and the link to the guide.\n\nTo keep in mind:\n- Can be skipped at any step, goes on where it was when the popup closed (the browser's permission question can close it), and can be started again from Settings.\n- Fresh installs only. An update never starts it.\n- Steam's warning stays as it is before Steam can be switched on.\n- Works with the keyboard and a screen reader, in all 13 languages (right to left too), and in the narrow popup.\n- Nothing is recorded or sent about who finishes it.\n- The welcome text goes; the website's guide and its clips may need the new pictures.\n\nWorks when: popup tests cover the whole tour, skipping, closing and reopening in the middle, and that an existing user never sees it."
   }
  ]
 }
