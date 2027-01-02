@@ -1933,6 +1933,16 @@
     "needs real claim"
    ],
    "body": "As for Epic: an answer without the result list should be an error, with the last list kept. Changing Steam's file means a release needs a real Steam claim first, and nothing there can be claimed for proof right now."
+  },
+  {
+   "id": "safari-on-mac-iphone-and-ipad",
+   "title": "Safari on Mac, iPhone and iPad",
+   "labels": [
+    "feature",
+    "area: platforms",
+    "on hold"
+   ],
+   "body": "Can Loot Magpie run in Safari? Researched on 2 January 2027: docs/research/safari.md.\n\n- Mac: probably, while Safari is open. Fab's checkout is doubtful.\n- iPhone and iPad: the list, and probably claims one at a time in a tab you're looking at. Not by itself in the background.\n- Windows: no. Safari for Windows ended long ago.\n\nSafari has no notifications for extensions, and asks for access to each store separately.\n\nWaits for: 2.8.0 to be out (the changes touch shared code), a device to test on, and a decision about publishing in the App Store, which needs a paid membership and shows an individual's legal name."
   }
  ]
 }
