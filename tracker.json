@@ -2042,6 +2042,15 @@
     "enhancement"
    ],
    "body": "The website was redesigned from Apple's Human Interface Guidelines, usability research and WCAG 2.2 (#171). The popup should follow the same rules: readable contrast in light and dark, clear borders on fields and buttons, big enough targets, one main action, visible keyboard focus, sizes and spaces from one scale, calm motion, and texts that fit in every language.\n\nNothing in the claiming code changes."
+  },
+  {
+   "id": "videos-and-the-guide-still-show-the-popup-s-old-design",
+   "title": "Videos and the guide still show the popup's old design",
+   "labels": [
+    "documentation",
+    "area: website"
+   ],
+   "body": "The 25-second video, the moving popup on the home page, the README's animation and everything in the guide were recorded before the popup's new design in 2.8.0.\n\n**Done when**\n- every video, poster and picture on the website, in the guide and in the README shows the new popup\n- the number of languages is right everywhere"
   }
  ]
 }
