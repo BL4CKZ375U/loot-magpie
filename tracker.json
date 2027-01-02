@@ -2019,6 +2019,15 @@
     "area: website"
    ],
    "body": "The free-games page is only in English. Make it in every language the extension has, each at its own address, with a language menu and hreflang links for search engines.\n\nSteam and itch.io make developers say when a game was made with generative AI. Show that on the card and let visitors hide those games. A game without such a statement stays in the list."
+  },
+  {
+   "id": "website-a-redesign-from-design-usability-and-accessibility-r",
+   "title": "Website: a redesign from design, usability and accessibility research",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "body": "From three pieces of research on 2 January: Apple's Human Interface Guidelines, usability research (NN/g, Baymard, WCAG 2.2, web.dev), and an audit of every live page at four widths.\n\n- Free games: games on the first screen of a phone, filters folded there, the store on every card, clear buttons for filters, keyboard focus kept, no jumping while loading, smaller pictures.\n- Home: what it does and what it can't do at the top, today's games as proof, one main button that fits the visitor's device, questions shortened.\n- Everywhere: a light theme that follows the system, 44 px targets, readable line lengths, visible field borders, pause buttons on moving pictures, a grouped footer, tables that don't break words on phones.\n- No trackers, outside requests, invented numbers or false urgency."
   }
  ]
 }
