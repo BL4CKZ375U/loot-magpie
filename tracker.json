@@ -1856,6 +1856,15 @@
     "documentation"
    ],
    "body": "The README starts with long tables before the install part; people ask why each permission is needed; there is no SECURITY.md; the store texts leave out STOVE and promise that pauses stop stores from flagging an account, which nobody can promise."
+  },
+  {
+   "id": "more-languages-ukrainian-traditional-chinese-vietnamese-czec",
+   "title": "More languages: Ukrainian, Traditional Chinese, Vietnamese, Czech and others",
+   "labels": [
+    "enhancement",
+    "help wanted"
+   ],
+   "body": "Similar tools have them. They need a native speaker to check them first, like the 13 there are now."
   }
  ]
 }
