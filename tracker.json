@@ -2010,6 +2010,15 @@
     "area: website"
    ],
    "body": "Epic's store search asks servers for a browser check, so new sales on the free-games page come from GamerPower, which only tells the last day.\n\negdata.app tracks Epic's store and has an API with a free key (repository secret EGDATA_API_KEY; it can only read free games and search).\n\n1. Compare its answer with the page's list on GitHub, without using it.\n2. If it's right and has end times, use it first and GamerPower as the fallback."
+  },
+  {
+   "id": "website-the-free-games-page-in-13-languages-and-a-filter-for",
+   "title": "Website: the free-games page in 13 languages, and a filter for games that use AI",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "body": "The free-games page is only in English. Make it in every language the extension has, each at its own address, with a language menu and hreflang links for search engines.\n\nSteam and itch.io make developers say when a game was made with generative AI. Show that on the card and let visitors hide those games. A game without such a statement stays in the list."
   }
  ]
 }
