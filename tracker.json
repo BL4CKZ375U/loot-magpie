@@ -1874,6 +1874,15 @@
     "store: epic"
    ],
    "body": "While the tab waits up to ten minutes for your date of birth or PIN, no other game is claimed. The others could go first."
+  },
+  {
+   "id": "fab-choose-which-licence-to-take",
+   "title": "Fab: choose which licence to take",
+   "labels": [
+    "enhancement",
+    "store: fab"
+   ],
+   "body": "The extension takes the Personal licence. Some assets are also free under the Professional one. A choice in the Fab options."
   }
  ]
 }
