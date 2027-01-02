@@ -17,7 +17,7 @@ async function capture() {
   const ext = testBuild('ext-guide');
   const profile = path.join(WORK, 'profile-guide');
   fs.rmSync(profile, { recursive: true, force: true });
-  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext), viewport: { width: 390, height: 600 }, deviceScaleFactor: 2 });
+  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext), viewport: { width: 390, height: 600 }, deviceScaleFactor: 2, colorScheme: 'dark' });
   await ctx.route(/^https?:/, (r) => {
     const svg = ART.get(r.request().url());
     return svg ? r.fulfill({ contentType: 'image/svg+xml', body: svg }) : r.fulfill({ status: 404, body: '' });

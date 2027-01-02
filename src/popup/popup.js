@@ -51,6 +51,41 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+/** What something that can be used is called, to find it again after its part was drawn anew (without the small text below it, which changes). */
+const called = (n) => n.id || `${n.tagName} ${[...(n.closest('label') || n).childNodes].map((c) => (c.nodeType === 3 ? c.textContent : c.nodeName === 'SPAN' ? c.firstChild?.textContent || '' : '')).join('')}`;
+const USABLE = 'a[href], button, input, select, summary';
+
+/**
+ * Puts new content into a part of the popup. A check redraws the list often: the keyboard's place
+ * and the groups someone opened must survive that.
+ */
+function redraw(box, ...nodes) {
+  const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.group));
+  const at = /** @type {HTMLElement} */ (document.activeElement);
+  const had = at && at !== box && box.contains(at);
+  const item = had ? /** @type {HTMLElement} */ (at.closest('[data-key]')) : null;
+  const place = item ? [...box.querySelectorAll('[data-key]')].indexOf(item) : -1;
+  const name = had ? called(at) : '';
+  const typed = had && at instanceof HTMLInputElement && at.type === 'number' ? at.value : null;
+  box.replaceChildren(...nodes);
+  for (const d of box.querySelectorAll('details')) if (open.has(d.dataset.group)) d.open = true;
+  if (!had) return;
+  const within = (n) => (n ? [n, ...n.querySelectorAll('*')].filter((x) => x.matches(USABLE) && !x.disabled && x.checkVisibility()) : []);
+  const same = item && box.querySelector(`[data-key="${CSS.escape(item.dataset.key)}"]`);
+  const near = within(item ? same : box);
+  // The same control, else another of the same game, else the game that took its place.
+  const next = near.find((n) => called(n) === name) || (item && (near[0] || within([...box.querySelectorAll('[data-key]')][place])[0]));
+  next?.focus({ preventScroll: !!near.length });
+  if (typed !== null && next instanceof HTMLInputElement && called(next) === name) next.value = typed;
+}
+
+/** A title that opens its page; the whole card reacts to it. */
+function titleLink(title, url) {
+  const safe = safeLink(url);
+  if (!safe) return el('div', { class: 'title', translate: 'no', text: title });
+  return el('a', { class: 'title', translate: 'no', href: safe, text: title, onclick: (e) => { e.preventDefault(); openTab(safe); } });
+}
+
 const send = (msg) => api.runtime.sendMessage(msg);
 // Only plain https links are opened (never javascript:, data: or file: URLs from a feed).
 const openTab = (url) => {
@@ -311,6 +346,7 @@ function renderBanners() {
           el('span', { text: t('notLoggedInTo', storeName(s)) }),
           el('button', { text: t('logIn'), onclick: () => openTab(STORES[s].loginUrl) }),
           el('button', {
+            class: 'ghosty',
             text: t('loggedInContinue'),
             title: t('loggedInTitle', storeName(s)),
             onclick: async (e) => {
@@ -389,13 +425,15 @@ function renderChips() {
   /** @type {[string, string, number][]} */
   const chips = [
     ['all', t('all'), toDo(visibleGames()).length],
-    ...enabledStores().map((s) => /** @type {[string, string, number]} */ ([s, storeShort(s), toDo(state.games[s] || []).length])),
+    // A store without a single game needs no button; the line under the list says so.
+    ...enabledStores().filter((s) => state.games[s]?.length || filter === s).map((s) => /** @type {[string, string, number]} */ ([s, storeShort(s), toDo(state.games[s] || []).length])),
   ];
   if (!chips.some(([k]) => k === filter)) filter = 'all';
-  $('chips').replaceChildren(
+  redraw($('chips'),
     ...chips.map(([key, label, n]) =>
       el('button', {
         class: 'chip',
+        'data-key': key,
         'aria-pressed': String(filter === key),
         onclick: () => {
           filter = key;
@@ -411,11 +449,11 @@ function renderCodes() {
   const open = state.codes.filter((c) => !c.redeemed);
   const box = $('codesBox');
   if (!open.length) return box.replaceChildren();
-  box.replaceChildren(
+  redraw(box,
     el('div', { class: 'codes' },
       el('h3', { text: t('codesTitle', open.length) }),
       ...open.map((c) =>
-        el('div', { class: 'code-row' },
+        el('div', { class: 'code-row', 'data-key': c.code },
           el('div', { class: 'code-info' },
             el('div', { class: 'title', text: c.title }),
             el('div', { class: 'meta', text: t('redeemOn', c.destinationName || t('theStore')) }),
@@ -476,13 +514,14 @@ function gameCard(g) {
   const note = skip ? t(skip[0], ...skip.slice(1).map((v) => (v?.message ? t(v.message) : v))) : g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
   const canClaim =
     !state.running && !state.claimed[g.key] && !isIgnored && g.status === 'available' && !STORES[g.store].notifyOnly;
+  const claimText = kind === 'bad' ? t('retry') : kind === 'off' && (a || g.regionLocked) ? t('tryAnyway') : t('claimNow');
   const isNew = g.firstSeen && Date.now() - g.firstSeen < NEW_TAG_MS && !state.claimed[g.key] && kind !== 'ok';
 
-  return el('li', { class: `game${isIgnored ? ' dim' : ''}`, title: g.url, onclick: () => openTab(g.url) },
+  return el('li', { class: `game${isIgnored ? ' dim' : ''}`, 'data-key': g.key },
     thumb(g.image),
     el('div', { class: 'info' },
       el('div', { class: 'title-row' },
-        el('div', { class: 'title', translate: 'no', text: g.title }),
+        titleLink(g.title, g.url),
         isNew ? el('span', { class: 'new', text: t('new') }) : null
       ),
       el('div', { class: 'meta', text: metaLine(g) }),
@@ -492,11 +531,9 @@ function gameCard(g) {
         canClaim
           ? el('button', {
               class: 'mini',
-              text: kind === 'bad' ? t('retry') : kind === 'off' && (a || g.regionLocked) ? t('tryAnyway') : t('claimNow'),
-              onclick: (e) => {
-                e.stopPropagation();
-                send({ type: 'fgc:claim', key: g.key });
-              },
+              text: claimText,
+              'aria-label': `${claimText}: ${g.title}`,
+              onclick: () => send({ type: 'fgc:claim', key: g.key }),
             })
           : null,
         g.status === 'available' && !state.claimed[g.key]
@@ -504,10 +541,8 @@ function gameCard(g) {
               class: 'mini ghosty',
               text: isIgnored ? t('unignore') : t('ignore'),
               title: isIgnored ? t('unignoreTitle') : t('ignoreTitle'),
-              onclick: (e) => {
-                e.stopPropagation();
-                setIgnored(g.key, !isIgnored);
-              },
+              'aria-label': `${isIgnored ? t('unignore') : t('ignore')}: ${g.title}`,
+              onclick: () => setIgnored(g.key, !isIgnored),
             })
           : null,
         note ? el('span', { class: 'note', text: storedText(note) }) : null
@@ -542,7 +577,7 @@ function renderGames() {
 
   if (!games.length) {
     const never = !state.lastRun;
-    box.replaceChildren(
+    redraw(box,
       el('div', { class: 'empty-state' },
         el('strong', { text: never ? t('noChecksYet') : t('noGiveaways') }),
         never ? t('noChecksYetText') : t('noGiveawaysText')
@@ -568,7 +603,7 @@ function renderGames() {
   const section = (title, list, { collapsed = false } = {}) => {
     if (!list.length) return null;
     const ul = el('ul', { class: 'list' }, ...list.map(gameCard));
-    if (collapsed) return el('details', { class: 'group' }, el('summary', { text: `${title} (${list.length})` }), ul);
+    if (collapsed) return el('details', { class: 'group', 'data-group': title }, el('summary', { text: `${title} (${list.length})` }), ul);
     return el('div', { class: 'group' }, el('h3', { text: `${title} (${list.length})` }), ul);
   };
   // Newest claim first.
@@ -576,7 +611,7 @@ function renderGames() {
   const caughtUp = !groups.now.length && groups.done.length
     ? el('div', { class: 'caught-up', text: tn('caughtUp', groups.done.length) })
     : null;
-  box.replaceChildren(
+  redraw(box,
     ...[
       caughtUp,
       section(t('secNow'), groups.now),
@@ -621,15 +656,15 @@ function renderHistory() {
     if (!months.has(m)) months.set(m, []);
     months.get(m).push(c);
   }
-  $('historyList').replaceChildren(
+  redraw($('historyList'),
     ...(items.length
       ? [...months].flatMap(([month, list]) => [
           el('li', { class: 'month', text: month }),
           ...list.map((c) =>
-            el('li', { class: 'game', onclick: () => openTab(c.url) },
+            el('li', { class: 'game', 'data-key': c.key || c.title },
               thumb(c.image),
               el('div', { class: 'info' },
-                el('div', { class: 'title', translate: 'no', text: c.title }),
+                titleLink(c.title, c.url),
                 el('div', { class: 'meta', text: `${isolate(storeName(c.store))} · ${isolate(new Date(c.at).toLocaleDateString())}` }),
                 el('div', { class: 'row-actions' },
                   el('span', { class: 'badge ok', text: c.how === 'owned' ? t('alreadyOwned') : t('stClaimed') }),
@@ -700,6 +735,12 @@ function subGroup(...rows) {
   return el('div', { class: 'sub-options' }, ...rows);
 }
 
+/** A store's options, folded. They open by themselves when the store is switched on: some act for the user. */
+let switchedOn = '';
+function folded(key, options) {
+  return options && el('details', { class: 'options', 'data-group': key, open: switchedOn === key }, el('summary', { text: t('storeOptions'), 'aria-label': `${t('storeOptions')}: ${storeName(key)}` }), options);
+}
+
 function storeOptions(key) {
   const s = state.settings;
   const flag = (k, label, hint) => toggle(label, hint, s[k], (v) => { s[k] = v; save(); });
@@ -722,7 +763,7 @@ function storeOptions(key) {
         flag('steamSkipMature', t('optSkipMature')),
         flag('steamSkipAi', t('optSkipAi'), t('optSkipAiHint')),
         flag('steamIncludeDlc', t('optDlc')),
-        el('details', { class: 'tags' },
+        el('details', { class: 'tags', 'data-group': 'tags' },
           el('summary', { text: t('optSkipTags') }),
           ...Object.entries(STEAM_TAGS).map(([id, name]) => toggle(t(name), null, s.steamSkipTags[id], (v) => { s.steamSkipTags[id] = v; save(); }))
         )
@@ -823,7 +864,10 @@ function renderSettings() {
       } else {
         s.stores[key] = input.checked;
       }
-      save().then(renderSettings);
+      switchedOn = input.checked || STORES[key].risk ? key : '';
+      await save();
+      renderSettings();
+      switchedOn = '';
     });
     const st = statusText(key);
     const row = el('label', { class: 'row' },
@@ -838,7 +882,7 @@ function renderSettings() {
       ),
       input
     );
-    if (!s.stores[key]) return el('div', { class: 'store-block' }, row);
+    if (!s.stores[key]) return el('div', { class: 'store-block', 'data-key': key }, row);
     const listOnly = listOnlyRow(key);
     const options = storeOptions(key) || (listOnly && subGroup());
     if (listOnly) options.prepend(listOnly);
@@ -852,9 +896,9 @@ function renderSettings() {
       } });
       const line = el('div', { class: 'row' }, el('span', {}, el('small', { text: t('otherAccountHint') })), button);
       (options || subGroup()).append(line);
-      if (!options) return el('div', { class: 'store-block' }, row, subGroup(line));
+      if (!options) return el('div', { class: 'store-block', 'data-key': key }, row, folded(key, subGroup(line)));
     }
-    return el('div', { class: 'store-block' }, row, options);
+    return el('div', { class: 'store-block', 'data-key': key }, row, folded(key, options));
   });
 
   const interval = el('select', { id: 'interval' },
@@ -890,7 +934,7 @@ function renderSettings() {
   const autoRow = toggle(t('claimAuto'), t('claimAutoHint'), s.autoClaim, (v) => { s.autoClaim = v; save(); });
   autoRow.id = 'autoRow';
 
-  $('settingsRoot').replaceChildren(
+  redraw($('settingsRoot'),
     el('h2', { text: t('schedule') }),
     el('div', { class: 'group-box' },
       el('label', { class: 'row' }, el('span', {}, t('checkEvery')), interval),
@@ -1030,14 +1074,31 @@ async function reportProblem() {
 function selectTab(name) {
   const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tabs button')]);
   if (!tabs.some((b) => b.dataset.tab === name)) return;
-  for (const b of tabs) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  for (const b of tabs) {
+    b.setAttribute('aria-selected', String(b.dataset.tab === name));
+    b.tabIndex = b.dataset.tab === name ? 0 : -1; // Tab leads past the tabs; the arrows go through them
+  }
   for (const p of document.querySelectorAll('.panel')) /** @type {HTMLElement} */ (p).hidden = p.id !== `tab-${name}`;
 }
 
 function bindTabs() {
   for (const btn of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.tabs button'))) {
-    btn.addEventListener('click', () => selectTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      selectTab(btn.dataset.tab);
+      document.querySelector('main').scrollTop = 0;
+    });
   }
+  document.querySelector('.tabs').addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+    const tabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tabs button')]);
+    const at = tabs.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+    const back = getComputedStyle(document.body).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+    const to = { Home: 0, End: tabs.length - 1, ArrowLeft: at - 1, ArrowRight: at + 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(e.key.startsWith('Arrow') ? at + (e.key === back ? -1 : 1) + tabs.length : to) % tabs.length];
+    next.click();
+    next.focus();
+  });
 }
 
 /** The tab a clicked notification is about, if one was clicked just now. */

@@ -54,7 +54,7 @@ async function render(lang, ext) {
   const games = Object.fromEntries(Object.entries(BASE).map(([k, list]) => [k, list.map((x) => ({ ...x, description: texts.get(x.key) || x.description }))]));
   const profile = path.join(WORK, `profile-store-assets-${lang}`);
   fs.rmSync(profile, { recursive: true, force: true });
-  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext, lang.replace('_', '-')), deviceScaleFactor: 2 });
+  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext, lang.replace('_', '-')), deviceScaleFactor: 2, colorScheme: 'dark' });
   await ctx.route(/^https?:/, (r) => {
     const svg = ART.get(r.request().url());
     return svg ? r.fulfill({ contentType: 'image/svg+xml', body: svg }) : r.fulfill({ status: 404, body: '' });

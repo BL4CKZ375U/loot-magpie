@@ -422,6 +422,9 @@
   "optIosHint": {
     "message": "仅限欧盟"
   },
+  "storeOptions": {
+    "message": "选项"
+  },
   "listOnly": {
     "message": "仅列出，不领取"
   },

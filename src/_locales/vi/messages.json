@@ -422,6 +422,9 @@
   "optIosHint": {
     "message": "Chỉ ở EU"
   },
+  "storeOptions": {
+    "message": "Tùy chọn"
+  },
   "listOnly": {
     "message": "Chỉ liệt kê, không nhận"
   },

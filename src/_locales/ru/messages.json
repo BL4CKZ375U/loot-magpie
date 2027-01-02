@@ -458,6 +458,9 @@
   "optIosHint": {
     "message": "Только в ЕС"
   },
+  "storeOptions": {
+    "message": "Параметры"
+  },
   "listOnly": {
     "message": "Только показывать, не забирать"
   },

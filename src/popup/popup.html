@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
   <title>Loot Magpie</title>
   <link rel="stylesheet" href="popup.css">
 </head>
@@ -17,21 +18,20 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="games" aria-selected="true" data-i18n="tabGames">Free Games</button>
-    <button role="tab" data-tab="history" aria-selected="false" data-i18n="tabClaimed">Claimed</button>
-    <button role="tab" data-tab="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
+    <button role="tab" id="for-games" aria-controls="tab-games" data-tab="games" aria-selected="true" data-i18n="tabGames">Free Games</button>
+    <button role="tab" id="for-history" aria-controls="tab-history" data-tab="history" tabindex="-1" aria-selected="false" data-i18n="tabClaimed">Claimed</button>
+    <button role="tab" id="for-settings" aria-controls="tab-settings" data-tab="settings" tabindex="-1" aria-selected="false" data-i18n="tabSettings">Settings</button>
   </nav>
 
-  <div id="banners"></div>
-
   <main>
-    <section id="tab-games" class="panel">
+    <div id="banners"></div>
+    <section id="tab-games" class="panel" role="tabpanel" aria-labelledby="for-games">
       <div class="chips" id="chips"></div>
       <div id="codesBox"></div>
       <div id="gameSections"></div>
     </section>
 
-    <section id="tab-history" class="panel" hidden>
+    <section id="tab-history" class="panel" role="tabpanel" aria-labelledby="for-history" hidden>
       <div class="toolbar">
         <input type="search" id="historySearch" data-i18n-placeholder="searchClaimed" data-i18n-label="searchClaimed">
         <button id="exportBtn" class="ghost" data-i18n="exportCsv" data-i18n-title="exportCsvTitle">Export CSV</button>
@@ -50,7 +50,7 @@
       </details>
     </section>
 
-    <section id="tab-settings" class="panel" hidden>
+    <section id="tab-settings" class="panel" role="tabpanel" aria-labelledby="for-settings" hidden>
       <div id="settingsRoot"></div>
     </section>
   </main>

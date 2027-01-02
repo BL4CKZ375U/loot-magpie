@@ -446,6 +446,9 @@
   "optIosHint": {
     "message": "Jen v EU"
   },
+  "storeOptions": {
+    "message": "Možnosti"
+  },
   "listOnly": {
     "message": "Jen zobrazit, nezískávat"
   },

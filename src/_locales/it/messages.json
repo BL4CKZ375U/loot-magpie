@@ -434,6 +434,9 @@
   "optIosHint": {
     "message": "Solo nell'UE"
   },
+  "storeOptions": {
+    "message": "Opzioni"
+  },
   "listOnly": {
     "message": "Solo elenco, senza riscattare"
   },

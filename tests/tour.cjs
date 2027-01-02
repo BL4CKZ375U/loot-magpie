@@ -49,7 +49,7 @@ const check = (name, ok, detail = '') => {
   };
   const saved = () => sw.evaluate(async () => { const s = await chrome.storage.local.get(['tour', 'settings']); return `${s.tour?.step || 'none'} ${s.settings.welcomeDone}`; });
   const go = async (name) => { await tour.getByRole('button', { name, exact: true }).click(); await page.waitForTimeout(400); };
-  const marked = () => page.evaluate(() => [...document.querySelectorAll('.tour-here')].map((n) => n.id || n.dataset.tab || n.className).join());
+  const marked = () => page.evaluate(() => [...document.querySelectorAll('.tour-here')].map((n) => n.dataset.tab || n.id || n.className).join());
   const openTabName = () => page.locator('.tabs [aria-selected="true"]').getAttribute('data-tab');
 
   await openWith({ claimed: { 'epic:old': { key: 'epic:old', store: 'epic', title: 'Old', url: 'https://store.epicgames.com/', how: 'claimed', at: Date.now() } } });

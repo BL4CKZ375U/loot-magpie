@@ -500,6 +500,10 @@
   "optIosHint": {
     "message": "EU only"
   },
+  "storeOptions": {
+    "message": "Options",
+    "description": "Folds out one store's own settings, under its name in Settings"
+  },
   "listOnly": {
     "message": "Only list, don't claim",
     "description": "Setting of one store"

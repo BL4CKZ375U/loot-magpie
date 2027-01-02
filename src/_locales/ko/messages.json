@@ -422,6 +422,9 @@
   "optIosHint": {
     "message": "EU 전용"
   },
+  "storeOptions": {
+    "message": "옵션"
+  },
   "listOnly": {
     "message": "목록에만 표시하고 등록 안 함"
   },

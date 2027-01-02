@@ -482,6 +482,9 @@
   "optIosHint": {
     "message": "في الاتحاد الأوروبي فقط"
   },
+  "storeOptions": {
+    "message": "الخيارات"
+  },
   "listOnly": {
     "message": "العرض في القائمة فقط دون استلام"
   },

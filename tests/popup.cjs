@@ -182,6 +182,41 @@ const check = (name, ok, detail = '') => {
   check('Earlier claims and owned games are under Done', done?.title === 'Done (2)' && done.items.includes('claimed earlier') && done.items.includes('owned before'), JSON.stringify(done));
   check('Done is collapsed', (await page.locator('#gameSections details.group').count()) === 1 && !(await page.locator('#gameSections details.group').getAttribute('open')));
 
+  // The keyboard: every game can be opened, and a redraw (a check makes many) keeps the place.
+  const here = () => page.evaluate(() => { const a = document.activeElement; return a.getAttribute('aria-label') || a.textContent; });
+  const redrawn = async (extra = {}) => { await sw.evaluate((x) => chrome.storage.local.set({ lastRun: { at: Date.now(), trigger: 'manual', claimed: 0 }, ...x }), extra); await page.waitForTimeout(500); };
+  await redrawn({ running: null, games: { epic: [game('first'), game('second'), game('claimed-earlier')] } });
+  const link = page.locator('a.title', { hasText: 'second' });
+  check('A game is a link the keyboard reaches', (await link.getAttribute('href') || '').startsWith('https://'));
+  await page.getByRole('button', { name: 'Claim now: second' }).focus();
+  await page.locator('#gameSections details.group summary').evaluate((n) => { n.parentElement.open = true; });
+  await redrawn();
+  check('A redraw keeps the keyboard\'s place', (await here()) === 'Claim now: second', await here());
+  check('A redraw keeps an open group open', await page.locator('#gameSections details.group').evaluate((d) => d.open));
+  await page.getByRole('button', { name: 'Ignore: first' }).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  check('After a game leaves the list, the next one has the focus', /second/.test(await here()), await here());
+  await sw.evaluate(() => chrome.storage.local.set({ ignored: {} }));
+  await page.locator('.tabs button[data-tab="games"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  check('The arrow keys go through the tabs, around the end', (await here()) === 'Settings' && await page.locator('#tab-settings').isVisible());
+  await page.keyboard.press('ArrowRight');
+  check('And back', (await here()) === 'Free Games' && await page.locator('#tab-games').isVisible());
+
+  // A store's options are folded, but show when it's switched on: some of them act for the user.
+  await page.click('.tabs button[data-tab="settings"]');
+  const fab = page.locator('#settingsRoot .store-block[data-key="fab"]');
+  await fab.locator('> label.row input.switch').uncheck();
+  await page.waitForTimeout(400);
+  await fab.locator('> label.row input.switch').check();
+  await page.waitForTimeout(600);
+  check('Switching a store on shows its options', await fab.locator('.sub-options').isVisible() && !(await page.locator('.store-block[data-key="epic"] .sub-options').isVisible()));
+  check('The switch keeps the focus', await fab.locator('> label.row input.switch').evaluate((n) => n === document.activeElement));
+  await fab.locator('> label.row input.switch').uncheck();
+  await page.waitForTimeout(400);
+  await page.click('.tabs button[data-tab="games"]');
+
   // Not sold here: says so, and can still be tried by hand.
   await sw.evaluate((g) => chrome.storage.local.set({ games: { epic: [g] }, running: null }), game('locked-game', { regionLocked: true, note: 'Not sold in your region' }));
   await page.waitForTimeout(700);

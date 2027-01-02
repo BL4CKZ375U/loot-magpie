@@ -434,6 +434,9 @@
   "optIosHint": {
     "message": "Yalnızca AB"
   },
+  "storeOptions": {
+    "message": "Seçenekler"
+  },
   "listOnly": {
     "message": "Yalnızca listele, alma"
   },

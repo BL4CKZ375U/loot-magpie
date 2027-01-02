@@ -11,6 +11,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Four more languages for the popup and notifications: Ukrainian, Traditional Chinese, Vietnamese and Czech (17 in all). They are machine-assisted and still need a native speaker; corrections are welcome. ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
 
 ### Changed
+- Popup: a light look when the browser's theme is light, and a calmer design in both. States no longer look like buttons, borders are easy to see, text and buttons are bigger, and a store's options are folded until you need them. Notices scroll away with the list. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
 - Website: [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/) shows each game with its picture, normal price and end date, lists Epic's 100%-off games too, and has a button on the home page. ([#166](https://github.com/BL4CKZ375U/loot-magpie/issues/166))
 - Website: the free-games page has search, sorting and filters, Steam's review scores and genres, free add-ons, Epic's phone games and what ended recently. Times are in your own time zone with the time left, and you can mark games you have. ([#168](https://github.com/BL4CKZ375U/loot-magpie/issues/168))
 - Website: the free-games page is in 17 languages, and games whose developers say they use generative AI are marked and can be hidden. ([#170](https://github.com/BL4CKZ375U/loot-magpie/issues/170))
@@ -19,6 +20,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Website: the list is made eight times a day. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
 
 ### Fixed
+- Popup: every game can be opened with the keyboard, the arrow keys go through the tabs, and a redraw during a check no longer loses the keyboard's place or closes a group you opened. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
 - Website: a free Epic game stayed on the list after its sale was over. Its sales now come from egdata.app with exact end times, and a game leaves the page the moment its time is up. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167), [#169](https://github.com/BL4CKZ375U/loot-magpie/issues/169))
 
 ## [2.8.0-rc.4] — 2027-01-02
