@@ -97,6 +97,7 @@ const vars = {
   version,
   repo: REPO,
   since280: atLeast('2.8.0') ? ' (New in 2.8.0.)' : ' (Coming in 2.8.0.)',
+  languages: atLeast('2.8.0') ? 17 : 13,
   from280: atLeast('2.8.0') ? '' : ' (coming in version 2.8.0)',
   chromeUrl: links.chrome,
   chromeButton: button(links.chrome, 'Add to Chrome', ''),
@@ -148,7 +149,7 @@ for (const [dir, file, title, description] of [
 
 // "Free right now", from the list tools/free-games.mjs made. What others wrote (titles) is escaped.
 const esc = (s) => String(s).replace(/[&<>"'{}]/g, (c) => `&#${c.charCodeAt(0)};`);
-const NAMES = { en: 'English', ar: 'العربية', de: 'Deutsch', es: 'Español', fr: 'Français', it: 'Italiano', ja: '日本語', ko: '한국어', pl: 'Polski', pt_BR: 'Português (Brasil)', ru: 'Русский', tr: 'Türkçe', zh_CN: '简体中文' };
+const NAMES = { en: 'English', ar: 'العربية', de: 'Deutsch', es: 'Español', fr: 'Français', it: 'Italiano', ja: '日本語', ko: '한국어', pl: 'Polski', pt_BR: 'Português (Brasil)', ru: 'Русский', tr: 'Türkçe', zh_CN: '简体中文', zh_TW: '繁體中文', uk: 'Українська', vi: 'Tiếng Việt', cs: 'Čeština' };
 const LANGS = Object.keys(NAMES);
 const missingTexts = fs.readdirSync(path.join(ROOT, 'src', '_locales')).filter((l) => !TEXTS[l] || !NAMES[l]);
 if (missingTexts.length) console.log(`The free-games page isn't in: ${missingTexts.join(', ')}`);

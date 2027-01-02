@@ -4,7 +4,7 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
 
 - `icon-128.png`: the store icon, 128×128 with 16 px of transparent padding (`npm run icons`).
 - `screenshot-1.png` to `screenshot-4.png`: 1280×800 screenshots (`npm run store-assets`).
-- `<language>/screenshot-1.jpg` to `screenshot-4.jpg`: the same four in the other 12 languages. Chrome: **Store listing**, pick the language, then **Localized screenshots**. AMO has one set for every language, so it gets the English ones.
+- `<language>/screenshot-1.jpg` to `screenshot-4.jpg`: the same four in 12 other languages (not yet in Ukrainian, Traditional Chinese, Vietnamese and Czech). Chrome: **Store listing**, pick the language, then **Localized screenshots**. AMO has one set for every language, so it gets the English ones.
 - `promo-small.png`: the 440×280 small promo tile (`npm run store-assets`).
 - `promo-marquee.png`: the 1400×560 marquee, used only if the Chrome Web Store features the listing. Optional; upload it under **Store listing → Marquee promo tile**.
 
@@ -40,7 +40,7 @@ Chrome takes it from the manifest. The release workflow sends it to AMO (`tools/
 
 ## Short description
 
-Chrome uses the manifest's description (at most 132 characters), which comes from `src/_locales/<lang>/messages.json` in 13 languages. AMO calls it the summary (at most 250 characters). In English:
+Chrome uses the manifest's description (at most 132 characters), which comes from `src/_locales/<lang>/messages.json` in 17 languages. AMO calls it the summary (at most 250 characters). In English:
 
 > Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.
 
@@ -85,7 +85,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 
 ### Translations
 
-Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md), [Italian](store-listing/it.md), [Polish](store-listing/pl.md), [Russian](store-listing/ru.md), [Turkish](store-listing/tr.md), [Korean](store-listing/ko.md), [Simplified Chinese](store-listing/zh_CN.md), [Arabic](store-listing/ar.md). From 2.1.0 on, the popup and notifications are in all 13 languages too.
+Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md), [Italian](store-listing/it.md), [Polish](store-listing/pl.md), [Russian](store-listing/ru.md), [Turkish](store-listing/tr.md), [Korean](store-listing/ko.md), [Simplified Chinese](store-listing/zh_CN.md), [Arabic](store-listing/ar.md). From 2.1.0 on, the popup and notifications are in all 13 languages too. They, the name and the short description are also in Ukrainian, Traditional Chinese, Vietnamese and Czech, which have no long description here yet.
 
 Changed on 2 January 2027 in every language: STOVE is in the list, and the line about pauses no longer promises what stores will do. Paste them again with the next release.
 

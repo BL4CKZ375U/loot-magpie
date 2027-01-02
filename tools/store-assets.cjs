@@ -2,7 +2,7 @@
 //   docs/store/screenshot-1..4.png  1280x800 (Chrome Web Store and addons.mozilla.org)
 //   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
 //   docs/store/promo-marquee.png    1400x560 (Chrome Web Store marquee, for featured listings)
-//   docs/store/<language>/screenshot-1..4.jpg  the same screenshots in the other 12 languages (store-captions.json)
+//   docs/store/<language>/screenshot-1..4.jpg  the same screenshots in the 12 other languages of store-captions.json
 // Usage: npm run build && node tools/store-assets.cjs [language …]   (all languages; or only those, e.g. en de ar)
 // With --video, writes only the popup's states for the promo video to a temporary folder (see tools/promo/).
 // With --site, writes only the website's images, the popup without a frame: site/img/popup-*.png

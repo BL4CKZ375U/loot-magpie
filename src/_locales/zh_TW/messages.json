@@ -1,0 +1,962 @@
+{
+  "extName": {
+    "message": "Loot Magpie: Free PC Game Claimer"
+  },
+  "extDescription": {
+    "message": "幫你找出限時免費的遊戲，並透過瀏覽器中現有的登入狀態，領取到你自己的商店帳號。"
+  },
+  "langTag": {
+    "message": "zh-TW"
+  },
+  "checkNow": {
+    "message": "立即檢查"
+  },
+  "tabGames": {
+    "message": "免費遊戲"
+  },
+  "tabClaimed": {
+    "message": "已領取"
+  },
+  "tabSettings": {
+    "message": "設定"
+  },
+  "searchClaimed": {
+    "message": "搜尋已領取的遊戲"
+  },
+  "exportCsv": {
+    "message": "匯出 CSV"
+  },
+  "exportCsvTitle": {
+    "message": "將清單下載為 CSV 檔案"
+  },
+  "activityLog": {
+    "message": "活動紀錄"
+  },
+  "copyDiagnostics": {
+    "message": "複製診斷資訊"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "複製版本、設定和近期紀錄，方便貼到錯誤回報中"
+  },
+  "reportProblem": {
+    "message": "回報問題"
+  },
+  "reportProblemTitle": {
+    "message": "複製診斷資訊並開啟 GitHub 的問題回報頁面，由你自行貼上"
+  },
+  "gamesClaimed_other": {
+    "message": "已領取 $1 款遊戲"
+  },
+  "running": {
+    "message": "檢查中…"
+  },
+  "checkNowTitleClaim": {
+    "message": "立即檢查所有商店，並領取免費遊戲"
+  },
+  "checkNowTitleList": {
+    "message": "立即檢查所有商店（只列出遊戲）"
+  },
+  "justNow": {
+    "message": "剛剛"
+  },
+  "accessNeeded_other": {
+    "message": "需要網站存取權限：$2。"
+  },
+  "allow": {
+    "message": "允許"
+  },
+  "allowAll": {
+    "message": "全部允許"
+  },
+  "allowTitle": {
+    "message": "瀏覽器只會詢問一次，即可全部允許"
+  },
+  "gamesWaiting_other": {
+    "message": "有 $1 款免費遊戲等你領取。"
+  },
+  "autoTitle": {
+    "message": "要自動領取免費遊戲嗎？"
+  },
+  "autoText": {
+    "message": "開啟後，每次檢查都會把免費遊戲逐一領取到你自己的帳號。只要結帳時要求付款，就絕對不會確認。"
+  },
+  "autoOn": {
+    "message": "開啟並立即領取"
+  },
+  "autoOnNote": {
+    "message": "已開啟自動領取。你可以在「設定」中關閉。"
+  },
+  "notNow": {
+    "message": "以後再說"
+  },
+  "autoLaterTitle": {
+    "message": "過幾天再問"
+  },
+  "autoLaterNote": {
+    "message": "好的，過幾天再問你。你可以用「立即領取」按鈕領取個別遊戲。"
+  },
+  "dontAsk": {
+    "message": "不要再問"
+  },
+  "autoNeverNote": {
+    "message": "好的，不會再問了。「自動領取」就在「設定」→「排程」裡。"
+  },
+  "rateTitle": {
+    "message": "要為 Loot Magpie 評分嗎？"
+  },
+  "rateText": {
+    "message": "真實的評論能幫助其他人決定要不要使用。瀏覽器商店的評論頁面會在新分頁中開啟。"
+  },
+  "rateYes": {
+    "message": "前往評分"
+  },
+  "rateYesNote": {
+    "message": "評論頁面已在新分頁中開啟。"
+  },
+  "rateLastTitle": {
+    "message": "不會再詢問"
+  },
+  "rateLaterTitle": {
+    "message": "60 天後再問一次"
+  },
+  "rateLaterNote": {
+    "message": "好的，60 天後再問一次。"
+  },
+  "rateNeverNote": {
+    "message": "好的，不會再問了。"
+  },
+  "stInLibrary": {
+    "message": "已在收藏庫"
+  },
+  "stClaimed": {
+    "message": "已領取"
+  },
+  "stSkipped": {
+    "message": "已略過"
+  },
+  "stClaimOnStore": {
+    "message": "請至商店領取"
+  },
+  "stIgnored": {
+    "message": "已忽略"
+  },
+  "stNotAvailable": {
+    "message": "無法取得"
+  },
+  "stNotFree": {
+    "message": "對你並非免費"
+  },
+  "stLinkAccount": {
+    "message": "需連結帳號"
+  },
+  "stNotSelected": {
+    "message": "未選取"
+  },
+  "stFailed": {
+    "message": "失敗"
+  },
+  "stClaiming": {
+    "message": "領取中…"
+  },
+  "stLoginNeeded": {
+    "message": "需要登入"
+  },
+  "stNotClaimed": {
+    "message": "未領取"
+  },
+  "stRetrying": {
+    "message": "重試中（$1/$2）"
+  },
+  "stWaiting": {
+    "message": "等待中"
+  },
+  "freeFrom": {
+    "message": "$1 起免費"
+  },
+  "freeRange": {
+    "message": "$1 – $2 免費"
+  },
+  "freeUntil": {
+    "message": "免費至 $1"
+  },
+  "freeToKeep": {
+    "message": "免費永久保留"
+  },
+  "percentPositive": {
+    "message": "$1% 好評"
+  },
+  "welcome": {
+    "message": "歡迎！"
+  },
+  "tourWelcome": {
+    "message": "Loot Magpie 會在你的商店裡尋找免費遊戲，也可以替你領取。要快速看一下怎麼用嗎？"
+  },
+  "tourStart": {
+    "message": "帶我看看"
+  },
+  "tourSkip": {
+    "message": "略過"
+  },
+  "tourBack": {
+    "message": "上一步"
+  },
+  "tourNext": {
+    "message": "下一步"
+  },
+  "tourDone": {
+    "message": "完成"
+  },
+  "tourStep": {
+    "message": "第 $1 步，共 $2 步"
+  },
+  "tourAgain": {
+    "message": "再看一次導覽"
+  },
+  "tourStoresTitle": {
+    "message": "選擇你的商店"
+  },
+  "tourStores": {
+    "message": "開啟你使用的商店。每間商店的選項就在它的下方。"
+  },
+  "tourAccessTitle": {
+    "message": "允許存取"
+  },
+  "tourAccess": {
+    "message": "瀏覽器會詢問一次，是否允許擴充功能開啟這些商店的頁面。請按醒目標示的按鈕。如果這個視窗關閉了，重新開啟就會繼續導覽。"
+  },
+  "tourAccessDone": {
+    "message": "你的商店已取得所有需要的權限。"
+  },
+  "tourLogin": {
+    "message": "請用這個瀏覽器，到各商店自己的網站登入。擴充功能絕對不會要求你的密碼。"
+  },
+  "tourCheck": {
+    "message": "按下這個按鈕會立刻尋找免費遊戲，並顯示在遊戲清單中。每款遊戲都有領取按鈕。之後只要瀏覽器開著，就會自動檢查。"
+  },
+  "tourAuto": {
+    "message": "這項功能一開始是關閉的。"
+  },
+  "tourLaterTitle": {
+    "message": "之後要看哪裡"
+  },
+  "tourLater": {
+    "message": "「已領取」會列出你拿到的遊戲，活動紀錄則記下發生過的事。擴充功能圖示上的數字代表有遊戲等你領取，「!」代表有商店需要你處理。"
+  },
+  "howTo": {
+    "message": "使用說明"
+  },
+  "updatedTo": {
+    "message": "已更新至 $1。"
+  },
+  "whatsNew": {
+    "message": "新功能"
+  },
+  "dismiss": {
+    "message": "關閉"
+  },
+  "dismissWhatsNew": {
+    "message": "關閉新功能提示"
+  },
+  "notLoggedInTo": {
+    "message": "你尚未登入 $1。"
+  },
+  "logIn": {
+    "message": "登入"
+  },
+  "loggedInContinue": {
+    "message": "我已登入，繼續"
+  },
+  "loggedInTitle": {
+    "message": "立即重新檢查 $1（或在目前的檢查結束後馬上進行）"
+  },
+  "queued": {
+    "message": "已排在這次檢查的最後"
+  },
+  "checking": {
+    "message": "檢查中…"
+  },
+  "couldNotStart": {
+    "message": "無法開始"
+  },
+  "noPrimeText": {
+    "message": "你的 Amazon 帳號沒有 Prime 會員資格，因此無法領取 Prime Gaming 的優惠。"
+  },
+  "all": {
+    "message": "全部"
+  },
+  "codesTitle": {
+    "message": "待兌換的序號（$1）"
+  },
+  "redeemOn": {
+    "message": "兌換平台：$1"
+  },
+  "theStore": {
+    "message": "該商店"
+  },
+  "copy": {
+    "message": "複製"
+  },
+  "copied": {
+    "message": "已複製"
+  },
+  "redeem": {
+    "message": "兌換"
+  },
+  "open": {
+    "message": "開啟"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "markRedeemed": {
+    "message": "標示為已兌換"
+  },
+  "noImage": {
+    "message": "沒有圖片"
+  },
+  "new": {
+    "message": "新"
+  },
+  "retry": {
+    "message": "重試"
+  },
+  "tryAnyway": {
+    "message": "仍要嘗試"
+  },
+  "claimNow": {
+    "message": "立即領取"
+  },
+  "ignore": {
+    "message": "忽略"
+  },
+  "unignore": {
+    "message": "取消忽略"
+  },
+  "ignoreTitle": {
+    "message": "永遠不領取這款遊戲"
+  },
+  "unignoreTitle": {
+    "message": "恢復領取這款遊戲"
+  },
+  "noChecksYet": {
+    "message": "尚未檢查"
+  },
+  "noChecksYetText": {
+    "message": "按「立即檢查」尋找免費遊戲。"
+  },
+  "noGiveaways": {
+    "message": "目前沒有免費遊戲"
+  },
+  "noGiveawaysText": {
+    "message": "商店送遊戲時，就會顯示在這裡。"
+  },
+  "caughtUp_other": {
+    "message": "全部領完了：$1 款免費遊戲都在你的收藏庫中。"
+  },
+  "secNow": {
+    "message": "現正免費"
+  },
+  "secUpcoming": {
+    "message": "即將免費"
+  },
+  "secOther": {
+    "message": "其他商店"
+  },
+  "secDone": {
+    "message": "已完成"
+  },
+  "secIgnored": {
+    "message": "已忽略"
+  },
+  "alreadyOwned": {
+    "message": "已擁有"
+  },
+  "checkedInLibrary": {
+    "message": "已確認在收藏庫中"
+  },
+  "noMatches": {
+    "message": "沒有符合的結果"
+  },
+  "nothingClaimed": {
+    "message": "尚未領取任何遊戲"
+  },
+  "nothingClaimedText": {
+    "message": "遊戲加入你的收藏庫後，就會顯示在這裡。"
+  },
+  "waitBeforeClaim": {
+    "message": "等待 $1 秒後領取下一款 $2 遊戲…"
+  },
+  "working": {
+    "message": "處理中…"
+  },
+  "lastCheck": {
+    "message": "上次檢查：$1"
+  },
+  "notCheckedYet": {
+    "message": "尚未檢查"
+  },
+  "nextCheck": {
+    "message": "下次：$1"
+  },
+  "nextAtStart": {
+    "message": "下次：瀏覽器啟動時"
+  },
+  "checksOff": {
+    "message": "自動檢查已關閉"
+  },
+  "optSales": {
+    "message": "也領取折扣 100% 的遊戲"
+  },
+  "optSalesHint": {
+    "message": "發行商限時免費的付費遊戲"
+  },
+  "optAndroid": {
+    "message": "每週 Android 遊戲"
+  },
+  "optAndroidHint": {
+    "message": "加入你的 Epic 帳號，供行動版商店使用"
+  },
+  "optIos": {
+    "message": "每週 iOS 遊戲"
+  },
+  "optIosHint": {
+    "message": "僅限歐盟"
+  },
+  "listOnly": {
+    "message": "只列出，不領取"
+  },
+  "listOnlyHint": {
+    "message": "檢查時，這間商店的遊戲只會留在清單中。「立即領取」仍可使用"
+  },
+  "optPace": {
+    "message": "每次領取 Epic 遊戲之間暫停 30–90 秒"
+  },
+  "optPaceHint": {
+    "message": "減少安全驗證，而且 5 分鐘內最多 3 筆訂單"
+  },
+  "atLeastPositive": {
+    "message": "至少 $1% 好評"
+  },
+  "off": {
+    "message": "關閉"
+  },
+  "optMinPositive": {
+    "message": "最低好評比例"
+  },
+  "optMinReviews": {
+    "message": "最少評論數"
+  },
+  "optSkipMature": {
+    "message": "略過含有裸露或色情內容的遊戲"
+  },
+  "optStoveTerms": {
+    "message": "代我同意 STOVE 的訂購須知"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE 每次訂購都會要求同意。開啟時，只有在價格為 0 的情況下，擴充功能才會按下「Purchase」；關閉時，會等你自己操作。"
+  },
+  "optSkipAdult": {
+    "message": "略過僅限成人（19+）的遊戲"
+  },
+  "optSkipAi": {
+    "message": "略過使用生成式 AI 的遊戲"
+  },
+  "optSkipAiHint": {
+    "message": "依開發者揭露的資訊判斷"
+  },
+  "optDlc": {
+    "message": "包含 DLC 和原聲帶"
+  },
+  "optGogMail": {
+    "message": "領取後關閉 GOG 行銷郵件"
+  },
+  "optGogMailHint": {
+    "message": "領取贈送的遊戲會讓你訂閱這些郵件"
+  },
+  "optWheel": {
+    "message": "轉動每日幸運轉盤"
+  },
+  "optWheelHint": {
+    "message": "免費，每天一次；獎品由 IndieGala 決定。自動操作可能違反 IndieGala 的條款"
+  },
+  "wheelSpun": {
+    "message": "IndieGala 轉盤：你抽中了"
+  },
+  "optFabEula": {
+    "message": "代我接受 Fab 的授權合約"
+  },
+  "optFabEulaHint": {
+    "message": "Fab 對每個帳號只會詢問一次。開啟時，擴充功能會勾選方塊並接受合約；關閉時，會等你自己操作。"
+  },
+  "primeGoTo": {
+    "message": "領取以下平台的優惠："
+  },
+  "primeInPlace": {
+    "message": "直接領取，不需兌換"
+  },
+  "primeEpicLink": {
+    "message": "需在 Amazon 上連結你的 Epic 帳號"
+  },
+  "primeCode": {
+    "message": "提供可兌換的序號"
+  },
+  "optRedeemGog": {
+    "message": "自動兌換 GOG 序號"
+  },
+  "optRedeemGogHint": {
+    "message": "需要開啟 GOG 商店"
+  },
+  "stateNoAccess": {
+    "message": "需要網站存取權限"
+  },
+  "stateLoggedOut": {
+    "message": "未登入"
+  },
+  "stateNoPrime": {
+    "message": "沒有 Prime 會員資格"
+  },
+  "stateErrors": {
+    "message": "上次檢查發生錯誤"
+  },
+  "stateOk": {
+    "message": "正常"
+  },
+  "openSite": {
+    "message": "開啟網站"
+  },
+  "every_1h": {
+    "message": "每小時"
+  },
+  "every_3h": {
+    "message": "每 3 小時"
+  },
+  "every_6h": {
+    "message": "每 6 小時"
+  },
+  "every_12h": {
+    "message": "每 12 小時"
+  },
+  "every_daily": {
+    "message": "每天一次，指定時間"
+  },
+  "every_weekly": {
+    "message": "每週一次…"
+  },
+  "every_startup": {
+    "message": "僅在瀏覽器啟動時"
+  },
+  "every_manual": {
+    "message": "僅在我按「立即檢查」時"
+  },
+  "inTab": {
+    "message": "背景分頁"
+  },
+  "inWindow": {
+    "message": "最小化的視窗"
+  },
+  "schedule": {
+    "message": "排程"
+  },
+  "checkEvery": {
+    "message": "檢查免費遊戲"
+  },
+  "onDay": {
+    "message": "星期"
+  },
+  "onDayHint": {
+    "message": "免費時間不到一週的遊戲可能會錯過"
+  },
+  "atHour": {
+    "message": "時間"
+  },
+  "checkOnStart": {
+    "message": "瀏覽器啟動時也檢查"
+  },
+  "claimAuto": {
+    "message": "自動領取"
+  },
+  "claimAutoHint": {
+    "message": "每次檢查都會把免費遊戲領取到你的帳號。關閉時只列出遊戲，每款都有「立即領取」按鈕"
+  },
+  "openPagesIn": {
+    "message": "領取頁面開啟於"
+  },
+  "notifications": {
+    "message": "通知"
+  },
+  "notifyClaimed": {
+    "message": "領取遊戲時"
+  },
+  "notifyClaimedHint": {
+    "message": "有待兌換的序號時也會通知"
+  },
+  "notifyNew": {
+    "message": "有新的免費遊戲時"
+  },
+  "notifyNewHint": {
+    "message": "適合在關閉自動領取時使用，也適用於「其他商店」。遊戲結束免費的前一天也會提醒你一次"
+  },
+  "notifyAlways": {
+    "message": "登入、安全驗證和序號一律會通知"
+  },
+  "sendTest": {
+    "message": "傳送測試"
+  },
+  "testSent": {
+    "message": "已傳送。沒看到通知？可能是系統關閉了這個瀏覽器的通知（Windows：設定 → 系統 → 通知；macOS：系統設定 → 通知），或是開啟了勿擾模式。"
+  },
+  "testRefused": {
+    "message": "瀏覽器拒絕了：$1。"
+  },
+  "testBlocked": {
+    "message": "通知已被封鎖"
+  },
+  "filters": {
+    "message": "篩選"
+  },
+  "optMinPrice": {
+    "message": "最低原價（美元）"
+  },
+  "optMinPriceHint": {
+    "message": "略過原價低於此金額的遊戲。0 = 關閉。價格不明的遊戲不會略過。"
+  },
+  "optMinRating": {
+    "message": "最低評分"
+  },
+  "atLeastRating": {
+    "message": "至少 $1%"
+  },
+  "optMinRatingHint": {
+    "message": "適用於 Epic、GOG、itch.io 和 Fab。評分極少的遊戲不會略過。Steam 的篩選在商店清單中另外設定。"
+  },
+  "optSkipRated18": {
+    "message": "略過 18+ 遊戲"
+  },
+  "optSkipRated18Hint": {
+    "message": "適用於 Epic、GOG 和 Fab（商店有標示時）"
+  },
+  "skipPrice": {
+    "message": "原價 $1"
+  },
+  "skipRating": {
+    "message": "評分 $1%"
+  },
+  "skipAdultRated": {
+    "message": "18+ 遊戲"
+  },
+  "stores": {
+    "message": "商店"
+  },
+  "data": {
+    "message": "資料"
+  },
+  "forget": {
+    "message": "清除已領取的遊戲、重試和活動紀錄"
+  },
+  "forgetHint": {
+    "message": "待兌換的序號會保留。不會從你的商店收藏庫移除任何東西"
+  },
+  "reset": {
+    "message": "重設"
+  },
+  "forgetConfirm": {
+    "message": "要清除所有已領取的遊戲、重試和活動紀錄嗎？"
+  },
+  "version": {
+    "message": "版本 $1"
+  },
+  "loadedByHand": {
+    "message": "手動載入"
+  },
+  "privacyText": {
+    "message": "以隱私為設計原則：一切都留在這個瀏覽器裡。絕對不會把資料傳給開發者或任何人（沒有分析工具，也沒有伺服器）。擴充功能沒有 Cookie 權限，看不到你的密碼或登入 Cookie。它只會連線到商店網站（「其他商店」還會用到 gamerpower.com），而且只在自己開啟的分頁中對商店頁面執行指令碼。"
+  },
+  "diagCopied": {
+    "message": "只複製到你的剪貼簿。不包含 Cookie、登入資訊、帳號資料或序號。"
+  },
+  "reportCopied": {
+    "message": "已複製診斷資訊。請貼到剛開啟的表單中，並在送出前先看過一遍：回報內容是公開的。"
+  },
+  "reportRefused": {
+    "message": "無法使用剪貼簿。請按「複製診斷資訊」，再貼到剛開啟的表單中。"
+  },
+  "storeOther": {
+    "message": "其他商店"
+  },
+  "storeOtherShort": {
+    "message": "其他"
+  },
+  "storeFab": {
+    "message": "Fab（Unreal 素材）"
+  },
+  "noteNeedsPrime": {
+    "message": "需要 Amazon Prime"
+  },
+  "noteSteam": {
+    "message": "Steam 的協議禁止使用自動化工具，Valve 可能因此限制或關閉帳號。使用風險請自行承擔"
+  },
+  "riskTitle": {
+    "message": "要開啟 $1 嗎？"
+  },
+  "riskSteam": {
+    "message": "Steam 的協議禁止使用這類自動化工具。Valve 可能會在未事先通知的情況下限制或關閉你的帳號，你也可能無法再玩自己的遊戲。"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "allowAnyway": {
+    "message": "仍要允許"
+  },
+  "noteFab": {
+    "message": "實驗性功能 · 使用你的 Epic 登入"
+  },
+  "noteItch": {
+    "message": "需要存取所有 itch.io 網站：每位創作者都有自己的網站"
+  },
+  "noteOther": {
+    "message": "Ubisoft、itch.io、Battle.net 等 · 只列出並通知"
+  },
+  "needsYou": {
+    "message": "$1 需要你處理"
+  },
+  "attnCaptcha": {
+    "message": "請在開啟的分頁中完成安全驗證，之後會繼續領取。"
+  },
+  "attnEpicGate": {
+    "message": "Epic 要求驗證年齡或輸入家長監護 PIN 碼。請在開啟的分頁中完成。"
+  },
+  "attnStoveTerms": {
+    "message": "STOVE 要求你同意訂購須知。請先閱讀，如果金額為 0，再於開啟的分頁中按下「Purchase」。"
+  },
+  "attnFabEula": {
+    "message": "Fab 要求你接受一次使用者授權合約。請在開啟的分頁中閱讀並勾選方塊。"
+  },
+  "bannerCaptcha": {
+    "message": "請完成這個頁面上的安全驗證。"
+  },
+  "bannerAfter": {
+    "message": "之後會自動繼續領取。請不要關閉這個分頁。"
+  },
+  "titleCaptcha": {
+    "message": "安全驗證"
+  },
+  "titleNeedsYou": {
+    "message": "需要你處理"
+  },
+  "testTitle": {
+    "message": "通知功能正常"
+  },
+  "testText": {
+    "message": "Loot Magpie 會像這樣通知你領取、登入和安全驗證的情況。"
+  },
+  "claimedGames_other": {
+    "message": "已領取 $1 款免費遊戲"
+  },
+  "newGames_other": {
+    "message": "$1 款新的免費遊戲"
+  },
+  "waitingText": {
+    "message": "開啟 Loot Magpie 即可領取，或讓它從現在起自動領取。"
+  },
+  "logInTo": {
+    "message": "請登入 $1"
+  },
+  "logInText": {
+    "message": "Loot Magpie 使用你現有的 $1 登入狀態。按一下即可登入。"
+  },
+  "epicStaySignedIn": {
+    "message": "常常被登出嗎？登入 Epic 時，請勾選保持登入的選項。"
+  },
+  "codeReady": {
+    "message": "序號可以兌換了"
+  },
+  "codeReadyText": {
+    "message": "$1：請到 $2 兌換。序號在擴充功能的視窗中。"
+  },
+  "linkNeeded": {
+    "message": "需要連結帳號"
+  },
+  "checkingStores": {
+    "message": "正在檢查商店…"
+  },
+  "checkingStore": {
+    "message": "正在檢查 $1…"
+  },
+  "claimingGame": {
+    "message": "正在領取 $1…"
+  },
+  "checkingLibrary": {
+    "message": "正在確認 $1 是否在你的收藏庫中…"
+  },
+  "redeemingCode": {
+    "message": "正在兌換 $1 的 GOG 序號…"
+  },
+  "noteSale": {
+    "message": "折扣 100%"
+  },
+  "noteAsset": {
+    "message": "限時免費素材"
+  },
+  "noteMobile": {
+    "message": "手機遊戲 · $1"
+  },
+  "noteNeedsBase": {
+    "message": "需要先擁有主遊戲（這是附加內容）"
+  },
+  "noteNotFreeTotal": {
+    "message": "對你並非免費（總計 $1）"
+  },
+  "noteAsksPayment": {
+    "message": "結帳時要求付款"
+  },
+  "noteUnclearOrder": {
+    "message": "結帳頁面沒有清楚顯示訂單免費，因此沒有下單。請到 Epic 的頁面查看"
+  },
+  "noteNoLongerFree": {
+    "message": "已不再免費"
+  },
+  "noteRegion": {
+    "message": "你所在的地區無法取得"
+  },
+  "noteCheckoutEnded": {
+    "message": "Epic 結束了結帳，沒有成立訂單。請到 Epic 的頁面查看"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "結帳未完成"
+  },
+  "noteAgeCheck": {
+    "message": "年齡驗證未完成"
+  },
+  "noteCheckNotDone": {
+    "message": "未及時完成安全驗證"
+  },
+  "noteTimedOut": {
+    "message": "逾時"
+  },
+  "noteNotInLibrary": {
+    "message": "商店顯示領取成功，但遊戲不在你的收藏庫中。之後會再試一次。"
+  },
+  "noteEnded": {
+    "message": "這項優惠似乎已經結束"
+  },
+  "noteEpicLimit": {
+    "message": "Epic 暫時不再提供免費遊戲給這個帳號。明天會再試"
+  },
+  "noteDownloadOnly": {
+    "message": "僅供下載：無法加入你的收藏庫"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon 要求你連結商店帳號。請在開啟的分頁中完成。"
+  },
+  "noteEulaNotAccepted": {
+    "message": "尚未接受 Fab 的授權合約"
+  },
+  "noteNotConfirmed": {
+    "message": "商店沒有確認領取"
+  },
+  "noteStoreBusy": {
+    "message": "商店正在限制請求次數。稍後會再試一次。"
+  },
+  "noteCodeSaved": {
+    "message": "序號已儲存"
+  },
+  "noteCodeOnPage": {
+    "message": "已領取。開啟優惠頁面即可查看序號。"
+  },
+  "totalWorth": {
+    "message": "總值約 $1（$3 款遊戲中有 $2 款的價格已知）"
+  },
+  "nothingFree": {
+    "message": "目前沒有免費內容：$1"
+  },
+  "nothingFreeSteam": {
+    "message": "在 Steam 上只計算折扣 100% 的付費遊戲，不含一直免費的遊戲"
+  },
+  "steamRefused": {
+    "message": "Steam 暫時拒絕檢查。下次嘗試：$1"
+  },
+  "stateRefused": {
+    "message": "上次檢查遭到拒絕"
+  },
+  "optEpicAddons": {
+    "message": "也領取附加內容"
+  },
+  "optEpicAddonsHint": {
+    "message": "僅限平常要付費的內容。大多需要你的收藏庫中已有主遊戲"
+  },
+  "optEpicAccount": {
+    "message": "使用 Epic 記住的帳號"
+  },
+  "optEpicAccountHint": {
+    "message": "當 Epic 已將你登出、但仍顯示你的帳號時，擴充功能會點選它。它絕對不會輸入密碼，不過 Epic 可能會要求更多安全驗證"
+  },
+  "endingGames_other": {
+    "message": "$1 款遊戲即將結束免費"
+  },
+  "skipTag": {
+    "message": "已略過：$1"
+  },
+  "optSkipTags": {
+    "message": "略過含有這些 Steam 標籤的遊戲"
+  },
+  "whyUnreachable": {
+    "message": "上次檢查時無法連線到 $1。網站可能故障，或是你當時沒有連上網路。"
+  },
+  "whySecurity": {
+    "message": "$1 要求進行安全驗證。請先開啟一次該網站，然後再試。"
+  },
+  "whyUnknown": {
+    "message": "$1 傳回了擴充功能看不懂的內容。如果一直這樣，請回報。"
+  },
+  "secRegion": {
+    "message": "你所在的地區未販售"
+  },
+  "otherAccount": {
+    "message": "我換了帳號"
+  },
+  "otherAccountHint": {
+    "message": "現在在那裡用的是另一個帳號嗎？所有遊戲都會重新檢查，歷史紀錄會保留。"
+  },
+  "tagHorror": {
+    "message": "恐怖"
+  },
+  "tagGore": {
+    "message": "鮮血"
+  },
+  "tagViolent": {
+    "message": "暴力"
+  },
+  "tagNudity": {
+    "message": "裸露"
+  },
+  "tagSexual": {
+    "message": "色情內容"
+  },
+  "tagAnime": {
+    "message": "日本動畫"
+  },
+  "tagVisualNovel": {
+    "message": "視覺小說"
+  },
+  "tagVr": {
+    "message": "虛擬實境"
+  },
+  "tagMmo": {
+    "message": "大型多人"
+  },
+  "tagCasual": {
+    "message": "休閒"
+  },
+  "tagSimulation": {
+    "message": "模擬"
+  },
+  "tagPuzzle": {
+    "message": "解謎"
+  },
+  "tagRacing": {
+    "message": "競速"
+  },
+  "tagSports": {
+    "message": "運動"
+  }
+}

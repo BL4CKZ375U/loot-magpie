@@ -8,7 +8,7 @@ In the extension, open **Claimed → Activity log** and click **Report a problem
 
 ## Fix a translation
 
-The popup's 12 translations were machine-assisted and need native speakers. The texts are in [`src/_locales/<language>/messages.json`](src/_locales). Change only the `message` values, and keep placeholders such as `$1`. Not used to GitHub? Open an issue with the wrong text and a better one.
+The popup's 16 translations were machine-assisted and need native speakers. The texts are in [`src/_locales/<language>/messages.json`](src/_locales). Change only the `message` values, and keep placeholders such as `$1`. Not used to GitHub? Open an issue with the wrong text and a better one.
 
 ## Change the code
 

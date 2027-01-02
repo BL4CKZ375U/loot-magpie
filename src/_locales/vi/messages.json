@@ -1,0 +1,962 @@
+{
+  "extName": {
+    "message": "Loot Magpie: Free PC Game Claimer"
+  },
+  "extDescription": {
+    "message": "Tìm game đang được tặng miễn phí và nhận về tài khoản cửa hàng của chính bạn, bằng các phiên đăng nhập có sẵn trong trình duyệt."
+  },
+  "langTag": {
+    "message": "vi"
+  },
+  "checkNow": {
+    "message": "Kiểm tra ngay"
+  },
+  "tabGames": {
+    "message": "Game miễn phí"
+  },
+  "tabClaimed": {
+    "message": "Đã nhận"
+  },
+  "tabSettings": {
+    "message": "Cài đặt"
+  },
+  "searchClaimed": {
+    "message": "Tìm trong game đã nhận"
+  },
+  "exportCsv": {
+    "message": "Xuất CSV"
+  },
+  "exportCsvTitle": {
+    "message": "Tải danh sách xuống dưới dạng tệp CSV"
+  },
+  "activityLog": {
+    "message": "Nhật ký hoạt động"
+  },
+  "copyDiagnostics": {
+    "message": "Sao chép chẩn đoán"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Sao chép phiên bản, cài đặt và nhật ký gần đây để dán vào báo cáo lỗi"
+  },
+  "reportProblem": {
+    "message": "Báo cáo sự cố"
+  },
+  "reportProblemTitle": {
+    "message": "Sao chép thông tin chẩn đoán và mở trang báo cáo sự cố trên GitHub để bạn dán vào"
+  },
+  "gamesClaimed_other": {
+    "message": "Đã nhận $1 game"
+  },
+  "running": {
+    "message": "Đang chạy…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Kiểm tra mọi cửa hàng ngay và nhận những gì miễn phí"
+  },
+  "checkNowTitleList": {
+    "message": "Kiểm tra mọi cửa hàng ngay (chỉ liệt kê game)"
+  },
+  "justNow": {
+    "message": "vừa xong"
+  },
+  "accessNeeded_other": {
+    "message": "Cần quyền truy cập trang web: $2."
+  },
+  "allow": {
+    "message": "Cho phép"
+  },
+  "allowAll": {
+    "message": "Cho phép tất cả"
+  },
+  "allowTitle": {
+    "message": "Trình duyệt chỉ hỏi một lần cho tất cả"
+  },
+  "gamesWaiting_other": {
+    "message": "Có $1 game miễn phí đang chờ bạn."
+  },
+  "autoTitle": {
+    "message": "Tự động nhận game miễn phí?"
+  },
+  "autoText": {
+    "message": "Khi bật, mỗi lần kiểm tra sẽ nhận game miễn phí về tài khoản của chính bạn, lần lượt từng game. Đơn hàng nào đòi tiền thì không bao giờ được xác nhận."
+  },
+  "autoOn": {
+    "message": "Bật và nhận ngay"
+  },
+  "autoOnNote": {
+    "message": "Đã bật tự động nhận. Bạn có thể tắt trong phần Cài đặt."
+  },
+  "notNow": {
+    "message": "Để sau"
+  },
+  "autoLaterTitle": {
+    "message": "Hỏi lại sau vài ngày"
+  },
+  "autoLaterNote": {
+    "message": "OK, vài ngày nữa sẽ hỏi lại. Bạn có thể nhận từng game bằng nút “Nhận ngay”."
+  },
+  "dontAsk": {
+    "message": "Đừng hỏi lại"
+  },
+  "autoNeverNote": {
+    "message": "OK, sẽ không hỏi lại nữa. Mục “Tự động nhận” nằm trong Cài đặt → Lịch kiểm tra."
+  },
+  "rateTitle": {
+    "message": "Đánh giá Loot Magpie?"
+  },
+  "rateText": {
+    "message": "Một đánh giá chân thực giúp người khác quyết định có nên dùng hay không. Trang đánh giá trên cửa hàng của trình duyệt sẽ mở trong thẻ mới."
+  },
+  "rateYes": {
+    "message": "Đánh giá"
+  },
+  "rateYesNote": {
+    "message": "Trang đánh giá đã mở trong thẻ mới."
+  },
+  "rateLastTitle": {
+    "message": "Sẽ không hỏi lại nữa"
+  },
+  "rateLaterTitle": {
+    "message": "Hỏi lại một lần nữa sau 60 ngày"
+  },
+  "rateLaterNote": {
+    "message": "OK, 60 ngày nữa sẽ hỏi lại một lần."
+  },
+  "rateNeverNote": {
+    "message": "OK, sẽ không hỏi lại nữa."
+  },
+  "stInLibrary": {
+    "message": "Có trong thư viện"
+  },
+  "stClaimed": {
+    "message": "Đã nhận"
+  },
+  "stSkipped": {
+    "message": "Đã bỏ qua"
+  },
+  "stClaimOnStore": {
+    "message": "Nhận tại cửa hàng"
+  },
+  "stIgnored": {
+    "message": "Đã ẩn"
+  },
+  "stNotAvailable": {
+    "message": "Không khả dụng"
+  },
+  "stNotFree": {
+    "message": "Không miễn phí với bạn"
+  },
+  "stLinkAccount": {
+    "message": "Cần liên kết tài khoản"
+  },
+  "stNotSelected": {
+    "message": "Chưa chọn"
+  },
+  "stFailed": {
+    "message": "Thất bại"
+  },
+  "stClaiming": {
+    "message": "Đang nhận…"
+  },
+  "stLoginNeeded": {
+    "message": "Cần đăng nhập"
+  },
+  "stNotClaimed": {
+    "message": "Chưa nhận"
+  },
+  "stRetrying": {
+    "message": "Đang thử lại ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "Đang chờ"
+  },
+  "freeFrom": {
+    "message": "Miễn phí từ $1"
+  },
+  "freeRange": {
+    "message": "Miễn phí $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Miễn phí đến $1"
+  },
+  "freeToKeep": {
+    "message": "Miễn phí vĩnh viễn"
+  },
+  "percentPositive": {
+    "message": "$1% tích cực"
+  },
+  "welcome": {
+    "message": "Chào mừng bạn!"
+  },
+  "tourWelcome": {
+    "message": "Loot Magpie tìm game miễn phí trong các cửa hàng của bạn và có thể nhận giúp bạn. Bạn có muốn xem qua một chút không?"
+  },
+  "tourStart": {
+    "message": "Xem hướng dẫn"
+  },
+  "tourSkip": {
+    "message": "Bỏ qua"
+  },
+  "tourBack": {
+    "message": "Quay lại"
+  },
+  "tourNext": {
+    "message": "Tiếp"
+  },
+  "tourDone": {
+    "message": "Xong"
+  },
+  "tourStep": {
+    "message": "Bước $1/$2"
+  },
+  "tourAgain": {
+    "message": "Xem lại hướng dẫn"
+  },
+  "tourStoresTitle": {
+    "message": "Chọn cửa hàng của bạn"
+  },
+  "tourStores": {
+    "message": "Bật những cửa hàng bạn dùng. Mỗi cửa hàng có tùy chọn riêng ngay bên dưới."
+  },
+  "tourAccessTitle": {
+    "message": "Cho phép truy cập"
+  },
+  "tourAccess": {
+    "message": "Trình duyệt sẽ hỏi một lần trước khi tiện ích được mở trang của các cửa hàng. Hãy bấm nút được làm nổi bật. Nếu cửa sổ này đóng lại, hãy mở lại để xem tiếp hướng dẫn."
+  },
+  "tourAccessDone": {
+    "message": "Các cửa hàng của bạn đã có đủ quyền truy cập cần thiết."
+  },
+  "tourLogin": {
+    "message": "Hãy đăng nhập trên trang của chính các cửa hàng, trong trình duyệt này. Tiện ích không bao giờ hỏi mật khẩu của bạn."
+  },
+  "tourCheck": {
+    "message": "Nút này tìm game miễn phí ngay và đưa vào danh sách game. Mỗi game có một nút để nhận. Những lần kiểm tra sau sẽ tự chạy khi trình duyệt đang mở."
+  },
+  "tourAuto": {
+    "message": "Ban đầu, mục này đang tắt."
+  },
+  "tourLaterTitle": {
+    "message": "Xem ở đâu về sau"
+  },
+  "tourLater": {
+    "message": "“Đã nhận” cho biết bạn đã có những gì, còn nhật ký hoạt động ghi lại những gì đã xảy ra. Con số trên biểu tượng tiện ích nghĩa là có game đang chờ, còn “!” nghĩa là có cửa hàng cần bạn xử lý."
+  },
+  "howTo": {
+    "message": "Cách sử dụng"
+  },
+  "updatedTo": {
+    "message": "Đã cập nhật lên $1."
+  },
+  "whatsNew": {
+    "message": "Có gì mới"
+  },
+  "dismiss": {
+    "message": "Đóng"
+  },
+  "dismissWhatsNew": {
+    "message": "Đóng thông báo về điểm mới"
+  },
+  "notLoggedInTo": {
+    "message": "Bạn chưa đăng nhập vào $1."
+  },
+  "logIn": {
+    "message": "Đăng nhập"
+  },
+  "loggedInContinue": {
+    "message": "Tôi đã đăng nhập, tiếp tục"
+  },
+  "loggedInTitle": {
+    "message": "Kiểm tra lại $1 ngay (hoặc ngay sau lần kiểm tra hiện tại)"
+  },
+  "queued": {
+    "message": "Đã xếp vào cuối lần kiểm tra này"
+  },
+  "checking": {
+    "message": "Đang kiểm tra…"
+  },
+  "couldNotStart": {
+    "message": "Không thể bắt đầu"
+  },
+  "noPrimeText": {
+    "message": "Tài khoản Amazon của bạn không có gói hội viên Prime nên không thể nhận ưu đãi của Prime Gaming."
+  },
+  "all": {
+    "message": "Tất cả"
+  },
+  "codesTitle": {
+    "message": "Mã cần đổi ($1)"
+  },
+  "redeemOn": {
+    "message": "Đổi mã trên $1"
+  },
+  "theStore": {
+    "message": "cửa hàng"
+  },
+  "copy": {
+    "message": "Sao chép"
+  },
+  "copied": {
+    "message": "Đã sao chép"
+  },
+  "redeem": {
+    "message": "Đổi mã"
+  },
+  "open": {
+    "message": "Mở"
+  },
+  "done": {
+    "message": "Xong"
+  },
+  "markRedeemed": {
+    "message": "Đánh dấu là đã đổi"
+  },
+  "noImage": {
+    "message": "Không có ảnh"
+  },
+  "new": {
+    "message": "Mới"
+  },
+  "retry": {
+    "message": "Thử lại"
+  },
+  "tryAnyway": {
+    "message": "Vẫn thử"
+  },
+  "claimNow": {
+    "message": "Nhận ngay"
+  },
+  "ignore": {
+    "message": "Ẩn"
+  },
+  "unignore": {
+    "message": "Bỏ ẩn"
+  },
+  "ignoreTitle": {
+    "message": "Không bao giờ nhận game này"
+  },
+  "unignoreTitle": {
+    "message": "Cho phép nhận lại game này"
+  },
+  "noChecksYet": {
+    "message": "Chưa kiểm tra lần nào"
+  },
+  "noChecksYetText": {
+    "message": "Bấm “Kiểm tra ngay” để tìm game miễn phí."
+  },
+  "noGiveaways": {
+    "message": "Hiện không có game nào được tặng"
+  },
+  "noGiveawaysText": {
+    "message": "Game miễn phí sẽ hiện ở đây khi có cửa hàng tặng game."
+  },
+  "caughtUp_other": {
+    "message": "Đã nhận đủ: cả $1 game miễn phí đều có trong thư viện của bạn."
+  },
+  "secNow": {
+    "message": "Đang miễn phí"
+  },
+  "secUpcoming": {
+    "message": "Sắp tới"
+  },
+  "secOther": {
+    "message": "Ở cửa hàng khác"
+  },
+  "secDone": {
+    "message": "Đã xong"
+  },
+  "secIgnored": {
+    "message": "Đã ẩn"
+  },
+  "alreadyOwned": {
+    "message": "Đã sở hữu"
+  },
+  "checkedInLibrary": {
+    "message": "Đã xác nhận có trong thư viện"
+  },
+  "noMatches": {
+    "message": "Không có kết quả"
+  },
+  "nothingClaimed": {
+    "message": "Chưa nhận game nào"
+  },
+  "nothingClaimedText": {
+    "message": "Game sẽ hiện ở đây sau khi được thêm vào thư viện của bạn."
+  },
+  "waitBeforeClaim": {
+    "message": "Chờ $1 giây trước khi nhận game $2 tiếp theo…"
+  },
+  "working": {
+    "message": "Đang xử lý…"
+  },
+  "lastCheck": {
+    "message": "Kiểm tra lần cuối: $1"
+  },
+  "notCheckedYet": {
+    "message": "Chưa kiểm tra"
+  },
+  "nextCheck": {
+    "message": "lần tới: $1"
+  },
+  "nextAtStart": {
+    "message": "lần tới: khi mở trình duyệt"
+  },
+  "checksOff": {
+    "message": "đã tắt kiểm tra tự động"
+  },
+  "optSales": {
+    "message": "Nhận cả game giảm giá 100%"
+  },
+  "optSalesHint": {
+    "message": "Game trả phí được nhà phát hành cho miễn phí trong một thời gian"
+  },
+  "optAndroid": {
+    "message": "Game Android hằng tuần"
+  },
+  "optAndroidHint": {
+    "message": "Được thêm vào tài khoản Epic của bạn cho cửa hàng di động"
+  },
+  "optIos": {
+    "message": "Game iOS hằng tuần"
+  },
+  "optIosHint": {
+    "message": "Chỉ ở EU"
+  },
+  "listOnly": {
+    "message": "Chỉ liệt kê, không nhận"
+  },
+  "listOnlyHint": {
+    "message": "Khi kiểm tra, game của cửa hàng này chỉ nằm trong danh sách. Nút “Nhận ngay” vẫn dùng được"
+  },
+  "optPace": {
+    "message": "Nghỉ 30–90 giây giữa các lần nhận trên Epic"
+  },
+  "optPaceHint": {
+    "message": "Ít bị kiểm tra bảo mật hơn. Ngoài ra, tối đa 3 đơn trong 5 phút"
+  },
+  "atLeastPositive": {
+    "message": "Ít nhất $1% tích cực"
+  },
+  "off": {
+    "message": "Tắt"
+  },
+  "optMinPositive": {
+    "message": "Tỷ lệ đánh giá tích cực tối thiểu"
+  },
+  "optMinReviews": {
+    "message": "Số đánh giá tối thiểu"
+  },
+  "optSkipMature": {
+    "message": "Bỏ qua game có cảnh khỏa thân hoặc nội dung tình dục"
+  },
+  "optStoveTerms": {
+    "message": "Đồng ý lưu ý đặt hàng của STOVE thay tôi"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE hỏi điều này ở mọi đơn hàng. Khi bật, tiện ích sẽ bấm “Purchase”, chỉ khi giá là 0; khi tắt, tiện ích chờ bạn tự bấm."
+  },
+  "optSkipAdult": {
+    "message": "Bỏ qua game chỉ dành cho người lớn (19+)"
+  },
+  "optSkipAi": {
+    "message": "Bỏ qua game dùng AI tạo sinh"
+  },
+  "optSkipAiHint": {
+    "message": "Dựa trên thông tin nhà phát triển công bố"
+  },
+  "optDlc": {
+    "message": "Gồm cả DLC và nhạc game"
+  },
+  "optGogMail": {
+    "message": "Tắt email quảng cáo của GOG sau khi nhận"
+  },
+  "optGogMailHint": {
+    "message": "Nhận game tặng sẽ khiến bạn bị đăng ký nhận các email này"
+  },
+  "optWheel": {
+    "message": "Quay vòng quay may mắn hằng ngày"
+  },
+  "optWheelHint": {
+    "message": "Miễn phí, mỗi ngày một lần; IndieGala chọn phần thưởng. Tự động quay có thể trái với điều khoản của IndieGala"
+  },
+  "wheelSpun": {
+    "message": "Vòng quay IndieGala: bạn trúng"
+  },
+  "optFabEula": {
+    "message": "Chấp nhận thỏa thuận cấp phép của Fab thay tôi"
+  },
+  "optFabEulaHint": {
+    "message": "Fab chỉ hỏi một lần cho mỗi tài khoản. Khi bật, tiện ích sẽ đánh dấu ô và chấp nhận; khi tắt, tiện ích chờ bạn tự làm."
+  },
+  "primeGoTo": {
+    "message": "Nhận ưu đãi dành cho:"
+  },
+  "primeInPlace": {
+    "message": "Nhận ngay tại chỗ"
+  },
+  "primeEpicLink": {
+    "message": "Cần liên kết tài khoản Epic của bạn trên Amazon"
+  },
+  "primeCode": {
+    "message": "Cho mã để đổi"
+  },
+  "optRedeemGog": {
+    "message": "Tự động đổi mã GOG"
+  },
+  "optRedeemGogHint": {
+    "message": "Cần bật cửa hàng GOG"
+  },
+  "stateNoAccess": {
+    "message": "Cần quyền truy cập trang"
+  },
+  "stateLoggedOut": {
+    "message": "Chưa đăng nhập"
+  },
+  "stateNoPrime": {
+    "message": "Không có gói Prime"
+  },
+  "stateErrors": {
+    "message": "Lần kiểm tra cuối có lỗi"
+  },
+  "stateOk": {
+    "message": "Hoạt động tốt"
+  },
+  "openSite": {
+    "message": "Mở trang web"
+  },
+  "every_1h": {
+    "message": "Mỗi giờ"
+  },
+  "every_3h": {
+    "message": "Mỗi 3 giờ"
+  },
+  "every_6h": {
+    "message": "Mỗi 6 giờ"
+  },
+  "every_12h": {
+    "message": "Mỗi 12 giờ"
+  },
+  "every_daily": {
+    "message": "Mỗi ngày một lần, lúc…"
+  },
+  "every_weekly": {
+    "message": "Mỗi tuần một lần, vào…"
+  },
+  "every_startup": {
+    "message": "Chỉ khi mở trình duyệt"
+  },
+  "every_manual": {
+    "message": "Chỉ khi tôi bấm “Kiểm tra ngay”"
+  },
+  "inTab": {
+    "message": "thẻ chạy nền"
+  },
+  "inWindow": {
+    "message": "cửa sổ thu nhỏ"
+  },
+  "schedule": {
+    "message": "Lịch kiểm tra"
+  },
+  "checkEvery": {
+    "message": "Tìm game được tặng"
+  },
+  "onDay": {
+    "message": "Ngày"
+  },
+  "onDayHint": {
+    "message": "Có thể lỡ những game miễn phí chưa đến một tuần"
+  },
+  "atHour": {
+    "message": "Lúc"
+  },
+  "checkOnStart": {
+    "message": "Kiểm tra cả khi mở trình duyệt"
+  },
+  "claimAuto": {
+    "message": "Tự động nhận"
+  },
+  "claimAutoHint": {
+    "message": "Mỗi lần kiểm tra sẽ nhận game miễn phí về tài khoản của bạn. Khi tắt: game chỉ được liệt kê, mỗi game có nút “Nhận ngay”"
+  },
+  "openPagesIn": {
+    "message": "Mở trang nhận game trong"
+  },
+  "notifications": {
+    "message": "Thông báo"
+  },
+  "notifyClaimed": {
+    "message": "Khi đã nhận game"
+  },
+  "notifyClaimedHint": {
+    "message": "Cả khi có mã cần đổi"
+  },
+  "notifyNew": {
+    "message": "Khi có game miễn phí mới"
+  },
+  "notifyNewHint": {
+    "message": "Hữu ích khi tắt tự động nhận và cho mục “Cửa hàng khác”. Cũng nhắc bạn một lần, một ngày trước khi game hết miễn phí"
+  },
+  "notifyAlways": {
+    "message": "Luôn thông báo về đăng nhập, kiểm tra bảo mật và mã"
+  },
+  "sendTest": {
+    "message": "Gửi thử"
+  },
+  "testSent": {
+    "message": "Đã gửi. Không thấy gì? Hệ thống đang tắt thông báo từ trình duyệt này (Windows: Cài đặt → Hệ thống → Thông báo; macOS: Cài đặt hệ thống → Thông báo), hoặc chế độ Không làm phiền đang bật."
+  },
+  "testRefused": {
+    "message": "Trình duyệt từ chối: $1."
+  },
+  "testBlocked": {
+    "message": "thông báo đang bị chặn"
+  },
+  "filters": {
+    "message": "Bộ lọc"
+  },
+  "optMinPrice": {
+    "message": "Giá gốc tối thiểu (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Bỏ qua game có giá gốc thấp hơn. 0 = tắt. Game không rõ giá sẽ không bị bỏ qua."
+  },
+  "optMinRating": {
+    "message": "Điểm đánh giá tối thiểu"
+  },
+  "atLeastRating": {
+    "message": "Ít nhất $1%"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io và Fab. Game có quá ít đánh giá sẽ không bị bỏ qua. Steam có bộ lọc riêng trong mục Cửa hàng."
+  },
+  "optSkipRated18": {
+    "message": "Bỏ qua game 18+"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG và Fab, nếu cửa hàng có ghi"
+  },
+  "skipPrice": {
+    "message": "Giá gốc $1"
+  },
+  "skipRating": {
+    "message": "Điểm đánh giá $1%"
+  },
+  "skipAdultRated": {
+    "message": "Game 18+"
+  },
+  "stores": {
+    "message": "Cửa hàng"
+  },
+  "data": {
+    "message": "Dữ liệu"
+  },
+  "forget": {
+    "message": "Xóa danh sách game đã nhận, các lần thử lại và nhật ký hoạt động"
+  },
+  "forgetHint": {
+    "message": "Mã cần đổi vẫn được giữ. Không có gì bị xóa khỏi thư viện của bạn ở các cửa hàng"
+  },
+  "reset": {
+    "message": "Đặt lại"
+  },
+  "forgetConfirm": {
+    "message": "Xóa toàn bộ danh sách game đã nhận, các lần thử lại và nhật ký hoạt động?"
+  },
+  "version": {
+    "message": "Phiên bản $1"
+  },
+  "loadedByHand": {
+    "message": "được tải thủ công"
+  },
+  "privacyText": {
+    "message": "Riêng tư ngay từ thiết kế: mọi thứ đều nằm trong trình duyệt này. Không có dữ liệu nào được gửi cho nhà phát triển hay bất kỳ ai khác (không phân tích, không máy chủ). Tiện ích không có quyền đọc cookie và không thể thấy mật khẩu hay cookie đăng nhập của bạn. Tiện ích chỉ kết nối với trang của các cửa hàng (và gamerpower.com cho mục “Cửa hàng khác”), và chỉ chạy tập lệnh trên trang cửa hàng trong những thẻ do chính nó mở."
+  },
+  "diagCopied": {
+    "message": "Chỉ sao chép vào bộ nhớ tạm của bạn. Không gồm cookie, thông tin đăng nhập, chi tiết tài khoản hay mã."
+  },
+  "reportCopied": {
+    "message": "Đã sao chép thông tin chẩn đoán. Hãy dán vào biểu mẫu vừa mở và đọc lại trước khi gửi: báo cáo sẽ hiển thị công khai."
+  },
+  "reportRefused": {
+    "message": "Không truy cập được bộ nhớ tạm. Hãy bấm “Sao chép chẩn đoán”, rồi dán vào biểu mẫu vừa mở."
+  },
+  "storeOther": {
+    "message": "Cửa hàng khác"
+  },
+  "storeOtherShort": {
+    "message": "Khác"
+  },
+  "storeFab": {
+    "message": "Fab (tài nguyên Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "Cần Amazon Prime"
+  },
+  "noteSteam": {
+    "message": "Thỏa thuận của Steam cấm công cụ tự động, và Valve có thể hạn chế hoặc đóng tài khoản vì việc này. Bạn tự chịu rủi ro khi dùng"
+  },
+  "riskTitle": {
+    "message": "Bật $1?"
+  },
+  "riskSteam": {
+    "message": "Thỏa thuận của Steam cấm các công cụ tự động như công cụ này. Valve có thể hạn chế hoặc đóng tài khoản của bạn mà không báo trước, và bạn có thể mất quyền truy cập vào game của mình."
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "allowAnyway": {
+    "message": "Vẫn cho phép"
+  },
+  "noteFab": {
+    "message": "Thử nghiệm · dùng phiên đăng nhập Epic của bạn"
+  },
+  "noteItch": {
+    "message": "Cần quyền truy cập mọi trang itch.io: mỗi nhà sáng tạo có trang riêng"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · chỉ liệt kê và thông báo"
+  },
+  "needsYou": {
+    "message": "$1 cần bạn xử lý"
+  },
+  "attnCaptcha": {
+    "message": "Hãy hoàn tất bước kiểm tra bảo mật trong thẻ vừa mở. Sau đó việc nhận game sẽ tiếp tục."
+  },
+  "attnEpicGate": {
+    "message": "Epic yêu cầu xác nhận tuổi hoặc mã PIN của phụ huynh. Hãy trả lời trong thẻ vừa mở."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE yêu cầu bạn đồng ý với lưu ý đặt hàng. Hãy đọc và bấm “Purchase” trong thẻ vừa mở, nếu số tiền là 0."
+  },
+  "attnFabEula": {
+    "message": "Fab yêu cầu bạn chấp nhận Thỏa thuận cấp phép người dùng cuối một lần. Hãy đọc và đánh dấu ô trong thẻ vừa mở."
+  },
+  "bannerCaptcha": {
+    "message": "hãy hoàn tất bước kiểm tra bảo mật trên trang này."
+  },
+  "bannerAfter": {
+    "message": "Sau đó việc nhận game sẽ tự tiếp tục. Đừng đóng thẻ này."
+  },
+  "titleCaptcha": {
+    "message": "Kiểm tra bảo mật"
+  },
+  "titleNeedsYou": {
+    "message": "Cần bạn xử lý"
+  },
+  "testTitle": {
+    "message": "Thông báo hoạt động tốt"
+  },
+  "testText": {
+    "message": "Loot Magpie sẽ báo cho bạn như thế này về game đã nhận, đăng nhập và kiểm tra bảo mật."
+  },
+  "claimedGames_other": {
+    "message": "Đã nhận $1 game miễn phí"
+  },
+  "newGames_other": {
+    "message": "$1 game miễn phí mới"
+  },
+  "waitingText": {
+    "message": "Mở Loot Magpie để nhận, hoặc để từ nay tự động nhận."
+  },
+  "logInTo": {
+    "message": "Đăng nhập vào $1"
+  },
+  "logInText": {
+    "message": "Loot Magpie dùng phiên đăng nhập $1 sẵn có của bạn. Bấm để đăng nhập."
+  },
+  "epicStaySignedIn": {
+    "message": "Hay bị đăng xuất? Khi đăng nhập Epic, hãy đánh dấu ô duy trì đăng nhập."
+  },
+  "codeReady": {
+    "message": "Đã có mã để đổi"
+  },
+  "codeReadyText": {
+    "message": "$1: đổi mã trên $2. Mã nằm trong cửa sổ của tiện ích."
+  },
+  "linkNeeded": {
+    "message": "Cần liên kết tài khoản"
+  },
+  "checkingStores": {
+    "message": "Đang kiểm tra các cửa hàng…"
+  },
+  "checkingStore": {
+    "message": "Đang kiểm tra $1…"
+  },
+  "claimingGame": {
+    "message": "Đang nhận $1…"
+  },
+  "checkingLibrary": {
+    "message": "Đang kiểm tra $1 có trong thư viện của bạn chưa…"
+  },
+  "redeemingCode": {
+    "message": "Đang đổi mã GOG cho $1…"
+  },
+  "noteSale": {
+    "message": "Giảm giá 100%"
+  },
+  "noteAsset": {
+    "message": "Tài nguyên miễn phí có thời hạn"
+  },
+  "noteMobile": {
+    "message": "Game di động · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Bạn cần có game gốc trước (đây là nội dung bổ sung)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Không miễn phí với bạn (tổng $1)"
+  },
+  "noteAsksPayment": {
+    "message": "Trang thanh toán đòi trả tiền"
+  },
+  "noteUnclearOrder": {
+    "message": "Trang thanh toán không ghi rõ đơn hàng miễn phí nên chưa đặt gì cả. Hãy xem trên trang của Epic"
+  },
+  "noteNoLongerFree": {
+    "message": "Không còn miễn phí"
+  },
+  "noteRegion": {
+    "message": "Không có ở khu vực của bạn"
+  },
+  "noteCheckoutEnded": {
+    "message": "Epic đã kết thúc thanh toán mà không tạo đơn hàng. Hãy xem trên trang của Epic"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "Chưa hoàn tất thanh toán"
+  },
+  "noteAgeCheck": {
+    "message": "Chưa hoàn tất xác nhận tuổi"
+  },
+  "noteCheckNotDone": {
+    "message": "Kiểm tra bảo mật chưa được hoàn tất kịp lúc"
+  },
+  "noteTimedOut": {
+    "message": "Hết thời gian chờ"
+  },
+  "noteNotInLibrary": {
+    "message": "Cửa hàng báo thành công nhưng game chưa có trong thư viện của bạn. Sẽ thử lại sau."
+  },
+  "noteEnded": {
+    "message": "Có vẻ ưu đãi này đã kết thúc"
+  },
+  "noteEpicLimit": {
+    "message": "Hiện Epic không tặng thêm game miễn phí cho tài khoản này. Sẽ thử lại vào ngày mai"
+  },
+  "noteDownloadOnly": {
+    "message": "Chỉ tải xuống: không thể thêm ưu đãi này vào thư viện"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon yêu cầu liên kết tài khoản cửa hàng của bạn. Hãy hoàn tất trong thẻ vừa mở."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Chưa chấp nhận thỏa thuận cấp phép của Fab"
+  },
+  "noteNotConfirmed": {
+    "message": "Cửa hàng không xác nhận đã nhận game"
+  },
+  "noteStoreBusy": {
+    "message": "Cửa hàng đang giới hạn số yêu cầu. Sẽ thử lại sau."
+  },
+  "noteCodeSaved": {
+    "message": "Đã lưu mã"
+  },
+  "noteCodeOnPage": {
+    "message": "Đã nhận. Mở trang ưu đãi để xem mã."
+  },
+  "totalWorth": {
+    "message": "Trị giá khoảng $1 (biết giá của $2 trong $3 game)"
+  },
+  "nothingFree": {
+    "message": "Hiện không có gì miễn phí: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Trên Steam, chỉ tính game trả phí đang giảm giá 100%, không tính game luôn miễn phí"
+  },
+  "steamRefused": {
+    "message": "Steam đang tạm từ chối kiểm tra. Lần thử tới: $1"
+  },
+  "stateRefused": {
+    "message": "Từ chối lần kiểm tra cuối"
+  },
+  "optEpicAddons": {
+    "message": "Nhận cả nội dung bổ sung"
+  },
+  "optEpicAddonsHint": {
+    "message": "Chỉ những nội dung bình thường phải trả phí. Phần lớn cần có game gốc trong thư viện"
+  },
+  "optEpicAccount": {
+    "message": "Dùng tài khoản mà Epic ghi nhớ"
+  },
+  "optEpicAccountHint": {
+    "message": "Khi Epic đã đăng xuất bạn nhưng vẫn gợi ý tài khoản của bạn, tiện ích sẽ bấm vào đó. Tiện ích không bao giờ nhập mật khẩu, và Epic có thể kiểm tra bảo mật nhiều hơn"
+  },
+  "endingGames_other": {
+    "message": "$1 game sắp hết miễn phí"
+  },
+  "skipTag": {
+    "message": "Đã bỏ qua: $1"
+  },
+  "optSkipTags": {
+    "message": "Bỏ qua game có các nhãn Steam này"
+  },
+  "whyUnreachable": {
+    "message": "Không kết nối được với $1 ở lần kiểm tra cuối. Có thể trang đang gặp sự cố, hoặc lúc đó bạn không có mạng."
+  },
+  "whySecurity": {
+    "message": "$1 yêu cầu kiểm tra bảo mật. Hãy mở trang đó một lần rồi thử lại."
+  },
+  "whyUnknown": {
+    "message": "$1 trả về nội dung mà tiện ích không nhận ra. Nếu cứ như vậy, hãy báo cáo."
+  },
+  "secRegion": {
+    "message": "Không bán ở khu vực của bạn"
+  },
+  "otherAccount": {
+    "message": "Tôi đã đổi tài khoản"
+  },
+  "otherAccountHint": {
+    "message": "Giờ bạn dùng tài khoản khác ở đó? Khi đó mọi game sẽ được kiểm tra lại. Lịch sử vẫn được giữ."
+  },
+  "tagHorror": {
+    "message": "Kinh dị"
+  },
+  "tagGore": {
+    "message": "Máu me"
+  },
+  "tagViolent": {
+    "message": "Bạo lực"
+  },
+  "tagNudity": {
+    "message": "Khỏa thân"
+  },
+  "tagSexual": {
+    "message": "Nội dung khêu gợi"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Visual Novel"
+  },
+  "tagVr": {
+    "message": "Thực tế ảo"
+  },
+  "tagMmo": {
+    "message": "Trực tuyến nhiều người chơi"
+  },
+  "tagCasual": {
+    "message": "Đơn giản"
+  },
+  "tagSimulation": {
+    "message": "Mô phỏng"
+  },
+  "tagPuzzle": {
+    "message": "Giải đố"
+  },
+  "tagRacing": {
+    "message": "Đua tốc độ"
+  },
+  "tagSports": {
+    "message": "Thể thao"
+  }
+}

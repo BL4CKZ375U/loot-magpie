@@ -25,7 +25,7 @@ It was called *Free Game Claimer* until version 2.1.0, and isn't the extension o
 * **Skips** what you don't want: by normal price, rating, age rating, store, or single game.
 * **Tells you** when something was claimed, is about to end, or needs you. It never solves security checks.
 * **Never pays**: an order that shows a price isn't confirmed.
-* **Keeps everything on your computer**, in 13 languages.
+* **Keeps everything on your computer**, in 17 languages.
 
 See [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/), also as an [RSS feed](https://bl4ckz375u.github.io/loot-magpie/free-games.xml).
 

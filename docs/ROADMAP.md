@@ -42,7 +42,7 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 
 - [x] 2.8.0: what the games were worth, a reminder in a game's last day, "nothing free" under the list, Epic's add-ons, the account Epic remembers, skipping by Steam tag, switching accounts
 - [x] 2.8.0: a store that can't be reached is checked again soon; Steam rests for a day when it refuses; a game given away again is claimed again
-- [ ] More languages, with someone to check them ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
+- [ ] More languages, with someone to check them: Ukrainian, Traditional Chinese, Vietnamese and Czech are in, unchecked ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
 - [x] A guided tour for new users, in the popup (2.8.0) ([#163](https://github.com/BL4CKZ375U/loot-magpie/issues/163))
 
 ## Future features (not scheduled yet)

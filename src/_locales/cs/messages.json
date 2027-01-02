@@ -1,0 +1,1004 @@
+{
+  "extName": {
+    "message": "Loot Magpie: Free PC Game Claimer"
+  },
+  "extDescription": {
+    "message": "Najde hry rozdávané zdarma a přidá je na vaše vlastní účty v obchodech pomocí přihlášení, která už v prohlížeči máte."
+  },
+  "langTag": {
+    "message": "cs"
+  },
+  "checkNow": {
+    "message": "Zkontrolovat"
+  },
+  "tabGames": {
+    "message": "Hry zdarma"
+  },
+  "tabClaimed": {
+    "message": "Získané"
+  },
+  "tabSettings": {
+    "message": "Nastavení"
+  },
+  "searchClaimed": {
+    "message": "Hledat v získaných hrách"
+  },
+  "exportCsv": {
+    "message": "Exportovat CSV"
+  },
+  "exportCsvTitle": {
+    "message": "Stáhnout seznam jako soubor CSV"
+  },
+  "activityLog": {
+    "message": "Protokol aktivit"
+  },
+  "copyDiagnostics": {
+    "message": "Kopírovat diagnostiku"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Zkopíruje verzi, nastavení a poslední záznamy protokolu, abyste je mohli vložit do hlášení chyby"
+  },
+  "reportProblem": {
+    "message": "Nahlásit problém"
+  },
+  "reportProblemTitle": {
+    "message": "Zkopíruje diagnostiku a otevře na GitHubu hlášení problému, kam ji můžete vložit"
+  },
+  "gamesClaimed_one": {
+    "message": "Získána $1 hra"
+  },
+  "gamesClaimed_few": {
+    "message": "Získány $1 hry"
+  },
+  "gamesClaimed_other": {
+    "message": "Získáno $1 her"
+  },
+  "running": {
+    "message": "Probíhá…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Zkontrolovat všechny obchody a získat, co je zdarma"
+  },
+  "checkNowTitleList": {
+    "message": "Zkontrolovat všechny obchody (hry se jen zobrazí v seznamu)"
+  },
+  "justNow": {
+    "message": "právě teď"
+  },
+  "accessNeeded_one": {
+    "message": "Je potřeba přístup k webu: $2."
+  },
+  "accessNeeded_few": {
+    "message": "Je potřeba přístup k webům: $2."
+  },
+  "accessNeeded_other": {
+    "message": "Je potřeba přístup k webům: $2."
+  },
+  "allow": {
+    "message": "Povolit"
+  },
+  "allowAll": {
+    "message": "Povolit vše"
+  },
+  "allowTitle": {
+    "message": "Prohlížeč se zeptá jen jednou na všechny najednou"
+  },
+  "gamesWaiting_one": {
+    "message": "Čeká na vás $1 hra zdarma."
+  },
+  "gamesWaiting_few": {
+    "message": "Čekají na vás $1 hry zdarma."
+  },
+  "gamesWaiting_other": {
+    "message": "Čeká na vás $1 her zdarma."
+  },
+  "autoTitle": {
+    "message": "Získávat hry zdarma automaticky?"
+  },
+  "autoText": {
+    "message": "Když je tato volba zapnutá, každá kontrola přidá hry zdarma na vaše vlastní účty, jednu po druhé. Objednávka, která chce peníze, se nikdy nepotvrdí."
+  },
+  "autoOn": {
+    "message": "Zapnout a získat hned"
+  },
+  "autoOnNote": {
+    "message": "Automatické získávání je zapnuté. Vypnout ho můžete v Nastavení."
+  },
+  "notNow": {
+    "message": "Teď ne"
+  },
+  "autoLaterTitle": {
+    "message": "Zeptat se znovu za pár dní"
+  },
+  "autoLaterNote": {
+    "message": "Dobře, otázka se objeví znovu za pár dní. Jednotlivé hry získáte tlačítkem „Získat“."
+  },
+  "dontAsk": {
+    "message": "Už se neptat"
+  },
+  "autoNeverNote": {
+    "message": "Dobře, tato otázka se už neobjeví. Volbu „Získávat automaticky“ najdete v Nastavení → Plán."
+  },
+  "rateTitle": {
+    "message": "Ohodnotit Loot Magpie?"
+  },
+  "rateText": {
+    "message": "Upřímná recenze pomáhá ostatním rozhodnout se, jestli rozšíření používat. Stránka s recenzemi v obchodě prohlížeče se otevře na nové kartě."
+  },
+  "rateYes": {
+    "message": "Ohodnotit"
+  },
+  "rateYesNote": {
+    "message": "Stránka s recenzemi je otevřená na nové kartě."
+  },
+  "rateLastTitle": {
+    "message": "Tato otázka se už neobjeví"
+  },
+  "rateLaterTitle": {
+    "message": "Zeptat se ještě jednou za 60 dní"
+  },
+  "rateLaterNote": {
+    "message": "Dobře, otázka se objeví ještě jednou za 60 dní."
+  },
+  "rateNeverNote": {
+    "message": "Dobře, tato otázka se už neobjeví."
+  },
+  "stInLibrary": {
+    "message": "V knihovně"
+  },
+  "stClaimed": {
+    "message": "Získáno"
+  },
+  "stSkipped": {
+    "message": "Přeskočeno"
+  },
+  "stClaimOnStore": {
+    "message": "Získejte v obchodě"
+  },
+  "stIgnored": {
+    "message": "Ignorováno"
+  },
+  "stNotAvailable": {
+    "message": "Nedostupné"
+  },
+  "stNotFree": {
+    "message": "Pro vás není zdarma"
+  },
+  "stLinkAccount": {
+    "message": "Propojte účet"
+  },
+  "stNotSelected": {
+    "message": "Nevybráno"
+  },
+  "stFailed": {
+    "message": "Nezdařilo se"
+  },
+  "stClaiming": {
+    "message": "Získávání…"
+  },
+  "stLoginNeeded": {
+    "message": "Přihlaste se"
+  },
+  "stNotClaimed": {
+    "message": "Nezískáno"
+  },
+  "stRetrying": {
+    "message": "Další pokus ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "Čeká"
+  },
+  "freeFrom": {
+    "message": "Zdarma od $1"
+  },
+  "freeRange": {
+    "message": "Zdarma $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Zdarma do $1"
+  },
+  "freeToKeep": {
+    "message": "Zdarma napořád"
+  },
+  "percentPositive": {
+    "message": "$1 % kladných"
+  },
+  "welcome": {
+    "message": "Vítejte!"
+  },
+  "tourWelcome": {
+    "message": "Loot Magpie hledá hry zdarma ve vašich obchodech a umí je za vás získat. Chcete se tu rychle porozhlédnout?"
+  },
+  "tourStart": {
+    "message": "Ukázat"
+  },
+  "tourSkip": {
+    "message": "Přeskočit"
+  },
+  "tourBack": {
+    "message": "Zpět"
+  },
+  "tourNext": {
+    "message": "Další"
+  },
+  "tourDone": {
+    "message": "Hotovo"
+  },
+  "tourStep": {
+    "message": "Krok $1 z $2"
+  },
+  "tourAgain": {
+    "message": "Zobrazit průvodce znovu"
+  },
+  "tourStoresTitle": {
+    "message": "Vyberte své obchody"
+  },
+  "tourStores": {
+    "message": "Zapněte obchody, které používáte. Pod každým najdete jeho vlastní možnosti."
+  },
+  "tourAccessTitle": {
+    "message": "Povolte přístup"
+  },
+  "tourAccess": {
+    "message": "Prohlížeč se jednou zeptá, jestli rozšíření smí otevírat stránky vašich obchodů. Klikněte na zvýrazněné tlačítko. Pokud se toto okno zavře, otevřete ho znovu a průvodce bude pokračovat."
+  },
+  "tourAccessDone": {
+    "message": "Vaše obchody mají všechen potřebný přístup."
+  },
+  "tourLogin": {
+    "message": "Přihlaste se přímo na webech obchodů v tomto prohlížeči. Rozšíření se nikdy neptá na heslo."
+  },
+  "tourCheck": {
+    "message": "Toto tlačítko hned vyhledá hry zdarma a ukáže je v seznamu her. U každé je tlačítko, kterým ji získáte. Další kontroly běží samy, dokud je prohlížeč otevřený."
+  },
+  "tourAuto": {
+    "message": "Zpočátku je to vypnuté."
+  },
+  "tourLaterTitle": {
+    "message": "Kam se dívat později"
+  },
+  "tourLater": {
+    "message": "„Získané“ ukazuje, co už máte, a protokol aktivit, co se dělo. Číslo na ikoně rozšíření znamená, že na vás čekají hry, a „!“ znamená, že vás některý obchod potřebuje."
+  },
+  "howTo": {
+    "message": "Jak to používat"
+  },
+  "updatedTo": {
+    "message": "Aktualizováno na verzi $1."
+  },
+  "whatsNew": {
+    "message": "Co je nového"
+  },
+  "dismiss": {
+    "message": "Zavřít"
+  },
+  "dismissWhatsNew": {
+    "message": "Zavřít zprávu o novinkách"
+  },
+  "notLoggedInTo": {
+    "message": "Nejste přihlášeni: $1."
+  },
+  "logIn": {
+    "message": "Přihlásit se"
+  },
+  "loggedInContinue": {
+    "message": "Přihlášení hotovo, pokračovat"
+  },
+  "loggedInTitle": {
+    "message": "Zkontrolovat $1 znovu hned (nebo hned po aktuální kontrole)"
+  },
+  "queued": {
+    "message": "Zařazeno na konec této kontroly"
+  },
+  "checking": {
+    "message": "Kontrola…"
+  },
+  "couldNotStart": {
+    "message": "Nepodařilo se spustit"
+  },
+  "noPrimeText": {
+    "message": "Váš účet Amazon nemá členství Prime, takže nabídky Prime Gaming nelze získat."
+  },
+  "all": {
+    "message": "Vše"
+  },
+  "codesTitle": {
+    "message": "Kódy k uplatnění ($1)"
+  },
+  "redeemOn": {
+    "message": "Kde uplatnit: $1"
+  },
+  "theStore": {
+    "message": "web obchodu"
+  },
+  "copy": {
+    "message": "Kopírovat"
+  },
+  "copied": {
+    "message": "Zkopírováno"
+  },
+  "redeem": {
+    "message": "Uplatnit"
+  },
+  "open": {
+    "message": "Otevřít"
+  },
+  "done": {
+    "message": "Hotovo"
+  },
+  "markRedeemed": {
+    "message": "Označit jako uplatněný"
+  },
+  "noImage": {
+    "message": "Bez obrázku"
+  },
+  "new": {
+    "message": "Nové"
+  },
+  "retry": {
+    "message": "Zkusit znovu"
+  },
+  "tryAnyway": {
+    "message": "Přesto zkusit"
+  },
+  "claimNow": {
+    "message": "Získat"
+  },
+  "ignore": {
+    "message": "Ignorovat"
+  },
+  "unignore": {
+    "message": "Neignorovat"
+  },
+  "ignoreTitle": {
+    "message": "Tuto hru nikdy nezískávat"
+  },
+  "unignoreTitle": {
+    "message": "Znovu povolit získání této hry"
+  },
+  "noChecksYet": {
+    "message": "Zatím žádná kontrola"
+  },
+  "noChecksYetText": {
+    "message": "Kliknutím na „Zkontrolovat“ vyhledáte hry zdarma."
+  },
+  "noGiveaways": {
+    "message": "Teď se nic nerozdává"
+  },
+  "noGiveawaysText": {
+    "message": "Hry zdarma se tu objeví, až je některý obchod začne rozdávat."
+  },
+  "caughtUp_one": {
+    "message": "Všechno máte: hra zdarma je ve vaší knihovně."
+  },
+  "caughtUp_few": {
+    "message": "Všechno máte: všechny $1 hry zdarma jsou ve vaší knihovně."
+  },
+  "caughtUp_other": {
+    "message": "Všechno máte: všech $1 her zdarma je ve vaší knihovně."
+  },
+  "secNow": {
+    "message": "Teď zdarma"
+  },
+  "secUpcoming": {
+    "message": "Již brzy"
+  },
+  "secOther": {
+    "message": "V jiných obchodech"
+  },
+  "secDone": {
+    "message": "Hotovo"
+  },
+  "secIgnored": {
+    "message": "Ignorované"
+  },
+  "alreadyOwned": {
+    "message": "Už vlastníte"
+  },
+  "checkedInLibrary": {
+    "message": "Ověřeno v knihovně"
+  },
+  "noMatches": {
+    "message": "Nic nenalezeno"
+  },
+  "nothingClaimed": {
+    "message": "Zatím nic nezískáno"
+  },
+  "nothingClaimedText": {
+    "message": "Hry se tu objeví, jakmile se přidají do vašich knihoven."
+  },
+  "waitBeforeClaim": {
+    "message": "Další hra ($2) za $1 s…"
+  },
+  "working": {
+    "message": "Probíhá…"
+  },
+  "lastCheck": {
+    "message": "Poslední kontrola: $1"
+  },
+  "notCheckedYet": {
+    "message": "Zatím nezkontrolováno"
+  },
+  "nextCheck": {
+    "message": "další: $1"
+  },
+  "nextAtStart": {
+    "message": "další: při spuštění prohlížeče"
+  },
+  "checksOff": {
+    "message": "automatické kontroly vypnuté"
+  },
+  "optSales": {
+    "message": "Získávat i hry se slevou 100 %"
+  },
+  "optSalesHint": {
+    "message": "Placené hry, které vydavatel na čas nabízí zdarma"
+  },
+  "optAndroid": {
+    "message": "Hra týdne pro Android"
+  },
+  "optAndroidHint": {
+    "message": "Přidá se na váš účet Epic pro mobilní obchod"
+  },
+  "optIos": {
+    "message": "Hra týdne pro iOS"
+  },
+  "optIosHint": {
+    "message": "Jen v EU"
+  },
+  "listOnly": {
+    "message": "Jen zobrazit, nezískávat"
+  },
+  "listOnlyHint": {
+    "message": "Kontroly nechají hry z tohoto obchodu v seznamu. Tlačítko „Získat“ funguje dál"
+  },
+  "optPace": {
+    "message": "Pauza 30–90 s mezi hrami z Epicu"
+  },
+  "optPaceHint": {
+    "message": "Méně bezpečnostních kontrol. Navíc nejvýš 3 objednávky za 5 minut"
+  },
+  "atLeastPositive": {
+    "message": "Aspoň $1 % kladných"
+  },
+  "off": {
+    "message": "Vypnuto"
+  },
+  "optMinPositive": {
+    "message": "Minimum kladných recenzí"
+  },
+  "optMinReviews": {
+    "message": "Minimální počet recenzí"
+  },
+  "optSkipMature": {
+    "message": "Přeskakovat hry s nahotou nebo sexuálním obsahem"
+  },
+  "optStoveTerms": {
+    "message": "Souhlasit za mě s podmínkami objednávky STOVE"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE to chce u každé objednávky. Když je volba zapnutá, rozšíření klikne na „Purchase“, jen při ceně 0; když je vypnutá, počká, až to uděláte vy."
+  },
+  "optSkipAdult": {
+    "message": "Přeskakovat hry jen pro dospělé (19+)"
+  },
+  "optSkipAi": {
+    "message": "Přeskakovat hry využívající generativní AI"
+  },
+  "optSkipAiHint": {
+    "message": "Podle údajů od vývojáře"
+  },
+  "optDlc": {
+    "message": "Zahrnout DLC a soundtracky"
+  },
+  "optGogMail": {
+    "message": "Po získání hry vypnout reklamní e-maily GOG"
+  },
+  "optGogMailHint": {
+    "message": "Získáním rozdávané hry se k jejich odběru přihlásíte"
+  },
+  "optWheel": {
+    "message": "Točit denním kolem štěstí"
+  },
+  "optWheelHint": {
+    "message": "Zdarma, jednou denně; výhru vybírá IndieGala. Automatizace může být v rozporu s podmínkami IndieGala"
+  },
+  "wheelSpun": {
+    "message": "Kolo IndieGala: vaše výhra"
+  },
+  "optFabEula": {
+    "message": "Přijmout za mě licenční smlouvu Fab"
+  },
+  "optFabEulaHint": {
+    "message": "Fab se ptá jednou na každý účet. Když je volba zapnutá, rozšíření zaškrtne políčko a smlouvu přijme; když je vypnutá, počká, až to uděláte vy."
+  },
+  "primeGoTo": {
+    "message": "Získávat nabídky pro:"
+  },
+  "primeInPlace": {
+    "message": "Získá se rovnou na místě"
+  },
+  "primeEpicLink": {
+    "message": "Vyžaduje propojení účtu Epic na webu Amazon"
+  },
+  "primeCode": {
+    "message": "Dává kód k uplatnění"
+  },
+  "optRedeemGog": {
+    "message": "Uplatňovat kódy GOG automaticky"
+  },
+  "optRedeemGogHint": {
+    "message": "Obchod GOG musí být zapnutý"
+  },
+  "stateNoAccess": {
+    "message": "Potřebuje přístup k webu"
+  },
+  "stateLoggedOut": {
+    "message": "Nepřihlášeno"
+  },
+  "stateNoPrime": {
+    "message": "Bez členství Prime"
+  },
+  "stateErrors": {
+    "message": "Chyby při poslední kontrole"
+  },
+  "stateOk": {
+    "message": "Funguje"
+  },
+  "openSite": {
+    "message": "Otevřít web"
+  },
+  "every_1h": {
+    "message": "Každou hodinu"
+  },
+  "every_3h": {
+    "message": "Každé 3 hodiny"
+  },
+  "every_6h": {
+    "message": "Každých 6 hodin"
+  },
+  "every_12h": {
+    "message": "Každých 12 hodin"
+  },
+  "every_daily": {
+    "message": "Jednou denně v…"
+  },
+  "every_weekly": {
+    "message": "Jednou týdně…"
+  },
+  "every_startup": {
+    "message": "Jen při spuštění prohlížeče"
+  },
+  "every_manual": {
+    "message": "Jen když kliknu na „Zkontrolovat“"
+  },
+  "inTab": {
+    "message": "na kartě na pozadí"
+  },
+  "inWindow": {
+    "message": "v minimalizovaném okně"
+  },
+  "schedule": {
+    "message": "Plán"
+  },
+  "checkEvery": {
+    "message": "Hledat hry zdarma"
+  },
+  "onDay": {
+    "message": "Den"
+  },
+  "onDayHint": {
+    "message": "Hry, které jsou zdarma méně než týden, mohou uniknout"
+  },
+  "atHour": {
+    "message": "Čas"
+  },
+  "checkOnStart": {
+    "message": "Kontrolovat i při spuštění prohlížeče"
+  },
+  "claimAuto": {
+    "message": "Získávat automaticky"
+  },
+  "claimAutoHint": {
+    "message": "Každá kontrola přidá hry zdarma na vaše účty. Když je vypnuto, hry se jen zobrazí v seznamu a každá má tlačítko „Získat“"
+  },
+  "openPagesIn": {
+    "message": "Otevírat stránky her"
+  },
+  "notifications": {
+    "message": "Oznámení"
+  },
+  "notifyClaimed": {
+    "message": "Když se získají hry"
+  },
+  "notifyClaimedHint": {
+    "message": "Také o kódech k uplatnění"
+  },
+  "notifyNew": {
+    "message": "Když se objeví nové hry zdarma"
+  },
+  "notifyNewHint": {
+    "message": "Hodí se, když je automatické získávání vypnuté, a pro seznam „Jiné obchody“. Také jednou připomene den předtím, než hra přestane být zdarma"
+  },
+  "notifyAlways": {
+    "message": "Na přihlášení, bezpečnostní kontroly a kódy upozorníme vždy"
+  },
+  "sendTest": {
+    "message": "Poslat test"
+  },
+  "testSent": {
+    "message": "Odesláno. Nic se neobjevilo? Systém má oznámení z tohoto prohlížeče vypnutá (Windows: Nastavení → Systém → Oznámení; macOS: Nastavení systému → Oznámení), nebo je zapnutý režim Nerušit."
+  },
+  "testRefused": {
+    "message": "Prohlížeč odmítl: $1."
+  },
+  "testBlocked": {
+    "message": "oznámení jsou blokovaná"
+  },
+  "filters": {
+    "message": "Filtry"
+  },
+  "optMinPrice": {
+    "message": "Minimální běžná cena (USD)"
+  },
+  "optMinPriceHint": {
+    "message": "Přeskočí hry, které běžně stojí méně. 0 = vypnuto. Hry s neznámou cenou se nepřeskakují."
+  },
+  "optMinRating": {
+    "message": "Minimální hodnocení"
+  },
+  "atLeastRating": {
+    "message": "Aspoň $1 %"
+  },
+  "optMinRatingHint": {
+    "message": "Epic, GOG, itch.io a Fab. Hry, které skoro nemají hodnocení, se nepřeskakují. Steam má vlastní filtry v seznamu obchodů."
+  },
+  "optSkipRated18": {
+    "message": "Přeskakovat hry od 18 let"
+  },
+  "optSkipRated18Hint": {
+    "message": "Epic, GOG a Fab, pokud to obchod uvádí"
+  },
+  "skipPrice": {
+    "message": "Běžná cena: $1"
+  },
+  "skipRating": {
+    "message": "Hodnocení: $1 %"
+  },
+  "skipAdultRated": {
+    "message": "Od 18 let"
+  },
+  "stores": {
+    "message": "Obchody"
+  },
+  "data": {
+    "message": "Data"
+  },
+  "forget": {
+    "message": "Zapomenout získané hry, opakované pokusy a protokol aktivit"
+  },
+  "forgetHint": {
+    "message": "Kódy k uplatnění zůstanou. Z vašich knihoven v obchodech se nic neodstraní"
+  },
+  "reset": {
+    "message": "Resetovat"
+  },
+  "forgetConfirm": {
+    "message": "Zapomenout všechny získané hry, opakované pokusy a protokol aktivit?"
+  },
+  "version": {
+    "message": "Verze $1"
+  },
+  "loadedByHand": {
+    "message": "načteno ručně"
+  },
+  "privacyText": {
+    "message": "Soukromí na prvním místě: všechno zůstává v tomto prohlížeči. Žádná data se nikdy neposílají vývojáři ani nikomu jinému (žádná analytika, žádný server). Rozšíření nemá oprávnění k souborům cookie a nevidí vaše hesla ani přihlašovací soubory cookie. Komunikuje jen s weby obchodů (a s gamerpower.com pro seznam „Jiné obchody“) a skripty na stránkách obchodů spouští jen na kartách, které samo otevře."
+  },
+  "diagCopied": {
+    "message": "Zkopírováno jen do vaší schránky. Neobsahuje soubory cookie, přihlašovací údaje, podrobnosti o účtu ani kódy."
+  },
+  "reportCopied": {
+    "message": "Diagnostika je zkopírovaná. Vložte ji do formuláře, který se právě otevřel, a před odesláním si ji přečtěte: hlášení je veřejné."
+  },
+  "reportRefused": {
+    "message": "Schránka není přístupná. Klikněte na „Kopírovat diagnostiku“ a pak ji vložte do formuláře, který se právě otevřel."
+  },
+  "storeOther": {
+    "message": "Jiné obchody"
+  },
+  "storeOtherShort": {
+    "message": "Jiné"
+  },
+  "storeFab": {
+    "message": "Fab (assety pro Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "Vyžaduje Amazon Prime"
+  },
+  "noteSteam": {
+    "message": "Smlouva Steamu zakazuje automatizované nástroje a Valve za to může účet omezit nebo zrušit. Používáte na vlastní riziko"
+  },
+  "riskTitle": {
+    "message": "Zapnout $1?"
+  },
+  "riskSteam": {
+    "message": "Smlouva Steamu zakazuje automatizované nástroje, jako je tento. Valve může váš účet bez upozornění omezit nebo zrušit a vy můžete přijít o přístup ke svým hrám."
+  },
+  "cancel": {
+    "message": "Zrušit"
+  },
+  "allowAnyway": {
+    "message": "Přesto povolit"
+  },
+  "noteFab": {
+    "message": "Experimentální · používá vaše přihlášení k Epicu"
+  },
+  "noteItch": {
+    "message": "Potřebuje přístup ke všem webům itch.io: každý tvůrce má vlastní"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · jen seznam a oznámení"
+  },
+  "needsYou": {
+    "message": "$1 vás potřebuje"
+  },
+  "attnCaptcha": {
+    "message": "Dokončete prosím bezpečnostní kontrolu na otevřené kartě. Získávání pak bude pokračovat."
+  },
+  "attnEpicGate": {
+    "message": "Epic chce ověřit věk nebo zadat rodičovský PIN. Vyřiďte to prosím na otevřené kartě."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE chce, abyste souhlasili s podmínkami objednávky. Přečtěte si je a na otevřené kartě klikněte na „Purchase“, pokud je částka 0."
+  },
+  "attnFabEula": {
+    "message": "Fab chce, abyste jednou přijali licenční smlouvu s koncovým uživatelem. Přečtěte si ji a zaškrtněte políčko na otevřené kartě."
+  },
+  "bannerCaptcha": {
+    "message": "dokončete prosím bezpečnostní kontrolu na této stránce."
+  },
+  "bannerAfter": {
+    "message": "Získávání pak bude samo pokračovat. Tuto kartu nezavírejte."
+  },
+  "titleCaptcha": {
+    "message": "Bezpečnostní kontrola"
+  },
+  "titleNeedsYou": {
+    "message": "Potřebuje vás"
+  },
+  "testTitle": {
+    "message": "Oznámení fungují"
+  },
+  "testText": {
+    "message": "Takto vás Loot Magpie informuje o získaných hrách, přihlášení a bezpečnostních kontrolách."
+  },
+  "claimedGames_one": {
+    "message": "Získána $1 hra zdarma"
+  },
+  "claimedGames_few": {
+    "message": "Získány $1 hry zdarma"
+  },
+  "claimedGames_other": {
+    "message": "Získáno $1 her zdarma"
+  },
+  "newGames_one": {
+    "message": "$1 nová hra zdarma"
+  },
+  "newGames_few": {
+    "message": "$1 nové hry zdarma"
+  },
+  "newGames_other": {
+    "message": "$1 nových her zdarma"
+  },
+  "waitingText": {
+    "message": "Otevřete Loot Magpie a hry získejte, nebo povolte, ať se odteď získávají automaticky."
+  },
+  "logInTo": {
+    "message": "Přihlaste se: $1"
+  },
+  "logInText": {
+    "message": "Loot Magpie používá vaše stávající přihlášení ($1). Kliknutím se přihlásíte."
+  },
+  "epicStaySignedIn": {
+    "message": "Odhlašuje vás to často? Při přihlášení k Epicu zaškrtněte políčko pro trvalé přihlášení."
+  },
+  "codeReady": {
+    "message": "Kód je připravený k uplatnění"
+  },
+  "codeReadyText": {
+    "message": "$1 – kde uplatnit: $2. Kód najdete v okně rozšíření."
+  },
+  "linkNeeded": {
+    "message": "Je potřeba propojit účty"
+  },
+  "checkingStores": {
+    "message": "Kontrola obchodů…"
+  },
+  "checkingStore": {
+    "message": "Kontrola: $1…"
+  },
+  "claimingGame": {
+    "message": "Získávání: $1…"
+  },
+  "checkingLibrary": {
+    "message": "Ověřování, jestli je $1 ve vaší knihovně…"
+  },
+  "redeemingCode": {
+    "message": "Uplatňování kódu GOG na hru $1…"
+  },
+  "noteSale": {
+    "message": "Sleva 100 %"
+  },
+  "noteAsset": {
+    "message": "Asset zdarma na omezenou dobu"
+  },
+  "noteMobile": {
+    "message": "Mobilní hra · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Nejdřív potřebujete základní hru (toto je doplněk)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Pro vás není zdarma (celkem $1)"
+  },
+  "noteAsksPayment": {
+    "message": "Pokladna chce platbu"
+  },
+  "noteUnclearOrder": {
+    "message": "Pokladna jasně neuvádí, že je objednávka zdarma, takže se nic neobjednalo. Podívejte se na stránku Epicu"
+  },
+  "noteNoLongerFree": {
+    "message": "Už není zdarma"
+  },
+  "noteRegion": {
+    "message": "Ve vaší oblasti nedostupné"
+  },
+  "noteCheckoutEnded": {
+    "message": "Epic ukončil pokladnu bez objednávky. Podívejte se na stránku Epicu"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "Objednávka se nedokončila"
+  },
+  "noteAgeCheck": {
+    "message": "Ověření věku nebylo dokončeno"
+  },
+  "noteCheckNotDone": {
+    "message": "Bezpečnostní kontrola nebyla dokončena včas"
+  },
+  "noteTimedOut": {
+    "message": "Vypršel časový limit"
+  },
+  "noteNotInLibrary": {
+    "message": "Obchod ohlásil úspěch, ale hra není ve vaší knihovně. Zkusí se to znovu."
+  },
+  "noteEnded": {
+    "message": "Tato nabídka už zřejmě skončila"
+  },
+  "noteEpicLimit": {
+    "message": "Epic teď tomuto účtu další hry zdarma nedává. Další pokus zítra"
+  },
+  "noteDownloadOnly": {
+    "message": "Jen ke stažení: tuto nabídku nelze přidat do knihovny"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon chce propojit váš účet v obchodě. Dokončete to na otevřené kartě."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Licenční smlouva Fab nebyla přijata"
+  },
+  "noteNotConfirmed": {
+    "message": "Obchod získání hry nepotvrdil"
+  },
+  "noteStoreBusy": {
+    "message": "Obchod omezuje počet požadavků. Zkusí se to znovu později."
+  },
+  "noteCodeSaved": {
+    "message": "Kód uložen"
+  },
+  "noteCodeOnPage": {
+    "message": "Získáno. Kód uvidíte na stránce nabídky."
+  },
+  "totalWorth": {
+    "message": "V hodnotě asi $1 (cena je známá u $2 z $3 her)"
+  },
+  "nothingFree": {
+    "message": "Teď není nic zdarma: $1"
+  },
+  "nothingFreeSteam": {
+    "message": "Na Steamu se počítají jen placené hry se slevou 100 %, ne hry, které jsou zdarma vždy"
+  },
+  "steamRefused": {
+    "message": "Steam teď kontroly odmítá. Další pokus: $1"
+  },
+  "stateRefused": {
+    "message": "Poslední kontrola odmítnuta"
+  },
+  "optEpicAddons": {
+    "message": "Získávat i doplňky"
+  },
+  "optEpicAddonsHint": {
+    "message": "Jen ty, které jsou běžně placené. Většina vyžaduje základní hru ve vaší knihovně"
+  },
+  "optEpicAccount": {
+    "message": "Používat účet, který si Epic pamatuje"
+  },
+  "optEpicAccountHint": {
+    "message": "Když vás Epic odhlásí, ale váš účet stále nabízí, rozšíření na něj klikne. Heslo nikdy nezadává a Epic může zobrazovat víc bezpečnostních kontrol"
+  },
+  "endingGames_one": {
+    "message": "$1 hra brzy přestane být zdarma"
+  },
+  "endingGames_few": {
+    "message": "$1 hry brzy přestanou být zdarma"
+  },
+  "endingGames_other": {
+    "message": "$1 her brzy přestane být zdarma"
+  },
+  "skipTag": {
+    "message": "Přeskočeno: $1"
+  },
+  "optSkipTags": {
+    "message": "Přeskakovat hry s těmito štítky Steamu"
+  },
+  "whyUnreachable": {
+    "message": "Při poslední kontrole se nepodařilo spojit s $1. Web možná nefunguje, nebo jste byli offline."
+  },
+  "whySecurity": {
+    "message": "$1 chce bezpečnostní kontrolu. Otevřete jednou web obchodu a zkuste to znovu."
+  },
+  "whyUnknown": {
+    "message": "$1 vrací odpověď, kterou rozšíření nezná. Pokud se to opakuje, nahlaste to."
+  },
+  "secRegion": {
+    "message": "Ve vaší oblasti se neprodává"
+  },
+  "otherAccount": {
+    "message": "Mám tam jiný účet"
+  },
+  "otherAccountHint": {
+    "message": "Používáte tam teď jiný účet? Pak se všechny hry zkontrolují znovu. Historie zůstane."
+  },
+  "tagHorror": {
+    "message": "Hororové"
+  },
+  "tagGore": {
+    "message": "Krvavé"
+  },
+  "tagViolent": {
+    "message": "Násilné"
+  },
+  "tagNudity": {
+    "message": "Obsahující nahotu"
+  },
+  "tagSexual": {
+    "message": "Se sexuálním obsahem"
+  },
+  "tagAnime": {
+    "message": "Anime"
+  },
+  "tagVisualNovel": {
+    "message": "Vizuální novely"
+  },
+  "tagVr": {
+    "message": "VR"
+  },
+  "tagMmo": {
+    "message": "Masivně multiplayerové"
+  },
+  "tagCasual": {
+    "message": "Nenáročné"
+  },
+  "tagSimulation": {
+    "message": "Simulátory"
+  },
+  "tagPuzzle": {
+    "message": "Logické"
+  },
+  "tagRacing": {
+    "message": "Závodní"
+  },
+  "tagSports": {
+    "message": "Sportovní"
+  }
+}

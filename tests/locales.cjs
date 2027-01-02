@@ -13,7 +13,7 @@ const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 const DIR = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'src', '_locales');
 const MAX_DESCRIPTION = 132;
-const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt_BR', 'pl', 'ru', 'tr', 'ja', 'ko', 'zh_CN', 'ar'];
+const LANGUAGES = ['en', 'de', 'fr', 'es', 'it', 'pt_BR', 'pl', 'ru', 'tr', 'ja', 'ko', 'zh_CN', 'ar', 'uk', 'zh_TW', 'vi', 'cs'];
 // "Prime" alone is an ordinary word in some languages, so only the full name counts.
 const BRANDS = [
   'Epic', 'Steam', 'Valve', 'GOG', 'IndieGala', 'Prime Gaming', 'Amazon', 'Fab', 'Unreal', 'Ubisoft',
