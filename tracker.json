@@ -2081,6 +2081,15 @@
    ],
    "milestone": "2.9.0",
    "body": "The Chrome Web Store has 2.8.0 since 2 January 2027. The website and the roadmap still say 2.7.0."
+  },
+  {
+   "id": "store-listing-descriptions-and-screenshots-in-ukrainian-trad",
+   "title": "Store listing: descriptions and screenshots in Ukrainian, Traditional Chinese, Vietnamese and Czech",
+   "labels": [
+    "documentation"
+   ],
+   "milestone": "2.9.0",
+   "body": "The popup has 17 languages, the long store description and the screenshots only 13. Add the four missing ones in docs/store-listing/, tools/store-captions.json and docs/store/."
   }
  ]
 }
