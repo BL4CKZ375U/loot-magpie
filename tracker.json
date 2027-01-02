@@ -2051,6 +2051,16 @@
     "area: website"
    ],
    "body": "The 25-second video, the moving popup on the home page, the README's animation and everything in the guide were recorded before the popup's new design in 2.8.0.\n\n**Done when**\n- every video, poster and picture on the website, in the guide and in the README shows the new popup\n- the number of languages is right everywhere"
+  },
+  {
+   "id": "settings-allow-all-is-out-of-sight-after-switching-on-a-stor",
+   "title": "Settings: \"Allow all\" is out of sight after switching on a store",
+   "labels": [
+    "bug",
+    "area: popup"
+   ],
+   "milestone": "2.9.0",
+   "body": "Since 2.8.0 the notices scroll away with the list. Switch on a store further down in Settings: its row says \"Needs site access\", but the \"Allow all\" button is above, out of sight. It is seen again the next time the popup opens, at the top.\n\n**Done when** the notice about access stays visible while scrolling in Settings, and a test checks it."
   }
  ]
 }
