@@ -1794,6 +1794,15 @@
    ],
    "milestone": "2.8.0",
    "body": "Once a claim ended with \"not free\" or \"unavailable\", the game was never tried again by itself, also when the store gave it away again months later (only itch.io and STOVE noticed a new sale). Found by comparing with other tools. A new giveaway, or enough time, should start afresh."
+  },
+  {
+   "id": "check-again-soon-after-a-failed-connection-and-say-in-the-po",
+   "title": "Check again soon after a failed connection, and say in the popup what went wrong",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "2.8.0",
+   "body": "When a store can't be reached (no internet after waking up, an outage), the next try is the next scheduled check, which can be a week away. It should check that store again after 15 minutes, and the popup should say what happened and offer Try again, not only \"Last check had errors\"."
   }
  ]
 }
