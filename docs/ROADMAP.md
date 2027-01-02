@@ -56,7 +56,7 @@ The big picture. Each piece of work has its own [issue](https://github.com/BL4CK
 
 ### Seen in a similar extension, missing here
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).
-- [x] IndieGala's daily Wheel of Fortune: opt-in, off by default (2.1.0; [research](research/indiegala-wheel.md))
+- [x] IndieGala's daily Wheel of Fortune (2.1.0; on with the store since 2.8.0; [research](research/indiegala-wheel.md))
 - [x] Researched and skipped: activating Steam keys automatically ([why](research/steam-keys.md)), and redeeming codes on Microsoft and Legacy Games ([why](research/prime-code-redeeming.md)). Copy and Open stay
 - [x] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page (2.1.0)
 - [x] Skip Epic games not sold in your region before opening a claim tab (2.1.0)

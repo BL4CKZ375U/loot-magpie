@@ -193,10 +193,10 @@ export const DEFAULT_SETTINGS = {
   // Fab: accept Fab's one-time End User License Agreement for the user (on by default; can be switched off)
   fabAcceptEula: true,
   // Prime Gaming: which destinations to claim codes / games for
-  primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false },
+  primeDestinations: { aga: true, epic: true, gog: true, microsoft: true, legacy: true },
   primeRedeemGog: false, // redeem GOG codes on gog.com automatically (needs GOG access); off = Redeem button
-  // IndieGala: spin its free daily wheel. Never switched on by switching the store on.
-  indiegalaWheel: false,
+  // IndieGala: spin its free daily wheel (on with the store; automatic checks only spin when they also claim)
+  indiegalaWheel: true,
   // STOVE: games rated for adults only
   stoveSkipAdult: true,
   // STOVE: agree to its order notes for the user (on by default; can be switched off)
@@ -352,6 +352,19 @@ export const STEAM_TAGS = {
 
 /** Cover images are shown only from https URLs. */
 export const safeImage = (url) => parseHttps(url)?.href || '';
+
+/**
+ * Once, on the update to 2.8.0: every setting was saved at install, so the old "off" of a store
+ * that was never switched on would hide the new start values. Stores in use keep their choices.
+ */
+export function adoptNewDefaults(settings) {
+  const out = { ...settings };
+  const { aga, ...others } = settings.primeDestinations;
+  const untouched = aga && !Object.values(others).some(Boolean);
+  if (!settings.stores.prime && untouched) out.primeDestinations = { ...DEFAULT_SETTINGS.primeDestinations };
+  if (!settings.stores.indiegala) out.indiegalaWheel = DEFAULT_SETTINGS.indiegalaWheel;
+  return out;
+}
 
 /** Settings with only known keys and values of the right type; anything else falls back to the default. */
 export function sanitizeSettings(saved) {

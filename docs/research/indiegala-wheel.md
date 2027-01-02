@@ -2,6 +2,8 @@
 
 Checked 2026-12-24 on public pages, signed out. Nothing was spun. **Seen** = read on the page or in IndieGala's own public script. **Reported** = someone else's description. **Inferred** = our conclusion.
 
+> Since 2.8.0 the wheel is on once IndieGala is switched on, a decision by the owner ([#165](https://github.com/BL4CKZ375U/loot-magpie/issues/165)). Automatic checks only spin it when they also claim. The risks below are unchanged.
+
 ## Recommendation: build as opt-in, off by default, low priority
 
 First confirm the points under "Needs a logged-in check". The usual prize is small, so skipping it would cost users little.

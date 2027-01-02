@@ -7,6 +7,12 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.8.0-rc.3] — 2027-01-02
+
+### Changed
+- Prime Gaming: every destination is ticked from the start, not just the Amazon Games app. If you already use Prime Gaming, your choice stays. ([#164](https://github.com/BL4CKZ375U/loot-magpie/issues/164))
+- IndieGala: the daily Wheel of Fortune is on as soon as you switch IndieGala on. Automatic checks only spin it when IndieGala's games are claimed automatically too; **Check now** always does. If you already use IndieGala, your choice stays. ([#165](https://github.com/BL4CKZ375U/loot-magpie/issues/165))
+
 ### Added
 - Docs: what it would take to run in Safari, and how the Edge listing was filled in. ([#162](https://github.com/BL4CKZ375U/loot-magpie/issues/162), [#135](https://github.com/BL4CKZ375U/loot-magpie/issues/135))
 

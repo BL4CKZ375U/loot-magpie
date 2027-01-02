@@ -244,10 +244,59 @@ const scenarios = {
       st.spins === 1 && s.wheel?.status === 'claimed' && s.wheel.at === st.first.at && s.log.some((l) => /wheel spun: 10 GalaSilver/.test(l.text || l.message || l.msg || JSON.stringify(l))) &&
       !Object.keys(s.claimed || {}).length,
   },
-  // Off by default, also with the store on.
-  wheeloff: {
+  // On from the start. An automatic check spins it only when IndieGala's games are claimed automatically too.
+  wheelauto: {
+    stores: ['indiegala'],
+    newDefaults: true,
+    async routes(ctx, st) { await wheelRoutes(ctx, st); },
+    async after(page, sw, st, waitIdle) {
+      const check = async (autoClaim) => {
+        st.used = false; // the next day
+        await sw.evaluate(async (on) => {
+          const { settings, games } = await chrome.storage.local.get(['settings', 'games']);
+          const claimed = Object.fromEntries(games.indiegala.map((g) => [g.key, { key: g.key, store: 'indiegala', title: g.title, how: 'owned', at: Date.now() }]));
+          await chrome.storage.local.set({ settings: { ...settings, autoClaim: on }, claimed, lastRun: null });
+          await chrome.storage.local.remove('wheel');
+          await chrome.alarms.create('fgc-check', { when: Date.now() });
+        }, autoClaim);
+        for (let i = 0; i < 60; i++) {
+          if ((await sw.evaluate(() => chrome.storage.local.get('lastRun'))).lastRun) break;
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        await waitIdle();
+        return st.spins || 0;
+      };
+      st.counts = [st.spins || 0, await check(false), await check(true)];
+    },
+    expect: (s, st) => st.counts.join() === '1,1,2',
+  },
+  // The update to 2.8.0: stores that were never switched on get the new start values, once.
+  olddefaults: {
     stores: ['indiegala'],
     settings: { autoClaim: false },
+    async routes(ctx, st) { await wheelRoutes(ctx, st); },
+    async after(page, sw, st) {
+      const update = (stores, first) => sw.evaluate(async ([on, again]) => {
+        const { settings } = await chrome.storage.local.get('settings');
+        Object.assign(settings, { stores: { ...settings.stores, ...on }, indiegalaWheel: false, primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false } });
+        await chrome.storage.local.set({ settings });
+        if (again) await chrome.storage.local.remove('newDefaults');
+        /** @type {any} */ (chrome.runtime.onInstalled).dispatch({ reason: 'update', previousVersion: '2.7.0' });
+        await new Promise((r) => setTimeout(r, 1500));
+        const now = await chrome.storage.local.get(['settings', 'newDefaults']);
+        return [now.settings.indiegalaWheel, now.settings.primeDestinations.epic, now.newDefaults].join();
+      }, [stores, first]);
+      st.updates = [
+        await update({ indiegala: true, prime: false }, true),
+        await update({ indiegala: false, prime: true }, true),
+        await update({ indiegala: false, prime: false }, false),
+      ];
+    },
+    expect: (s, st) => st.updates.join(' ') === 'false,true,true true,false,true false,false,true',
+  },
+  wheeloff: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false, indiegalaWheel: false },
     async routes(ctx, st) { await wheelRoutes(ctx, st); },
     expect: (s, st) => !st.spins && !s.wheel && !st.hits.some((h) => h.includes('/showcase')),
   },
@@ -2087,7 +2136,7 @@ const settleBlankTabs = (sw) => sw.evaluate(() => {
     const { settings } = await chrome.storage.local.get('settings');
     for (const k of Object.keys(settings.stores)) settings.stores[k] = stores.includes(k);
     // Scenarios were written for the 2.0.0 defaults; pin them unless a scenario tests today's.
-    if (!newDefaults) Object.assign(settings, { autoClaim: true, steamIncludeDlc: false, steamSkipMature: false, steamSkipAi: false, gogUnsubscribe: false, fabAcceptEula: false, primeRedeemGog: true });
+    if (!newDefaults) Object.assign(settings, { autoClaim: true, steamIncludeDlc: false, steamSkipMature: false, steamSkipAi: false, gogUnsubscribe: false, fabAcceptEula: false, primeRedeemGog: true, indiegalaWheel: false });
     Object.assign(settings, extra, { welcomeDone: true });
     await chrome.storage.local.set({ settings });
     await chrome.alarms.clear('fgc-soon');

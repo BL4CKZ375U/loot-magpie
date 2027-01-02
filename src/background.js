@@ -21,6 +21,7 @@ import {
   RATE_SNOOZE_MS,
   RATE_MAX_ASKS,
   originsFor,
+  adoptNewDefaults,
   claimUrl,
   isStoreUrl,
   safeRedeemUrl,
@@ -82,8 +83,10 @@ async function setupUnlock({ missed = false } = {}) {
 const runSoon = (delayMinutes = 1) => api.alarms.create(ALARM_SOON, { delayInMinutes: delayMinutes });
 
 api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
-  const { settings } = await getAll();
-  await patch({ settings });
+  let { settings } = await getAll();
+  const { newDefaults } = await local.get('newDefaults');
+  if (reason === 'update' && !newDefaults) settings = adoptNewDefaults(settings);
+  await patch({ settings, newDefaults: true });
   // "What's new" in the popup, once, after an update to a new version (not on install).
   const m = api.runtime.getManifest();
   const version = /** @type {any} */ (m).version_name || m.version;
@@ -483,7 +486,8 @@ function runAll(trigger, { force = false, only = null } = {}) {
       }
       try {
         await processStore(store, settings, ctx);
-        if (store === 'indiegala' && settings.indiegalaWheel) await spinWheel(settings);
+        // With games only listed, an automatic check doesn't spin either; "Check now" does.
+        if (store === 'indiegala' && settings.indiegalaWheel && (ctx.force || claimsItself('indiegala', settings))) await spinWheel(settings);
       } catch (e) {
         const refused = store === 'steam' && [403, 429].includes(e.status);
         if (refused) await patch({ steamWaitUntil: Date.now() + STEAM_REFUSED_MS });
@@ -1105,7 +1109,7 @@ function redeemCode(code) {
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-/** IndieGala's free daily wheel (its own switch, off by default). A spin isn't a game: it's never in the claim history. */
+/** IndieGala's free daily wheel (its own switch, on with the store). A spin isn't a game: it's never in the claim history. */
 async function spinWheel(settings) {
   const { wheel, storeStatus } = await local.get(['wheel', 'storeStatus']);
   if (wheel?.nextAt > Date.now() || storeStatus?.indiegala?.status === 'notLoggedIn') return;
