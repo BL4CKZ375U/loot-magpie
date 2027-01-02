@@ -6,12 +6,12 @@ Researched on **24 December 2026** from Microsoft's public documentation, withou
 
 ## Where it stands (2 January 2027)
 
-The account is registered and the listing is filled in as a draft with the 2.7.0 package, not submitted. Microsoft's check accepted the package. Learned on the way:
+Version 2.7.0 is **in review**, submitted on 2 January 2027. Microsoft says to expect an answer within 7 business days. Once it's approved: the API key and its three secrets ([below](#automatic-updates)), then the store link on the website, in the README and in `REVIEW_URLS.edge`. Learned on the way:
 
 - All 13 languages are found by themselves; each needs its description and a logo. The logo and the two tiles can be copied to all languages.
 - Screenshots must be **PNG**, so the JPG ones in `docs/store/<language>/` were converted.
 - The category list has no games category: Entertainment it is.
-- The privacy page wants three statements certified, which only the owner does. The notes for certification come after **Publish**.
+- The privacy page wants three statements certified, which only the owner does. The notes for certification come after **Publish**, and are required with every submission.
 
 ## What the owner does once
 
