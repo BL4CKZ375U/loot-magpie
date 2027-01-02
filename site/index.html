@@ -1,13 +1,14 @@
     <section class="hero">
       <div>
         <img class="badge" src="img/badge.webp" alt="Loot Magpie logo: a crowned magpie with a gold gem in its beak" width="168" height="168">
-        <h1>Every free game,<br>claimed for you.</h1>
+        <h1>Free games,<br>claimed for you.</h1>
         <p class="lead">Game stores give away paid PC games every week. This browser extension finds them and claims them into your own accounts automatically, with the logins already in your browser.</p>
         <div class="buttons">
           {{chromeButton}}
           {{firefoxButton}}
         </div>
-        <p class="muted small">Free and open source. Also works in Edge, Brave and Opera, from the Chrome Web Store. Called Free Game Claimer until version 2.1.0.</p>
+        <p class="note phone"><strong>On a phone?</strong> Loot Magpie is made for a computer: open bl4ckz375u.github.io/loot-magpie there. Meanwhile, here is <a href="free-games/">what's free right now</a>.</p>
+        <p class="muted small">Free and open source. Also works in Edge, Brave and Opera, from the Chrome Web Store. <a href="free-games/">See what's free right now</a>.</p>
 {{updateNote}}
       </div>
       <video class="popup motion" autoplay muted loop playsinline width="400" height="600" poster="img/popup-games.png" aria-label="The extension's popup: one click on Check now, and free games are claimed one after another">
@@ -17,11 +18,7 @@
     </section>
 
     <section class="film" id="video" aria-label="Video">
-      <video class="motion" controls autoplay muted loop playsinline width="1280" height="720" poster="video/poster.jpg" aria-label="Loot Magpie in 25 seconds, with music and no speech">
-        <source src="video/loot-magpie-web.mp4" type="video/mp4">
-        <a href="video/loot-magpie-web.mp4">Watch the video</a>
-      </video>
-      <video class="still" controls preload="none" playsinline width="1280" height="720" poster="video/poster.jpg" aria-label="Loot Magpie in 25 seconds, with music and no speech">
+      <video controls preload="none" playsinline width="1280" height="720" poster="video/poster.jpg" aria-label="Loot Magpie in 25 seconds, with music and no speech">
         <source src="video/loot-magpie-web.mp4" type="video/mp4">
         <a href="video/loot-magpie-web.mp4">Watch the video</a>
       </video>
@@ -105,6 +102,18 @@
       <p>You can also <a href="{{repo}}/issues">see what others have reported</a>.</p>
 
       <h3>Questions</h3>
+      <details>
+        <summary>Is this the Free Game Claimer by spin311?</summary>
+        <p>No. Loot Magpie had that name until version 2.1.0, but it's a separate project. <a href="free-game-claimer-alternative/">How the two differ</a>.</p>
+      </details>
+      <details>
+        <summary>Does it work on a phone?</summary>
+        <p>Chrome on phones can't install extensions. Firefox for Android (142 or newer) can, but nobody has tested Loot Magpie there with real claims yet. Games claimed on your computer are in your account everywhere.</p>
+      </details>
+      <details>
+        <summary>I use more than one account in a store</summary>
+        <p>It claims for the account you're signed in to. After switching, tell it so in Settings, under that store, and it looks at every game again. (New in 2.8.0.)</p>
+      </details>
       <details>
         <summary>Can a store restrict my account for this?</summary>
         <p>It's possible. Many stores' terms discourage or ban automated tools, so use the extension at your own risk.</p>

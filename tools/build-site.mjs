@@ -97,7 +97,7 @@ fs.writeFileSync(
 const clip = (id) => {
   const alt = `Step ${id}: the clip shows what the text says`;
   const video = (attrs) => `<video ${attrs} playsinline width="992" height="800" poster="../video/guide/${id}.jpg" aria-label="${alt}"><source src="../video/guide/${id}.mp4" type="video/mp4"></video>`;
-  return video('class="clip motion" autoplay muted loop') + video('class="clip still" controls preload="none"');
+  return video('class="clip motion" muted loop preload="none"') + video('class="clip still" controls preload="none"');
 };
 const guide = fs.readFileSync(path.join(ROOT, 'site', 'guide.html'), 'utf8').replace(/\{\{clip:(\w+)\}\}/g, (_, id) => clip(id));
 fs.mkdirSync(path.join(OUT, 'guide'), { recursive: true });
@@ -115,18 +115,62 @@ fs.writeFileSync(
     contentUrl: `${SITE}video/guide/guide-web.mp4`,
     uploadDate: '2026-12-26T00:00:00Z',
     duration: 'PT2M6S',
-  }])
+  }]).replace('</body>', '  <script src="../clips.js" defer></script>\n</body>')
 );
+fs.copyFileSync(path.join(ROOT, 'site', 'clips.js'), path.join(OUT, 'clips.js'));
 
 // Answers to what people search for before they install any claimer.
 for (const [dir, file, title, description] of [
   ['is-it-safe', 'safety.html', 'Is it safe to auto-claim free games? Bans, passwords, money', 'Can Steam or Epic ban you for using a free game claimer? Can it see your passwords or spend money? Honest answers, and five checks before you install one.'],
   ['epic-free-games', 'epic.html', "Claim Epic's free games automatically, every week", "Never miss a free Epic Games Store game: when they change, how to claim them automatically with a free browser extension, and what to do when a claim fails."],
   ['prime-gaming-games', 'prime.html', "Claim Prime Gaming's free games automatically (Luna)", 'Amazon Prime includes free PC games, now on Luna. How to claim them automatically with a free browser extension, link Epic, and redeem the GOG codes.'],
+  ['free-game-claimer-alternative', 'compare.html', 'Free Game Claimer alternative: an honest comparison', 'Loot Magpie and Free Game Claimer are two different extensions that claim free PC games. What each can do, and which to take.'],
 ]) {
   fs.mkdirSync(path.join(OUT, dir), { recursive: true });
   fs.writeFileSync(path.join(OUT, dir, 'index.html'), page(title, description, fill(fs.readFileSync(path.join(ROOT, 'site', file), 'utf8'), vars), `${dir}/`));
 }
+
+// "Free right now", from the list tools/free-games.mjs made. What others wrote (titles) is escaped.
+const esc = (s) => String(s).replace(/[&<>"'{}]/g, (c) => `&#${c.charCodeAt(0)};`);
+const when = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const HEADINGS = { epic: 'Epic Games Store', other: 'Other stores' };
+function freeGames() {
+  const file = path.join(ROOT, '.free-games.json');
+  const list = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { updated: new Date().toISOString(), stores: {} };
+  const now = Date.now();
+  const stores = Object.entries(list.stores)
+    .map(([s, { games }]) => ({ s, name: HEADINGS[s] || STORES[s].name, games: games.filter((g) => !g.until || Date.parse(g.until) > now).sort((a, b) => (Date.parse(a.until) || Infinity) - (Date.parse(b.until) || Infinity)) }))
+    .filter((x) => x.games.length);
+  const line = (g) => `<li><a href="${esc(g.url)}" rel="nofollow noopener">${esc(g.title)}</a> <span>${[
+    g.where && esc(g.where),
+    g.worth && `normally $${g.worth.toFixed(2)}`,
+    g.from ? `free from ${when(g.from)}` : g.until ? `until <time datetime="${esc(g.until)}">${when(g.until)}</time>` : 'no end date known',
+  ].filter(Boolean).join(' · ')}</span></li>`;
+  const body = stores.map(({ name, games }) => {
+    const ul = (part) => `<ul class="free">${part.map(line).join('')}</ul>`;
+    const rest = games.length > 12 ? `<details><summary>${games.length - 10} more</summary>${ul(games.slice(10))}</details>` : '';
+    return `  <h2>${name}</h2>\n  ${ul(rest ? games.slice(0, 10) : games)}${rest}`;
+  }).join('\n') || '  <p>The list is being made. Please look again in a few minutes.</p>';
+  const now_ = stores.flatMap((x) => x.games.filter((g) => !g.from).map((g) => ({ ...g, store: x.name })));
+  const feed = [...now_].sort((a, b) => Date.parse(b.since) - Date.parse(a.since)).slice(0, 60);
+  fs.writeFileSync(path.join(OUT, 'free-games.json'), JSON.stringify(list));
+  fs.writeFileSync(path.join(OUT, 'free-games.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>Free PC games right now</title><link>${SITE}free-games/</link><description>Games that are free to keep for a while. Made by Loot Magpie.</description><language>en</language>
+<atom:link href="${SITE}free-games.xml" rel="self" type="application/rss+xml"/><lastBuildDate>${new Date(list.updated).toUTCString()}</lastBuildDate>
+${feed.map((g) => `<item><title>${esc(g.title)} (${esc(g.store)})</title><link>${esc(g.url)}</link><guid isPermaLink="false">${esc(`${g.key} ${g.until || ''}`)}</guid><pubDate>${new Date(g.since).toUTCString()}</pubDate><description>${g.until ? `Free until ${when(g.until)} UTC` : 'Free, no end date known'}</description></item>`).join('\n')}
+</channel></rss>
+`);
+  const html = fill(fs.readFileSync(path.join(ROOT, 'site', 'free-games.html'), 'utf8'), { ...vars, list: body, updated: `Updated ${when(list.updated)}.` });
+  fs.mkdirSync(path.join(OUT, 'free-games'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'free-games', 'index.html'), page('Free PC games right now: Epic, Steam, GOG and more', 'PC games that are free to keep right now on Epic, Steam, GOG, itch.io and other stores, with the date each offer ends. Updated several times a day.', html, 'free-games/', '../', [{
+    '@type': 'ItemList',
+    name: 'Free PC games right now',
+    itemListElement: now_.slice(0, 30).map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title.replace(/</g, ''), url: g.url.replace(/</g, '%3C') })),
+  }]));
+  return list.updated.slice(0, 10);
+}
+const listDate = freeGames();
 
 // The changelog page: final versions in full, each one's release candidates folded away,
 // and nothing that isn't released yet.
@@ -138,14 +182,17 @@ function changelogHtml() {
     if (candidates) html += `<details><summary>Release candidates</summary>${candidates}</details>`;
     candidates = '';
   };
+  let finals = 0;
   for (const s of sections) {
     if (/^## \[Unreleased/.test(s)) continue;
     if (/^## \[[^\]]+-rc\./.test(s)) { candidates += render(s); continue; }
+    if (!finals) candidates = ''; // of a version that isn't out yet
     flush();
+    if (++finals === 4) html += '<details><summary>Older versions</summary>';
     html += render(s);
   }
   flush();
-  return html;
+  return html + (finals > 3 ? '</details>' : '');
 }
 
 for (const [dir, title, description, body] of [
@@ -171,7 +218,8 @@ const changed = (file) => {
   }
 };
 const urls = Object.entries({ '': 'site/index.html', 'epic-free-games/': 'site/epic.html', 'prime-gaming-games/': 'site/prime.html', 'guide/': 'site/guide.html', 'is-it-safe/': 'site/safety.html', 'privacy/': 'PRIVACY.md', 'changelog/': 'CHANGELOG.md' })
-  .map(([dir, file]) => [SITE + dir, changed(file)]);
+  .map(([dir, file]) => [SITE + dir, changed(file)])
+  .concat([[`${SITE}free-games/`, listDate], [`${SITE}free-game-claimer-alternative/`, changed('site/compare.html')]]);
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([loc, date]) => `  <url><loc>${loc}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`

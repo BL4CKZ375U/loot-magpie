@@ -112,6 +112,13 @@ details p { max-width: 46em; color: #c4ccd6; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 
+.phone { display: none; }
+@media (hover: none) and (pointer: coarse) { .phone { display: block; } }
+.free { list-style: none; padding: 0; margin: 0; }
+.free li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.free li:first-child { border-top: 0; }
+.free span { color: var(--muted); font-size: 15px; }
+
 @media (max-width: 960px) {
   .stores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

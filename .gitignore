@@ -1,6 +1,8 @@
 node_modules/
 dist/
+dist-lang/
 CLAUDE.md
 .autopilot/
 _site/
+.free-games.json
 video-out/

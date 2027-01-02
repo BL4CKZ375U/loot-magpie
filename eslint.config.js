@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', 'node_modules/'] },
+  { ignores: ['dist/', 'dist-lang/', '_site/', 'node_modules/'] },
   js.configs.recommended,
   {
     // Extension code: background (module), popup (module), shared constants.
@@ -21,6 +21,10 @@ export default [
       sourceType: 'script',
       globals: { ...globals.browser, chrome: 'readonly', browser: 'readonly', FGC: 'writable' },
     },
+  },
+  {
+    files: ['site/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
   },
   {
     files: ['tools/**/*.mjs', 'eslint.config.js'],
