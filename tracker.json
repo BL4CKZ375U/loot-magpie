@@ -1963,6 +1963,17 @@
    ],
    "milestone": "2.8.0",
    "body": "When Prime Gaming is switched on, only games for the Amazon Games app are claimed until the user ticks Epic, GOG, Microsoft and Legacy Games too. Most people who switch Prime on want all of it, so all five are ticked from the start.\n\n- People who have Prime Gaming on keep their choice.\n- People who never switched it on get the new start when they update, because the old one was saved for them.\n- Codes stay saved for the user to redeem; redeeming GOG codes by itself stays off."
+  },
+  {
+   "id": "indiegala-spin-the-daily-wheel-from-the-start",
+   "title": "IndieGala: spin the daily wheel from the start",
+   "labels": [
+    "enhancement",
+    "store: indiegala",
+    "area: settings"
+   ],
+   "milestone": "2.8.0",
+   "body": "IndieGala's free daily Wheel of Fortune has its own switch, which is off. It will be on as soon as IndieGala itself is switched on, with its note about IndieGala's terms right there.\n\n- IndieGala stays off until the user switches it on.\n- Automatic checks only spin when IndieGala's games are claimed automatically too. With games only listed, only \"Check now\" spins.\n- People who already use IndieGala keep their choice."
   }
  ]
 }
