@@ -1,4 +1,4 @@
-// The guide's clips load and play only while they're on screen. This file is the site's only script.
+// The guide's clips load and play only while they're on screen.
 const seen = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (isIntersecting) target.play().catch(() => {});

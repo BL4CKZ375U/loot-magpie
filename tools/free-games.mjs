@@ -21,7 +21,7 @@ const KEEP_OLD_MS = 3 * 24 * 60 * 60 * 1000; // an entry without an end date, wh
 const settings = {
   ...DEFAULT_SETTINGS,
   epicSales: true,
-  steamIncludeDlc: false,
+  steamIncludeDlc: true, // in a part of their own on the page
   steamSkipMature: true,
   stoveSkipAdult: true,
   skipAdult: true,
@@ -68,9 +68,10 @@ export function epicSales(feed, items, seen = { at: '1970-01-01T00:00:00Z', game
 }
 
 /** What kind of offer it is, in a word or two. */
-const kindOf = (i) => (i.status === 'upcoming' ? 'Coming up' : i.kind === 'weekly' ? 'Free this week' : i.kind === 'sale' || /100% off/i.test(i.note || '') ? '100% off' : i.kind === 'addon' ? 'Add-on' : 'Free');
+const kindOf = (i) => (i.status === 'upcoming' ? 'Coming up' : i.type === 'dlc' ? 'Add-on' : i.kind === 'weekly' ? 'Free this week' : i.kind === 'sale' || /100% off/i.test(i.note || '') ? '100% off' : i.kind === 'addon' || i.type === 'dlc' ? 'Add-on' : 'Free');
 // Notes that only repeat what the card says anyway.
-const aboutOf = (i) => (i.store === 'other' || /^gog giveaway$/i.test(i.description || '') ? '' : String(i.description || '').trim().slice(0, 140));
+// The page is in English, and some STOVE games only have a Korean text.
+const aboutOf = (i) => (i.store === 'other' || /^gog giveaway$/i.test(i.description || '') || /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(i.description || '') ? '' : String(i.description || '').trim().slice(0, 140));
 
 /** One store's part of the list, from what its lookup returned. */
 export function entries(items, before = [], now = Date.now()) {
@@ -89,7 +90,6 @@ export function entries(items, before = [], now = Date.now()) {
         kind: kindOf(i),
         ...(safeLink(i.image) ? { image: safeLink(i.image) } : {}),
         ...(aboutOf(i) ? { about: aboutOf(i) } : {}),
-        ...(i.reviews?.total ? { liked: i.reviews.positive } : {}),
         ...(i.via ? { via: i.via } : {}),
         ...(i.status === 'upcoming' ? { from: i.startDate || null } : {}),
         ...(i.store === 'other' ? { where: String(i.note || '').slice(0, 60) } : {}),
@@ -101,6 +101,99 @@ export function entries(items, before = [], now = Date.now()) {
 /** What the published list said about a store that can't be read now. */
 export const leftOver = (old, now = Date.now()) =>
   !old ? [] : old.games.filter((g) => (g.until ? Date.parse(g.until) > now : now - Date.parse(old.at) < KEEP_OLD_MS));
+
+/** Games whose time is up, for a week: from the list before this one, newest first. */
+export function endedGames(old, stores, now = Date.now()) {
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  const listed = new Set(Object.values(stores).flatMap((s) => s.games.map((g) => plain(g.title))));
+  const gone = Object.entries(old?.stores || {}).flatMap(([store, { games }]) => games.filter((g) => !g.from).map((g) => ({ title: g.title, url: g.url, until: g.until, store })));
+  const seen = new Set();
+  return [...gone, ...(old?.ended || [])]
+    .filter((g) => g.until && Date.parse(g.until) <= now && now - Date.parse(g.until) < WEEK && safeLink(g.url) && !listed.has(plain(g.title)))
+    .sort((a, b) => Date.parse(b.until) - Date.parse(a.until))
+    .filter((g) => !seen.has(plain(g.title)) && seen.add(plain(g.title)))
+    .slice(0, 24);
+}
+
+/** A game GamerPower has and a store's own list, too, is shown once: there, with GamerPower's price. */
+export function onlyOnce(stores) {
+  const own = new Map(Object.entries(stores).filter(([s]) => s !== 'other').flatMap(([, { games }]) => games.map((g) => [plain(g.title), g])));
+  if (!stores.other) return;
+  stores.other.games = stores.other.games.filter((g) => {
+    const same = !isPhone(g) && own.get(plain(g.title));
+    if (same) same.worth ||= g.worth;
+    return !same;
+  });
+}
+/** Epic's free games for phones come from GamerPower, among the other stores. */
+export const isPhone = (g) => /android|\bios\b/i.test(g.where || '');
+
+// The tags worth filtering by, out of Steam's hundreds.
+const GENRES = { 19: 'Action', 21: 'Adventure', 597: 'Casual', 599: 'Simulation', 9: 'Strategy', 122: 'RPG', 1664: 'Puzzle', 1667: 'Horror', 1625: 'Platformer', 1774: 'Shooter', 699: 'Racing', 701: 'Sports', 1743: 'Fighting', 1662: 'Survival', 1716: 'Roguelike', 3799: 'Visual Novel', 1698: 'Point & Click', 1685: 'Co-op', 3859: 'Multiplayer', 1742: 'Story Rich' };
+const MIN_REVIEWS = 10;
+
+/**
+ * The game on Steam with exactly this title. Small games on itch.io often share their names, so
+ * there the developer has to fit, too.
+ * @param {any} game @param {any[]} found Steam's search results with their `developers`.
+ */
+export function sameOnSteam(game, found) {
+  const same = found.filter((f) => plain(f.name) === plain(game.title));
+  const author = /^https:\/\/([\w-]+)\.itch\.io\//.exec(game.url)?.[1];
+  if (!author) return same.length === 1 && !/itch/i.test(game.where || '') ? same[0] : null;
+  const a = plain(author);
+  return same.find((f) => (f.developers || []).some((d) => {
+    const dev = plain(d);
+    return dev.length > 3 && a.length > 3 && (dev.includes(a) || a.includes(dev));
+  })) || null;
+}
+
+const steamJson = async (url) => {
+  const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`Steam ${r.status}`);
+  return r.json();
+};
+/** Steam's entries for many apps, 50 in a request. */
+async function steamItems(ids) {
+  const all = new Map();
+  for (let n = 0; n < ids.length; n += 50) {
+    const ask = { ids: ids.slice(n, n + 50).map((appid) => ({ appid })), context: { language: 'english', country_code: 'US' }, data_request: { include_basic_info: true, include_reviews: true, include_tag_count: 20 } };
+    const { response } = await steamJson(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(ask))}`);
+    for (const i of response?.store_items || []) all.set(i.appid, i);
+  }
+  return all;
+}
+/** Adds what Steam's players think of a game, its genres, and the game an add-on needs. */
+async function steamFacts(games, before) {
+  const known = new Map(before.filter((g) => g.appid).map((g) => [g.key, g.appid]));
+  const maybe = new Map();
+  const queue = games.filter((g) => {
+    g.appid = Number(/^steam:(\d+)$/.exec(g.key)?.[1]) || known.get(g.key);
+    return !g.appid;
+  });
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let g = queue.shift(); g; g = queue.shift()) {
+      const { items = [] } = await steamJson(`https://store.steampowered.com/api/storesearch/?l=english&cc=US&term=${encodeURIComponent(g.title)}`).catch(() => ({}));
+      maybe.set(g, items.filter((i) => i.type === 'app' && plain(i.name) === plain(g.title)));
+    }
+  }));
+  const info = await steamItems([...new Set([...games.map((g) => g.appid).filter(Boolean), ...[...maybe.values()].flat().map((i) => i.id)])]);
+  for (const [g, found] of maybe) g.appid = sameOnSteam(g, found.map((i) => ({ ...i, developers: info.get(i.id)?.basic_info?.developers?.map((d) => d.name) })))?.id;
+  const parents = await steamItems([...new Set(games.filter((g) => g.kind === 'Add-on').map((g) => info.get(g.appid)?.related_items?.parent_appid).filter(Boolean))]);
+  for (const g of games) {
+    const i = info.get(g.appid);
+    if (!i) {
+      delete g.appid;
+      continue;
+    }
+    const r = i.reviews?.summary_filtered;
+    if (r?.review_count >= MIN_REVIEWS) Object.assign(g, { liked: r.percent_positive, votes: r.review_count });
+    const genres = (i.tagids || []).map((t) => GENRES[t]).filter(Boolean).slice(0, 4);
+    if (genres.length) g.genres = genres;
+    const needs = parents.get(i.related_items?.parent_appid)?.name;
+    if (g.kind === 'Add-on' && needs) g.needs = decode(needs);
+  }
+}
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 const MAX_PICTURE = 600_000;
@@ -153,12 +246,16 @@ async function main() {
       console.log(`${STORES[store].name}: not read (${e.message}); ${stores[store].games.length} kept from before`);
     }
   }));
+  onlyOnce(stores);
   const total = Object.values(stores).reduce((n, s) => n + s.games.length, 0);
   if (!total) throw new Error('No free games from any store: not publishing an empty list');
-  const list = { updated: new Date().toISOString(), stores: Object.fromEntries(LISTED.map((s) => [s, stores[s]])) };
+  const games = Object.values(stores).flatMap((s) => s.games);
+  // Nice to have: without Steam's answer the cards only say less.
+  await steamFacts(games, Object.values(old?.stores || {}).flatMap((s) => s.games)).catch((e) => console.log(`no reviews or genres: ${e.message}`));
+  const list = { updated: new Date().toISOString(), ended: endedGames(old, stores), stores: Object.fromEntries(LISTED.map((s) => [s, stores[s]])) };
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-  await pictures(Object.values(stores).flatMap((s) => s.games), path.join(root, '.free-games-img'));
+  await pictures(games, path.join(root, '.free-games-img'));
   fs.writeFileSync(path.join(root, '.free-games.json'), JSON.stringify(list));
-  console.log(`${total} games: ${LISTED.map((s) => `${s} ${stores[s].games.length}`).join(', ')}`);
+  console.log(`${total} games: ${LISTED.map((s) => `${s} ${stores[s].games.length}`).join(', ')}; ${games.filter((g) => g.genres).length} with Steam's genres, ${list.ended.length} ended`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main();

@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { entries, epicSales, leftOver } = await import('../tools/free-games.mjs');
+  const { endedGames, entries, epicSales, leftOver, onlyOnce, sameOnSteam } = await import('../tools/free-games.mjs');
   const now = Date.parse('2027-01-02T12:00:00Z');
   const item = (key, more) => ({ key, store: 'epic', title: key, url: `https://store.epicgames.com/en-US/p/${key}`, status: 'available', endDate: '2027-01-07T16:00:00.000Z', ...more });
   const list = entries([
@@ -48,6 +48,30 @@ const assert = require('node:assert/strict');
   assert.deepEqual(leftOver(old, now).map((g) => g.key), ['b', 'c'], 'a store that cannot be read keeps what has not ended');
   assert.deepEqual(leftOver({ ...old, at: '2026-12-20T12:00:00Z' }, now).map((g) => g.key), ['b'], 'without an end date, not for long');
   assert.deepEqual(leftOver(undefined, now), []);
+
+  // An add-on is called one, and a Korean text is left out.
+  assert.equal(entries([item('dlc', { type: 'dlc' })], [], now)[0].kind, 'Add-on');
+  assert.ok(!('about' in entries([item('ko', { description: '늘 그랬듯이' })], [], now)[0]));
+
+  // What ended stays for a week, once, and not when the game is free again.
+  const url = 'https://a.itch.io/x';
+  const before = {
+    stores: { itch: { games: [{ title: 'Gone', url, until: '2027-01-02T11:00:00Z' }, { title: 'Still On', url, until: '2027-01-03T11:00:00Z' }, { title: 'Back Again', url, until: '2027-01-02T10:00:00Z' }] } },
+    ended: [{ title: 'gone', url, store: 'itch', until: '2027-01-01T10:00:00Z' }, { title: 'Long Gone', url, store: 'gog', until: '2026-12-20T10:00:00Z' }, { title: 'Earlier', url, store: 'gog', until: '2026-12-30T10:00:00Z' }],
+  };
+  assert.deepEqual(endedGames(before, { epic: { games: [{ title: 'Back again' }] } }, now).map((g) => [g.title, g.store]), [['Gone', 'itch'], ['Earlier', 'gog']]);
+
+  // GamerPower's copy of a store's own game goes, its price stays; a phone game is another game.
+  const both2 = { itch: { games: [{ title: 'Twice', worth: null }] }, other: { games: [{ title: 'TWICE', worth: 4.99, where: 'itch.io' }, { title: 'Twice', worth: 1, where: 'Android, iOS' }, { title: 'Once', where: 'Ubisoft' }] } };
+  onlyOnce(both2);
+  assert.deepEqual([both2.itch.games[0].worth, both2.other.games.map((g) => g.title)], [4.99, ['Twice', 'Once']]);
+
+  // Reviews only for the same game: two with one title are no answer, and itch.io's author must fit.
+  const on = (name, ...developers) => ({ id: 1, name, developers });
+  assert.ok(sameOnSteam({ title: 'Big Game', url: 'https://www.gog.com/x' }, [on('BIG GAME®', 'A'), on('Big Game 2', 'A')]));
+  assert.equal(sameOnSteam({ title: 'Big Game', url: 'https://www.gog.com/x' }, [on('Big Game', 'A'), on('Big Game', 'B')]), null);
+  assert.equal(sameOnSteam({ title: 'Big Game', url: 'https://someone.itch.io/big-game' }, [on('Big Game', 'Other Studio')]), null);
+  assert.ok(sameOnSteam({ title: 'Big Game', url: 'https://otherstudio.itch.io/big-game' }, [on('Big Game', 'Other Studio')]));
   console.log('free-games: PASS');
 })().catch((e) => {
   console.error(e);
