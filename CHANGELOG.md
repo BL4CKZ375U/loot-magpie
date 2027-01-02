@@ -10,6 +10,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Fixed
 - Popup: during a check, the notices at the top keep the keyboard's place, as the list already did. After **I've logged in, continue**, the button keeps saying that it's queued or checking until that check is over. ([#175](https://github.com/BL4CKZ375U/loot-magpie/issues/175))
 
+### Added
+- Store listing: the long description and the screenshots in Ukrainian, Traditional Chinese, Vietnamese and Czech. ([#177](https://github.com/BL4CKZ375U/loot-magpie/issues/177))
+
 ## [2.9.0-rc.1] — 2027-01-02
 
 ### Added

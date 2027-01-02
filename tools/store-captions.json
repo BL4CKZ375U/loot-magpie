@@ -106,5 +106,41 @@
       ["الخصوصية في صميم التصميم", "بلا حساب، بلا خوادم، بلا تتبّع. تسجيلات دخولك ومكتبتك لا تغادر متصفحك أبدًا."]
     ],
     "games": ["استكشف مدينة غارقة على ضوء فانوس.", "معارك بنظام الأدوار على قمر محطّم.", "سباقات أركيد في مدينة لا تنام.", "زراعة هادئة وألغاز.", "لغز قرية صيادين يُروى عبر سبع موجات مدّ.", "لعبة ألغاز صغيرة عن إبقاء الأنوار مضاءة.", "أشجار وصخور ونباتات لمحرك Unreal Engine."]
+  },
+  "uk": {
+    "scenes": [
+      ["Усі безкоштовні ігри в одному списку", "Роздачі в магазинах, якими ви користуєтеся: розширення знаходить їх і забирає ігри, використовуючи вхід, уже виконаний у браузері."],
+      ["Забирає ігри, поки ви працюєте", "Перевіряє за розкладом, забирає ігри по одній із розумними паузами та звертається до вас, лише якщо магазину потрібен вхід або перевірка безпеки."],
+      ["Кожна отримана гра в історії", "Історія з пошуком: що й коли отримано. Її можна будь-коли експортувати в CSV."],
+      ["Приватність в основі", "Без реєстрації, без серверів, без стеження. Ваші входи та бібліотека ніколи не залишають браузер."]
+    ],
+    "games": ["Досліджуйте затонуле місто при світлі ліхтаря.", "Покрокові сутички на розколотому місяці.", "Аркадні перегони містом, що ніколи не спить.", "Затишна ферма та головоломки.", "Таємниця рибальського села, розказана за сім припливів.", "Невелика головоломка про те, як не дати світлу згаснути.", "Дерева, каміння та рослинність для Unreal Engine."]
+  },
+  "zh_TW": {
+    "scenes": [
+      ["所有免費遊戲，一張清單", "在你使用的商店中尋找免費贈送的遊戲，並透過瀏覽器中現有的登入狀態領取。"],
+      ["你忙你的，它來領取", "依排程檢查，一次領取一款遊戲，間隔合理；只有商店要求登入或安全驗證時才會提醒你。"],
+      ["每次領取，都有紀錄", "可搜尋的紀錄，清楚顯示何時領取了什麼。隨時可匯出為 CSV。"],
+      ["以隱私為本的設計", "不需註冊帳號，沒有伺服器，沒有追蹤。你的登入資訊和遊戲庫絕不會離開瀏覽器。"]
+    ],
+    "games": ["提著燈籠，探索一座沉沒的城市。", "在破碎的月球上展開回合制戰鬥。", "在不夜城中奔馳的街機賽車。", "悠閒的農場與解謎。", "歷經七次潮汐訴說的漁村謎案。", "一款讓燈火長明的小巧解謎遊戲。", "適用於 Unreal Engine 的樹木、岩石和植被。"]
+  },
+  "vi": {
+    "scenes": [
+      ["Mọi game miễn phí trong một danh sách", "Game được tặng ở những cửa hàng bạn dùng: tiện ích tìm giúp bạn và nhận bằng các phiên đăng nhập có sẵn trong trình duyệt."],
+      ["Nhận game trong lúc bạn làm việc", "Kiểm tra theo lịch, nhận từng game một với khoảng nghỉ hợp lý, và chỉ gọi bạn khi cửa hàng cần đăng nhập hoặc kiểm tra bảo mật."],
+      ["Mọi lần nhận đều được lưu lại", "Lịch sử có thể tìm kiếm: đã nhận gì và khi nào. Xuất ra CSV bất cứ lúc nào."],
+      ["Riêng tư ngay từ thiết kế", "Không cần đăng ký tài khoản, không máy chủ, không theo dõi. Thông tin đăng nhập và thư viện của bạn không bao giờ rời khỏi trình duyệt."]
+    ],
+    "games": ["Khám phá một thành phố chìm dưới ánh đèn lồng.", "Những trận đánh theo lượt trên mặt trăng vỡ vụn.", "Đua xe arcade qua thành phố không bao giờ ngủ.", "Nông trại ấm cúng và những câu đố.", "Bí ẩn ở một làng chài, kể qua bảy con nước.", "Một game giải đố nhỏ về việc giữ cho ánh đèn không tắt.", "Cây cối, đá và thảm thực vật cho Unreal Engine."]
+  },
+  "cs": {
+    "scenes": [
+      ["Všechny hry zdarma v jednom seznamu", "Hry rozdávané v obchodech, které používáte: rozšíření je najde a získá pomocí přihlášení, která už v prohlížeči máte."],
+      ["Získává hry, zatímco pracujete", "Kontroluje podle plánu, získává hry po jedné s rozumnými pauzami a obrátí se na vás, jen když obchod chce přihlášení nebo bezpečnostní kontrolu."],
+      ["Každá získaná hra v historii", "Historie s vyhledáváním: co a kdy bylo získáno. Kdykoli ji můžete exportovat do CSV."],
+      ["Soukromí od základu", "Bez registrace, bez serverů, bez sledování. Vaše přihlášení a knihovna nikdy neopustí prohlížeč."]
+    ],
+    "games": ["Prozkoumejte potopené město ve světle lucerny.", "Tahové šarvátky na roztříštěném měsíci.", "Arkádové závody městem, které nikdy nespí.", "Útulná farma a hádanky.", "Záhada z rybářské vesnice vyprávěná během sedmi přílivů.", "Malá logická hra o tom, jak nenechat světla zhasnout.", "Stromy, kameny a vegetace pro Unreal Engine."]
   }
 }
