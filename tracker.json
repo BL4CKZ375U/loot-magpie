@@ -2028,6 +2028,14 @@
     "area: website"
    ],
    "body": "From three pieces of research on 2 January: Apple's Human Interface Guidelines, usability research (NN/g, Baymard, WCAG 2.2, web.dev), and an audit of every live page at four widths.\n\n- Free games: games on the first screen of a phone, filters folded there, the store on every card, clear buttons for filters, keyboard focus kept, no jumping while loading, smaller pictures.\n- Home: what it does and what it can't do at the top, today's games as proof, one main button that fits the visitor's device, questions shortened.\n- Everywhere: a light theme that follows the system, 44 px targets, readable line lengths, visible field borders, pause buttons on moving pictures, a grouped footer, tables that don't break words on phones.\n- No trackers, outside requests, invented numbers or false urgency."
+  },
+  {
+   "id": "popup-the-design-and-accessibility-rules-of-the-new-website",
+   "title": "Popup: the design and accessibility rules of the new website",
+   "labels": [
+    "enhancement"
+   ],
+   "body": "The website was redesigned from Apple's Human Interface Guidelines, usability research and WCAG 2.2 (#171). The popup should follow the same rules: readable contrast in light and dark, clear borders on fields and buttons, big enough targets, one main action, visible keyboard focus, sizes and spaces from one scale, calm motion, and texts that fit in every language.\n\nNothing in the claiming code changes."
   }
  ]
 }
