@@ -32,6 +32,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node tools/free-games.mjs
+        env:
+          EGDATA_API_KEY: ${{ secrets.EGDATA_API_KEY }} # optional; see tools/free-games.mjs
       - run: npm run site
       - uses: actions/upload-pages-artifact@v5
         with:

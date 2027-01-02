@@ -223,6 +223,32 @@ async function pictures(games, dir) {
   }));
 }
 
+/**
+ * egdata.app tracks Epic's store and answers servers, with a free key. Not used for the page yet:
+ * this prints what it says about Epic's free games, to compare with the list. Public data only.
+ */
+async function compareEgdata(listed) {
+  const key = process.env.EGDATA_API_KEY?.trim();
+  if (!key) return;
+  const ask = async (what) => {
+    const r = await fetch(`https://api.egdata.app/v1/${what}`, { headers: { 'X-API-Key': key }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
+    const answer = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(`${what.split('?')[0]}: ${r.status} ${String(answer?.code || answer?.title || '').slice(0, 80)}`);
+    return Object.values(answer?.data || {});
+  };
+  const say = (o) => JSON.stringify(o, (k, v) => (['longDescription', 'description', 'items', 'tags', 'seller', 'keyImages', 'customAttributes'].includes(k) ? undefined : v)).slice(0, 1500);
+  for (const what of ['free-games?country=US', 'search?country=US&onSale=true&priceMax=0&fields=full&limit=50']) {
+    try {
+      const offers = await ask(what);
+      console.log(`egdata ${what}: ${offers.length}`);
+      for (const o of offers) console.log(`  ${listed.some((g) => plain(g.title) === plain(o.title || '')) ? 'listed' : 'NOT LISTED'}: ${o.title} (${o.offerType})`);
+      for (const o of offers.slice(0, 3)) console.log(`  e.g. ${say(o)}`);
+    } catch (e) {
+      console.log(`egdata: ${e.message}`);
+    }
+  }
+}
+
 async function main() {
   const { discover } = await import('../src/stores.js');
   const old = await fetch(PUBLISHED, { signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -247,6 +273,7 @@ async function main() {
     }
   }));
   onlyOnce(stores);
+  await compareEgdata(stores.epic.games);
   const total = Object.values(stores).reduce((n, s) => n + s.games.length, 0);
   if (!total) throw new Error('No free games from any store: not publishing an empty list');
   const games = Object.values(stores).flatMap((s) => s.games);
