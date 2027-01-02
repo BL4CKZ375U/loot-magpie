@@ -1923,6 +1923,16 @@
     "needs real claim"
    ],
    "body": "When redeeming a Prime code on GOG, any new game in the library counts as success, so a game added in another tab at that moment can hide a refused code. Only GOG's own success message should count. Changing that file means a release needs a real code redeemed first, so it waits for the next Prime code for GOG."
+  },
+  {
+   "id": "steam-an-answer-without-a-list-counts-as-nothing-free",
+   "title": "Steam: an answer without a list counts as \"nothing free\"",
+   "labels": [
+    "bug",
+    "store: steam",
+    "needs real claim"
+   ],
+   "body": "As for Epic: an answer without the result list should be an error, with the last list kept. Changing Steam's file means a release needs a real Steam claim first, and nothing there can be claimed for proof right now."
   }
  ]
 }
