@@ -31,22 +31,75 @@ const settings = {
 
 const plain = (title) => String(title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
+const ADDONS = ['DLC', 'ADD_ON'];
+const SALES = ['BASE_GAME', 'BUNDLE', ...ADDONS];
 /**
  * Epic's own 100%-off sales. Its store search, where the extension finds them, asks a server for a
- * browser check. So Epic's answer is read in a real browser now and then and kept in
- * site/epic-sales.json, with exact end times. GamerPower's feed adds sales that started later. It
- * only tells the last day, so those leave the list when that day begins: better gone a few hours
- * early than listed after the end. What it had listed before Epic was read, and Epic hadn't, is over.
+ * browser check; egdata.app tracks Epic's store and answers servers, with exact end times. Only what
+ * has a page, a normal price and a 100% discount that runs now counts: it also knows test entries.
+ * @param {any[]} offers egdata's answer. @param {any[]} items What Epic's weekly list has.
+ */
+export function egdataSales(offers, items, now = Date.now()) {
+  const sales = [];
+  const phones = [];
+  for (const o of offers) {
+    const title = decode(o?.title || '');
+    const worth = worthOf((o?.price?.originalPrice || 0) / 100);
+    const rule = o?.price?.appliedRules?.find((r) => r.discountSetting?.discountPercentage === 0 && Date.parse(r.startDate) <= now && Date.parse(r.endDate) > now);
+    const pages = (o?.offerMappings || []).filter((m) => /^[\w-]+$/.test(m?.pageSlug || ''));
+    const addon = ADDONS.includes(o?.offerType);
+    // The "productHome" page of an add-on is its game's.
+    const slug = (pages.find((m) => (m.pageType === 'productHome') !== addon) || pages[0])?.pageSlug;
+    if (/\btest ?(base ?game|offer|dlc|add-?on)\b/i.test(title)) continue;
+    if (!title || !worth || !rule || !slug || o.price.discountPrice !== 0 || !SALES.includes(o.offerType)) continue;
+    const same = items.find((i) => plain(i.title) === plain(title));
+    if (same) {
+      same.worth ||= worth;
+      continue;
+    }
+    const picture = ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail', 'OfferImageTall'].map((t) => o.keyImages?.find((k) => k.type === t)?.url).find(Boolean);
+    const sale = {
+      key: `epic:${slug}`, store: 'epic', title, url: `https://store.epicgames.com/en-US/p/${slug}`, status: 'available',
+      endDate: new Date(rule.endDate).toISOString(), worth, kind: addon ? 'addon' : 'sale', description: o.description,
+      ...(picture ? { image: `${picture}?w=360&h=203&resize=1&quality=medium` } : {}),
+    };
+    (/-(android|ios)-\w+$/.test(slug) ? phones : sales).push(sale);
+  }
+  return { sales, phones };
+}
+
+/** GamerPower has Epic's games for phones, but only their last day. */
+export function exactPhones(games, phones) {
+  for (const g of games.filter(isPhone)) {
+    const same = phones.find((p) => plain(p.title) === plain(g.title));
+    if (same) g.until = same.endDate;
+  }
+}
+
+async function egdata() {
+  const key = process.env.EGDATA_API_KEY?.trim();
+  if (!key) return null;
+  try {
+    const r = await fetch('https://api.egdata.app/v1/search?country=US&onSale=true&priceMax=0&fields=full&limit=100', { headers: { 'X-API-Key': key }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
+    const answer = await r.json();
+    if (!r.ok || !Array.isArray(answer?.data)) throw new Error(`${r.status} ${String(answer?.code || '').slice(0, 60)}`);
+    for (const o of answer.data) console.log(`egdata: ${o.title} | ${o.offerType} | ${o.price?.originalPrice} | ${o.offerMappings?.map((m) => `${m.pageType} ${m.pageSlug}`)} | ${o.price?.appliedRules?.map((x) => `${x.discountSetting?.discountPercentage}% ${x.startDate} ${x.endDate}`)} | ${o.tags?.map((t) => t.name).filter(Boolean)}`);
+    return answer.data;
+  } catch (e) {
+    console.log(`egdata: not read (${e.message})`);
+    return null;
+  }
+}
+
+/**
+ * Epic's sales when egdata can't be read: what the list had stays until its time is up, and
+ * GamerPower's feed adds what started later. It only tells the last day, so those leave the list
+ * when that day begins: better gone a few hours early than listed after the end.
  * @param {any[]} feed GamerPower's answer. @param {any[]} items What Epic's weekly list has.
- * @param {{ at: string, games: any[] }} [seen] site/epic-sales.json
+ * @param {{ at: string, games: any[] }} [seen] What the published list said about Epic.
  */
 export function epicSales(feed, items, seen = { at: '1970-01-01T00:00:00Z', games: [] }) {
-  const sales = seen.games
-    .filter((g) => !items.some((i) => plain(i.title) === plain(g.title)))
-    .map((g) => ({
-      key: `epic:${g.slug}`, store: 'epic', title: g.title, url: `https://store.epicgames.com/en-US/p/${g.slug}`, status: 'available',
-      endDate: g.until, worth: g.worth, kind: 'sale', image: `${g.image}?w=360&h=203&resize=1&quality=medium`, description: g.about,
-    }));
+  const sales = [];
   for (const g of feed) {
     if (!/epic games store/i.test(g?.platforms || '') || /android|\bios\b/i.test(g.platforms) || !/^game$/i.test(g.type || '')) continue;
     if (g.status && !/active/i.test(g.status)) continue;
@@ -223,36 +276,12 @@ async function pictures(games, dir) {
   }));
 }
 
-/**
- * egdata.app tracks Epic's store and answers servers, with a free key. Not used for the page yet:
- * this prints what it says about Epic's free games, to compare with the list. Public data only.
- */
-async function compareEgdata(listed) {
-  const key = process.env.EGDATA_API_KEY?.trim();
-  if (!key) return;
-  const ask = async (what) => {
-    const r = await fetch(`https://api.egdata.app/v1/${what}`, { headers: { 'X-API-Key': key }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
-    const answer = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(`${what.split('?')[0]}: ${r.status} ${String(answer?.code || answer?.title || '').slice(0, 80)}`);
-    return Object.values(answer?.data || {});
-  };
-  const say = (o) => JSON.stringify(o, (k, v) => (['longDescription', 'description', 'items', 'tags', 'seller', 'keyImages', 'customAttributes'].includes(k) ? undefined : v)).slice(0, 1500);
-  for (const what of ['free-games?country=US', 'search?country=US&onSale=true&priceMax=0&fields=full&limit=50']) {
-    try {
-      const offers = await ask(what);
-      console.log(`egdata ${what}: ${offers.length}`);
-      for (const o of offers) console.log(`  ${listed.some((g) => plain(g.title) === plain(o.title || '')) ? 'listed' : 'NOT LISTED'}: ${o.title} (${o.offerType})`);
-      for (const o of offers.slice(0, 3)) console.log(`  e.g. ${say(o)}`);
-    } catch (e) {
-      console.log(`egdata: ${e.message}`);
-    }
-  }
-}
-
 async function main() {
   const { discover } = await import('../src/stores.js');
   const old = await fetch(PUBLISHED, { signal: AbortSignal.timeout(20_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const feed = fetch('https://www.gamerpower.com/api/giveaways?sort-by=date', { signal: AbortSignal.timeout(20_000) }).then((r) => r.json()).then((l) => (Array.isArray(l) ? l : [])).catch(() => null);
+  const offers = egdata();
+  let phones = [];
   const stores = {};
   await Promise.all(LISTED.map(async (store) => {
     const before = old?.stores?.[store];
@@ -261,10 +290,15 @@ async function main() {
       if (!items.length && (errors.length || scan)) throw new Error(errors[0] || 'needs a browser');
       let kept = [];
       if (store === 'epic') {
-        const list = await feed;
-        const seen = JSON.parse(fs.readFileSync(new URL('../site/epic-sales.json', import.meta.url), 'utf8'));
-        items.push(...epicSales(list || [], items, seen));
-        if (!list) kept = leftOver(before).filter((g) => g.via);
+        const known = await offers;
+        if (known) {
+          const found = egdataSales(known, items);
+          phones = found.phones;
+          items.push(...found.sales);
+        } else {
+          kept = leftOver(before).filter((g) => !items.some((i) => plain(i.title) === plain(g.title)) && ['100% off', 'Add-on'].includes(g.kind));
+          items.push(...epicSales(await feed || [], items, before));
+        }
       }
       stores[store] = { at: new Date().toISOString(), games: [...entries(items, before?.games), ...kept] };
     } catch (e) {
@@ -273,7 +307,7 @@ async function main() {
     }
   }));
   onlyOnce(stores);
-  await compareEgdata(stores.epic.games);
+  if (stores.other) exactPhones(stores.other.games, phones);
   const total = Object.values(stores).reduce((n, s) => n + s.games.length, 0);
   if (!total) throw new Error('No free games from any store: not publishing an empty list');
   const games = Object.values(stores).flatMap((s) => s.games);

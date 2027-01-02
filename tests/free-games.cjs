@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { endedGames, entries, epicSales, leftOver, onlyOnce, sameOnSteam } = await import('../tools/free-games.mjs');
+  const { egdataSales, endedGames, entries, epicSales, exactPhones, leftOver, onlyOnce, sameOnSteam } = await import('../tools/free-games.mjs');
   const now = Date.parse('2027-01-02T12:00:00Z');
   const item = (key, more) => ({ key, store: 'epic', title: key, url: `https://store.epicgames.com/en-US/p/${key}`, status: 'available', endDate: '2027-01-07T16:00:00.000Z', ...more });
   const list = entries([
@@ -32,12 +32,35 @@ const assert = require('node:assert/strict');
   ], weekly);
   assert.deepEqual(sales.map((g) => [g.title, g.worth || null, g.endDate]), [['Small Sale', 4.99, '2027-01-09T00:00:00.000Z'], ['No End', null, null]]);
   assert.equal(weekly[0].worth, 29.99, 'the weekly game is not listed twice, and gets its price');
-  // Epic's own answer comes first: exact times, and a game it no longer listed is over.
-  const seen = { at: '2027-01-02T10:00:00Z', games: [{ title: 'Small Sale', slug: 'small-sale-1', worth: 4.99, until: '2027-01-09T01:28:00.000Z', image: 'https://cdn1.epicgames.com/a.jpg', about: 'x' }] };
-  const both = epicSales([gp(2, 'SMALL sale (Epic Games) Giveaway'), gp(8, 'Over Already (Epic Games) Giveaway'), gp(9, 'Brand New (Epic Games) Giveaway', { published_date: '2027-01-02 11:00:00' })], [], seen);
-  assert.deepEqual(both.map((g) => [g.title, g.endDate]), [['Small Sale', '2027-01-09T01:28:00.000Z'], ['Brand New', '2027-01-09T00:00:00.000Z']]);
-  assert.equal(both[0].url, 'https://store.epicgames.com/en-US/p/small-sale-1');
-  assert.deepEqual(entries([{ ...both[1], endDate: '2027-01-02T00:00:00.000Z' }], [], now), [], 'on its last day a sale without a time is gone');
+  // While egdata can't be read, GamerPower only adds what started after the list was made.
+  const seen = { at: '2027-01-02T10:00:00Z', games: [{ title: 'Small Sale' }] };
+  const both = epicSales([gp(2, 'SMALL sale (Epic Games) Giveaway', { published_date: '2027-01-02 11:00:00' }), gp(8, 'Over Already (Epic Games) Giveaway'), gp(9, 'Brand New (Epic Games) Giveaway', { published_date: '2027-01-02 11:00:00' })], [], seen);
+  assert.deepEqual(both.map((g) => [g.title, g.endDate]), [['Brand New', '2027-01-09T00:00:00.000Z']]);
+  assert.deepEqual(entries([{ ...both[0], endDate: '2027-01-02T00:00:00.000Z' }], [], now), [], 'on its last day a sale without a time is gone');
+
+  // egdata: exact times; only what has a page, a price and a running 100% discount.
+  const eg = (title, slug, more, rule) => ({
+    title, offerType: 'BASE_GAME', offerMappings: [{ pageType: 'productHome', pageSlug: slug }], keyImages: [{ type: 'Thumbnail', url: 'https://cdn1.epicgames.com/a.jpg' }],
+    price: { originalPrice: 499, discountPrice: 0, appliedRules: [{ discountSetting: { discountPercentage: 0 }, startDate: '2026-12-10T01:28:00.000Z', endDate: '2027-01-09T01:28:00.000Z', ...rule }] }, ...more,
+  });
+  const twice = [item('big-heist', { title: 'BIG HEIST 3', kind: 'weekly' })];
+  const got = egdataSales([
+    eg('Small Sale', 'small-sale-1'),
+    eg('Big Heist 3', 'big-heist'),
+    eg('Over', 'over', {}, { endDate: '2027-01-02T11:59:00.000Z' }),
+    eg('Half Price', 'half', {}, { discountSetting: { discountPercentage: 50 } }),
+    eg('No Page', '', { offerMappings: [] }),
+    eg('Never Cost Anything', 'free', { price: { originalPrice: 0, discountPrice: 0 } }),
+    eg('Chuck Test BaseGame', 'chuck-test'),
+    eg('Coins', 'coins', { offerType: 'IN_GAME_PURCHASE' }),
+    eg('Extra', 'extra', { offerType: 'DLC', offerMappings: [{ pageType: 'productHome', pageSlug: 'its-game' }, { pageType: 'offer', pageSlug: 'extra' }] }),
+    eg('Pocket', 'pocket-android-ddf622'),
+  ], twice, now);
+  assert.deepEqual(got.sales.map((g) => [g.title, g.key, g.kind, g.worth, g.endDate]), [['Small Sale', 'epic:small-sale-1', 'sale', 4.99, '2027-01-09T01:28:00.000Z'], ['Extra', 'epic:extra', 'addon', 4.99, '2027-01-09T01:28:00.000Z']]);
+  assert.equal(twice[0].worth, 4.99);
+  const phone = [{ title: 'Pocket', where: 'Android, iOS', until: '2027-01-09T23:59:00.000Z' }];
+  exactPhones(phone, got.phones);
+  assert.equal(phone[0].until, '2027-01-09T01:28:00.000Z');
 
   const shown = entries([...weekly, ...sales], [], now);
   assert.deepEqual(shown.map((g) => g.kind), ['Free this week', '100% off', '100% off']);

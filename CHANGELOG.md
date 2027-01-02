@@ -14,7 +14,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Website: the list is made eight times a day. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
 
 ### Fixed
-- Website: a free Epic game stayed on the list after its sale was over. Epic's own end times are used now, and a game leaves the page the moment its time is up. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
+- Website: a free Epic game stayed on the list after its sale was over. Its sales now come from egdata.app with exact end times, and a game leaves the page the moment its time is up. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167), [#169](https://github.com/BL4CKZ375U/loot-magpie/issues/169))
 
 ## [2.8.0-rc.4] — 2027-01-02
 
