@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,16 +21,16 @@
   <link rel="stylesheet" href="{{base}}style.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to the content</a>
+  <a class="skip" href="#main">{{skip}}</a>
   <header class="nav">
     <a class="brand" href="{{base}}./"><img src="{{base}}img/icon-128.png" alt="" width="34" height="34">Loot Magpie</a>
     <nav aria-label="Main">
-      <a href="{{base}}free-games/">Free now</a>
-      <a href="{{base}}guide/">Guide</a>
-      <a href="{{base}}./#stores">Stores</a>
-      <a href="{{base}}./#install">Install</a>
-      <a href="{{base}}./#support">Support</a>
-      <a href="{{base}}is-it-safe/">Is it safe?</a>
+      <a href="{{base}}{{freePage}}">{{navFree}}</a>
+      <a href="{{base}}guide/">{{navGuide}}</a>
+      <a href="{{base}}./#stores">{{navStores}}</a>
+      <a href="{{base}}./#install">{{navInstall}}</a>
+      <a href="{{base}}./#support">{{navSupport}}</a>
+      <a href="{{base}}is-it-safe/">{{navSafe}}</a>
       <a class="wide" href="{{repo}}">GitHub</a>
     </nav>
   </header>
@@ -38,8 +38,7 @@
 {{body}}
   </main>
   <footer class="foot">
-    <p>Loot Magpie {{version}} · <a href="{{base}}free-games/">Free right now</a> · <a href="{{base}}epic-free-games/">Epic's free games</a> · <a href="{{base}}prime-gaming-games/">Prime Gaming's games</a> · <a href="{{base}}is-it-safe/">Is it safe?</a> · <a href="{{base}}free-game-claimer-alternative/">Compared</a> · <a href="{{base}}privacy/">Privacy policy</a> · <a href="{{base}}changelog/">Changelog</a> · <a href="{{repo}}">Source code</a> · <a href="{{repo}}/blob/main/LICENSE">MIT licence</a></p>
-    <p class="muted">Loot Magpie is not affiliated with any of the stores named here or their owners. This site uses no cookies, analytics or trackers.</p>
+    {{footer}}
   </footer>
 </body>
 </html>

@@ -3,6 +3,11 @@
 // script the page is the plain list.
 const MARKS = 'games-i-have';
 const form = document.querySelector('.tools');
+const texts = form ? JSON.parse(form.dataset.texts) : {};
+const put = (text, value) => text.replace('$1', value);
+// Dates in the page's language, with the digits the rest of the page uses.
+const lang = document.documentElement.lang;
+const locale = lang === 'en' ? 'en-GB' : `${lang}-u-nu-latn`;
 const cards = [...document.querySelectorAll('.game')].map((el) => ({
   el,
   home: el.parentElement,
@@ -26,9 +31,9 @@ const save = () => {
   } catch { /* see above */ }
 };
 
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'} left`;
-const left = (ms) => (ms < 3_600_000 ? plural(Math.max(1, Math.round(ms / 60_000)), 'minute') : ms < 172_800_000 ? plural(Math.floor(ms / 3_600_000), 'hour') : plural(Math.floor(ms / 86_400_000), 'day'));
-const clock = (ms) => new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const wait = new Intl.RelativeTimeFormat(locale);
+const left = (ms) => (ms < 3_600_000 ? wait.format(Math.max(1, Math.round(ms / 60_000)), 'minute') : ms < 172_800_000 ? wait.format(Math.floor(ms / 3_600_000), 'hour') : wait.format(Math.floor(ms / 86_400_000), 'day'));
+const clock = (ms) => new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const dollars = (n) => `$${n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const ORDER = {
@@ -41,9 +46,10 @@ const ORDER = {
 const show = () => {
   const [find, sort, store, genre] = ['find', 'sort', 'store', 'genre'].map((n) => form.elements[n].value.trim());
   const hide = form.elements.hide.checked;
+  const noAi = form.elements.noai.checked;
   const now = Date.now();
   const words = find.toLowerCase().split(/\s+/).filter(Boolean);
-  const fits = (c) => c.end > now && !(hide && mine.has(c.key)) && (!store || c.store === store) && (!genre || c.genres.split('|').includes(genre)) && words.every((w) => c.title.includes(w));
+  const fits = (c) => c.end > now && !(hide && mine.has(c.key)) && !(noAi && 'ai' in c) && (!store || c.store === store) && (!genre || c.genres.split('|').includes(genre)) && words.every((w) => c.title.includes(w));
   const shown = cards.filter(fits);
   for (const c of cards) c.el.hidden = !shown.includes(c);
 
@@ -61,10 +67,9 @@ const show = () => {
     link.querySelector('small').textContent = n;
     link.hidden = !n;
   }
-  const games = `${shown.length} free ${shown.length === 1 ? 'game' : 'games'}`;
   const priced = shown.filter((c) => Number(c.worth) && !('soon' in c));
   const sum = priced.reduce((n, c) => n + Number(c.worth), 0);
-  document.querySelector('.count').textContent = !shown.length ? 'No free game fits that.' : `${games}${sum ? `, normally ${dollars(sum)}${shown.length > 1 ? ' together' : ''}${priced.length < shown.length ? ` (the price is known for ${priced.length})` : ''}` : ''}.`;
+  document.querySelector('.count').textContent = !shown.length ? texts.none : [put(texts.count, shown.length), sum && put(texts.sum, dollars(sum))].filter(Boolean).join(' ');
 };
 
 const tellTimes = () => {
@@ -77,9 +82,9 @@ const tellTimes = () => {
     if (!note) {
       note = document.createElement('span');
       note.className = 'left';
-      time.after(' · ', note);
+      time.parentElement.append(' · ', note); // after the whole phrase: in some languages "until" comes last
     }
-    note.textContent = 'day' in time.dataset && ms < 172_800_000 ? 'ends very soon' : left(ms);
+    note.textContent = 'day' in time.dataset && ms < 172_800_000 ? texts.verySoon : left(ms);
     note.classList.toggle('soon', ms < 86_400_000);
   }
 };
@@ -92,7 +97,7 @@ if (form) {
     const draw = () => {
       el.classList.toggle('mine', mine.has(key));
       button.setAttribute('aria-pressed', String(mine.has(key)));
-      button.textContent = mine.has(key) ? '✓ I have it' : 'I have it';
+      button.textContent = `${mine.has(key) ? '✓ ' : ''}${texts.have}`;
     };
     button.addEventListener('click', () => {
       if (!mine.delete(key)) mine.add(key);
@@ -106,7 +111,7 @@ if (form) {
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', show);
   form.hidden = false;
-  document.querySelector('#zone').textContent = 'Times are in your time zone.';
+  document.querySelector('#zone').textContent = texts.local;
   const made = document.querySelector('#made');
   made.textContent = clock(Date.parse(made.dateTime));
   tellTimes();

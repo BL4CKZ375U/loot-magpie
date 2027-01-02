@@ -10,6 +10,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Changed
 - Website: [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/) shows each game with its picture, normal price and end date, lists Epic's 100%-off games too, and has a button on the home page. ([#166](https://github.com/BL4CKZ375U/loot-magpie/issues/166))
 - Website: the free-games page has search, sorting and filters, Steam's review scores and genres, free add-ons, Epic's phone games and what ended recently. Times are in your own time zone with the time left, and you can mark games you have. ([#168](https://github.com/BL4CKZ375U/loot-magpie/issues/168))
+- Website: the free-games page is in 13 languages, and games whose developers say they use generative AI are marked and can be hidden. ([#170](https://github.com/BL4CKZ375U/loot-magpie/issues/170))
 - Website: links to other websites open in a new tab. ([#168](https://github.com/BL4CKZ375U/loot-magpie/issues/168))
 - Website: the list is made eight times a day. ([#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167))
 

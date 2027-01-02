@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { egdataSales, endedGames, entries, epicSales, exactPhones, leftOver, onlyOnce, sameOnSteam } = await import('../tools/free-games.mjs');
+  const { egdataSales, endedGames, entries, epicSales, exactPhones, itchPage, leftOver, onlyOnce, sameOnSteam } = await import('../tools/free-games.mjs');
   const now = Date.parse('2027-01-02T12:00:00Z');
   const item = (key, more) => ({ key, store: 'epic', title: key, url: `https://store.epicgames.com/en-US/p/${key}`, status: 'available', endDate: '2027-01-07T16:00:00.000Z', ...more });
   const list = entries([
@@ -75,6 +75,22 @@ const assert = require('node:assert/strict');
   // An add-on is called one, and a Korean text is left out.
   assert.equal(entries([item('dlc', { type: 'dlc' })], [], now)[0].kind, 'Add-on');
   assert.ok(!('about' in entries([item('ko', { description: '늘 그랬듯이' })], [], now)[0]));
+
+  // What an itch.io page says about genres and AI.
+  const info = (ai) => `<tr><td>Genre</td><td><a href="/x">Role Playing</a>, <a href="/y">Adventure</a></td></tr>${ai ? `<tr><td>AI Disclosure</td><td><a href="/z">${ai}</a></td></tr>` : ''}`;
+  assert.deepEqual(itchPage(info('AI Assisted, Graphics')), { genres: ['RPG', 'Adventure'], ai: true });
+  assert.equal(itchPage(info('No generative AI was used')).ai, false);
+  assert.equal(itchPage(info('')).ai, false);
+
+  // Every language of the page has every text, with the same places for values.
+  const texts = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'site', 'free-games.i18n.json'), 'utf8'));
+  const slots = (s) => String(s).match(/\$\d/g)?.sort().join() || '';
+  for (const [l, t] of Object.entries(texts)) {
+    for (const [k, v] of Object.entries(texts.en)) {
+      assert.ok(t[k]?.length, `${l}: ${k} is missing`);
+      assert.equal(k === 'genres' ? t[k].length : slots(t[k]), k === 'genres' ? v.length : slots(v), `${l}: ${k}`);
+    }
+  }
 
   // What ended stays for a week, once, and not when the game is free again.
   const url = 'https://a.itch.io/x';

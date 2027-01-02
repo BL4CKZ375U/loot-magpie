@@ -60,7 +60,7 @@ export function egdataSales(offers, items, now = Date.now()) {
     const picture = ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail', 'OfferImageTall'].map((t) => o.keyImages?.find((k) => k.type === t)?.url).find(Boolean);
     const sale = {
       key: `epic:${slug}`, store: 'epic', title, url: `https://store.epicgames.com/en-US/p/${slug}`, status: 'available',
-      endDate: new Date(rule.endDate).toISOString(), worth, kind: addon ? 'addon' : 'sale', description: o.description,
+      endDate: new Date(rule.endDate).toISOString(), worth, kind: addon ? 'addon' : 'sale', description: o.description, genres: genresOf((o.tags || []).map((t) => t?.name || '')),
       ...(picture ? { image: `${picture}?w=360&h=203&resize=1&quality=medium` } : {}),
     };
     (/-(android|ios)-\w+$/.test(slug) ? phones : sales).push(sale);
@@ -143,6 +143,7 @@ export function entries(items, before = [], now = Date.now()) {
         kind: kindOf(i),
         ...(safeLink(i.image) ? { image: safeLink(i.image) } : {}),
         ...(aboutOf(i) ? { about: aboutOf(i) } : {}),
+        ...(i.genres?.length ? { genres: i.genres } : {}),
         ...(i.via ? { via: i.via } : {}),
         ...(i.status === 'upcoming' ? { from: i.startDate || null } : {}),
         ...(i.store === 'other' ? { where: String(i.note || '').slice(0, 60) } : {}),
@@ -182,7 +183,10 @@ export function onlyOnce(stores) {
 export const isPhone = (g) => /android|\bios\b/i.test(g.where || '');
 
 // The tags worth filtering by, out of Steam's hundreds.
-const GENRES = { 19: 'Action', 21: 'Adventure', 597: 'Casual', 599: 'Simulation', 9: 'Strategy', 122: 'RPG', 1664: 'Puzzle', 1667: 'Horror', 1625: 'Platformer', 1774: 'Shooter', 699: 'Racing', 701: 'Sports', 1743: 'Fighting', 1662: 'Survival', 1716: 'Roguelike', 3799: 'Visual Novel', 1698: 'Point & Click', 1685: 'Co-op', 3859: 'Multiplayer', 1742: 'Story Rich' };
+const GENRES = { 19: 'Action', 21: 'Adventure', 597: 'Casual', 599: 'Simulation', 9: 'Strategy', 122: 'RPG', 1664: 'Puzzle', 1667: 'Horror', 1625: 'Platformer', 1774: 'Shooter', 699: 'Racing', 701: 'Sports', 1743: 'Fighting', 1662: 'Survival', 1716: 'Roguelike', 3799: 'Visual Novel', 1698: 'Point & Click', 1685: 'Co-op', 3859: 'Multiplayer', 1742: 'Story Rich', 1666: 'Card Game', 11014: 'Interactive Fiction' };
+const KNOWN = new Map(Object.values(GENRES).map((g) => [plain(g), g]).concat([['roleplaying', 'RPG'], ['onlinemultiplayer', 'Multiplayer']]));
+/** The genres we filter by, out of a store's own words. */
+const genresOf = (words) => [...new Set(words.map((w) => KNOWN.get(plain(w))).filter(Boolean))].slice(0, 4);
 const MIN_REVIEWS = 10;
 
 /**
@@ -210,7 +214,7 @@ const steamJson = async (url) => {
 async function steamItems(ids) {
   const all = new Map();
   for (let n = 0; n < ids.length; n += 50) {
-    const ask = { ids: ids.slice(n, n + 50).map((appid) => ({ appid })), context: { language: 'english', country_code: 'US' }, data_request: { include_basic_info: true, include_reviews: true, include_tag_count: 20 } };
+    const ask = { ids: ids.slice(n, n + 50).map((appid) => ({ appid })), context: { language: 'english', country_code: 'US' }, data_request: { include_basic_info: true, include_reviews: true, include_tag_count: 20, include_extra_details: true } };
     const { response } = await steamJson(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(ask))}`);
     for (const i of response?.store_items || []) all.set(i.appid, i);
   }
@@ -243,9 +247,31 @@ async function steamFacts(games, before) {
     if (r?.review_count >= MIN_REVIEWS) Object.assign(g, { liked: r.percent_positive, votes: r.review_count });
     const genres = (i.tagids || []).map((t) => GENRES[t]).filter(Boolean).slice(0, 4);
     if (genres.length) g.genres = genres;
+    if (i.extra_details?.content_survey_ai_notes?.trim()) g.ai = true;
     const needs = parents.get(i.related_items?.parent_appid)?.name;
     if (g.kind === 'Add-on' && needs) g.needs = decode(needs);
   }
+}
+
+/** What an itch.io game's own page says: its genres, and whether generative AI was used. */
+export function itchPage(html) {
+  const row = (name) => new RegExp(`<td>\\s*${name}\\s*</td>\\s*<td>(.*?)</td>`, 'is').exec(html)?.[1].replace(/<[^>]+>/g, '').trim() || '';
+  const ai = row('AI Disclosure');
+  return { genres: genresOf(decode(row('Genre')).split(',')), ai: Boolean(ai) && !/^no\b/i.test(ai) };
+}
+/** Reads those pages once per game; the published list remembers the rest. */
+async function itchFacts(games, before) {
+  const known = new Map(before.filter((g) => g.read).map((g) => [g.key, g]));
+  const use = (g, { genres, ai }) => Object.assign(g, { read: true }, genres?.length ? { genres } : {}, ai ? { ai: true } : {});
+  const queue = games.filter((g) => !(known.has(g.key) && use(g, known.get(g.key))) && /^https:\/\/[\w-]+\.itch\.io\//.test(g.url));
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    for (let g = queue.shift(); g; g = queue.shift()) {
+      try {
+        const r = await fetch(g.url, { signal: AbortSignal.timeout(15_000) });
+        if (r.ok) use(g, itchPage(await r.text()));
+      } catch { /* the card says less, and the next run tries again */ }
+    }
+  }));
 }
 
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
@@ -312,11 +338,12 @@ async function main() {
   if (!total) throw new Error('No free games from any store: not publishing an empty list');
   const games = Object.values(stores).flatMap((s) => s.games);
   // Nice to have: without Steam's answer the cards only say less.
+  await itchFacts(stores.itch?.games || [], old?.stores?.itch?.games || []);
   await steamFacts(games, Object.values(old?.stores || {}).flatMap((s) => s.games)).catch((e) => console.log(`no reviews or genres: ${e.message}`));
   const list = { updated: new Date().toISOString(), ended: endedGames(old, stores), stores: Object.fromEntries(LISTED.map((s) => [s, stores[s]])) };
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
   await pictures(games, path.join(root, '.free-games-img'));
   fs.writeFileSync(path.join(root, '.free-games.json'), JSON.stringify(list));
-  console.log(`${total} games: ${LISTED.map((s) => `${s} ${stores[s].games.length}`).join(', ')}; ${games.filter((g) => g.genres).length} with Steam's genres, ${list.ended.length} ended`);
+  console.log(`${total} games: ${LISTED.map((s) => `${s} ${stores[s].games.length}`).join(', ')}; ${games.filter((g) => g.genres).length} with genres, ${games.filter((g) => g.ai).length} use AI, ${list.ended.length} ended`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main();

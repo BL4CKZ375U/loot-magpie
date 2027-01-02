@@ -23,6 +23,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
 
 const fill = (html, vars) => html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars ? vars[k] : ''));
+const FOOTER = fs.readFileSync(path.join(ROOT, 'site', 'footer.html'), 'utf8').trim();
 const layout = fs.readFileSync(path.join(ROOT, 'site', 'layout.html'), 'utf8');
 // A link that leaves the site opens in a new tab, so our page stays open.
 const newTabs = (html) => html.replace(/<a ([^>]*href="(https?:[^"]+)"[^>]*)>/g, (all, attrs, url) => {
@@ -30,10 +31,13 @@ const newTabs = (html) => html.replace(/<a ([^>]*href="(https?:[^"]+)"[^>]*)>/g,
   const rel = /\srel="([^"]*)"/.exec(attrs)?.[1].split(' ') || [];
   return `<a ${attrs.replace(/\srel="[^"]*"/, '')} target="_blank" rel="${[...new Set([...rel, 'noopener'])].join(' ')}">`;
 });
+const TEXTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'free-games.i18n.json'), 'utf8'));
+const { en } = TEXTS;
+const put = (text, ...values) => text.replace(/\$(\d)/g, (_, n) => values[n - 1]);
 // dir: the page's folder on the site ('' = the landing page).
 // about: more schema.org data for search engines.
-const page = (title, description, body, dir, base = dir ? '../' : '', about = []) =>
-  newTabs(fill(layout, { title, description, body, base, version, repo: REPO, url: SITE + dir, head: base.startsWith('/') ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE + dir}">${dir ? jsonLd(breadcrumb(title, dir), ...about) : homeHead()}` }));
+const page = (title, description, body, dir, base = dir ? '../' : '', about = [], more = {}) =>
+  newTabs(fill(layout, { ...en, lang: 'en', dir: 'ltr', freePage: 'free-games/', footer: FOOTER.replace(/\{\{base\}\}/g, base).replace(/\{\{repo\}\}/g, REPO).replace('{{v}}', version), ...more, title, description, body, base, version, repo: REPO, url: SITE + dir, head: base.startsWith('/') ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE + dir}">${dir ? jsonLd(breadcrumb(title, dir), ...about) : homeHead()}${more.head || ''}` }));
 
 // Relative links in the Markdown point into the repo: send them to GitHub.
 function render(md) {
@@ -139,10 +143,22 @@ for (const [dir, file, title, description] of [
 
 // "Free right now", from the list tools/free-games.mjs made. What others wrote (titles) is escaped.
 const esc = (s) => String(s).replace(/[&<>"'{}]/g, (c) => `&#${c.charCodeAt(0)};`);
-const when = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-const HEADINGS = { epic: 'Epic Games Store', other: 'Other stores', phones: 'Epic on phones', addons: 'Free add-ons' };
-const NOTES = { phones: 'Claim these in Epic\'s store app for Android or iOS, with the same account.', addons: 'Extras that normally cost money. You need the game they belong to.' };
-function freeGames() {
+const NAMES = { en: 'English', ar: 'العربية', de: 'Deutsch', es: 'Español', fr: 'Français', it: 'Italiano', ja: '日本語', ko: '한국어', pl: 'Polski', pt_BR: 'Português (Brasil)', ru: 'Русский', tr: 'Türkçe', zh_CN: '简体中文' };
+const LANGS = Object.keys(NAMES);
+const missingTexts = fs.readdirSync(path.join(ROOT, 'src', '_locales')).filter((l) => !TEXTS[l] || !NAMES[l]);
+if (missingTexts.length) console.log(`The free-games page isn't in: ${missingTexts.join(', ')}`);
+const code = (l) => l.replace('_', '-');
+const freeDir = (l) => `free-games/${l === 'en' ? '' : `${code(l).toLowerCase()}/`}`;
+const GENRES = en.genres;
+/** The page in one language. */
+function freeGames(lang) {
+  const t = TEXTS[lang];
+  const base = lang === 'en' ? '../' : '../../';
+  const locale = lang === 'en' ? 'en-GB' : `${code(lang)}-u-nu-latn`;
+  const when = (iso) => new Date(iso).toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const genre = (g) => t.genres[GENRES.indexOf(g)] || g;
+  const HEADINGS = { epic: 'Epic Games Store', other: t.other, phones: t.phones, addons: t.addons };
+  const NOTES = { phones: t.phonesNote, addons: t.addonsNote };
   const file = path.join(ROOT, '.free-games.json');
   const list = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { updated: new Date().toISOString(), stores: {} };
   const now = Date.now();
@@ -154,47 +170,49 @@ function freeGames() {
     .map(([s, { games }]) => ({ s, name: HEADINGS[s] || STORES[s].name, games: games.filter((g) => !g.until || Date.parse(g.until) > now).sort((a, b) => (Date.parse(a.until) || Infinity) - (Date.parse(b.until) || Infinity)) }))
     .filter((x) => x.games.length);
   const PICTURES = path.join(ROOT, '.free-games-img');
-  const day = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  const day = (iso) => new Date(iso).toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'long' });
   // GamerPower gives a day, not a time.
-  const end = (g) => (g.via ? `about ${day(g.until)}` : /T23:59:00/.test(g.until) ? day(g.until) : when(g.until));
+  const end = (g) => (g.via || /T23:59:/.test(g.until) ? day(g.until) : when(g.until));
   const picture = (g, name) => {
     if (!/^[0-9a-f]{16}\.\w+$/.test(g.picture || '') || !fs.existsSync(path.join(PICTURES, g.picture))) return `<span class="noart">${name}</span>`;
     fs.mkdirSync(path.join(OUT, 'free-games', 'img'), { recursive: true });
     fs.copyFileSync(path.join(PICTURES, g.picture), path.join(OUT, 'free-games', 'img', g.picture));
-    return `<img src="img/${g.picture}" alt="" width="360" height="203" loading="lazy">`;
+    return `<img src="${base}free-games/img/${g.picture}" alt="" width="360" height="203" loading="lazy">`;
   };
-  const card = (name, s) => (g) => `<li class="game" data-key="${esc(g.key)}" data-store="${s}" data-worth="${Number(g.worth) || 0}" data-liked="${Number(g.liked) || 0}" data-since="${esc(g.since)}" data-genres="${esc((g.genres || []).join('|'))}"${g.from ? ' data-soon' : ''}>
+  const card = (name, s) => (g) => `<li class="game" data-key="${esc(g.key)}" data-store="${s}" data-worth="${Number(g.worth) || 0}" data-liked="${Number(g.liked) || 0}" data-since="${esc(g.since)}" data-genres="${esc((g.genres || []).join('|'))}"${g.ai ? ' data-ai' : ''}${g.from ? ' data-soon' : ''}>
       <div class="art">${picture(g, name)}</div>
-      <h3><a href="${esc(g.url)}" rel="nofollow noopener">${esc(g.title)}</a></h3>
-      ${g.about ? `<p class="about">${esc(g.about)}</p>` : ''}
-      <p class="price">${g.worth ? `<s aria-label="normally $${g.worth.toFixed(2)}">$${g.worth.toFixed(2)}</s> ` : ''}<strong>${g.from ? 'Free soon' : 'Free'}</strong>${g.kind && !['Free', 'Coming up'].includes(g.kind) ? ` <span class="kind">${esc(g.kind)}</span>` : ''}${[g.place || (g.where && esc(g.where))].filter(Boolean).map((x) => ` · ${x}`).join('')}</p>
-      ${g.liked && g.votes ? `<p class="liked">${Number(g.liked)}% of ${Number(g.votes).toLocaleString('en')} Steam reviews are positive</p>` : ''}
-      ${g.genres || g.needs ? `<p class="genres">${g.needs ? `Needs ${esc(g.needs)}` : g.genres.map(esc).join(' · ')}</p>` : ''}
-      <p class="end">${g.from ? `From ${when(g.from)}` : g.until ? `Until <time datetime="${esc(g.until)}"${g.via || /T23:59:/.test(g.until) ? ' data-day' : ''}>${end(g)}</time>` : 'No end date known'}</p>
+      <h3 dir="auto"><a href="${esc(g.url)}" rel="nofollow noopener">${esc(g.title)}</a></h3>
+      ${g.about ? `<p class="about" lang="en" dir="auto">${esc(g.about)}</p>` : ''}
+      <p class="price">${g.worth ? `<s>$${g.worth.toFixed(2)}</s> ` : ''}<strong>${g.from ? t.soon : t.free}</strong>${g.kind && !['Free', 'Coming up'].includes(g.kind) ? ` <span class="kind">${{ 'Free this week': t.week, 'Add-on': t.addon, '100% off': '<bdi dir="ltr">−100%</bdi>' }[g.kind] || esc(g.kind)}</span>` : ''}${[g.place || (g.where && esc(g.where))].filter(Boolean).map((x) => ` · ${x}`).join('')}</p>
+      ${g.liked && g.votes ? `<p class="liked">${put(t.liked, Number(g.liked), Number(g.votes).toLocaleString(locale))}</p>` : ''}
+      ${g.genres || g.needs || g.ai ? `<p class="genres">${[...(g.needs ? [put(t.needs, `<bdi>${esc(g.needs)}</bdi>`)] : (g.genres || []).map((x) => esc(genre(x)))), ...(g.ai ? [`<strong>${t.ai}</strong>`] : [])].join(' · ')}</p>` : ''}
+      <p class="end">${g.from ? put(t.from, when(g.from)) : g.until ? put(t.until, `<time datetime="${esc(g.until)}"${g.via || /T23:59:/.test(g.until) ? ' data-day' : ''}>${end(g)}</time>`) : t.noEnd}</p>
     </li>`;
-  const jump = stores.length > 1 ? `  <nav class="toc" aria-label="Stores">${stores.map(({ s, name, games }) => `<a href="#${s}">${name} <small>${games.length}</small></a>`).join('')}</nav>\n` : '';
+  const jump = stores.length > 1 ? `  <nav class="toc" aria-label="${t.navStores}">${stores.map(({ s, name, games }) => `<a href="#${s}">${name} <small>${games.length}</small></a>`).join('')}</nav>\n` : '';
   // The tools need the script, which shows them.
   const genres = [...new Set(all.flatMap((g) => g.genres || []))].sort();
-  const options = (pairs) => pairs.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join('');
-  const tools = stores.length ? `  <form class="tools" role="search" hidden>
-    <label class="find">Search <input type="search" name="find" placeholder="Game title"></label>
-    <label>Sort by <select name="sort">${options([['', 'Store'], ['end', 'Ending soon'], ['worth', 'Highest normal price'], ['liked', 'Best Steam reviews'], ['since', 'Newest']])}</select></label>
-    <label>Store <select name="store"><option value="">All</option>${options(stores.map(({ s, name }) => [s, name]))}</select></label>
-    <label>Genre <select name="genre"><option value="">All</option>${options(genres.map((g) => [g, g]))}</select></label>
-    <label class="tick"><input type="checkbox" name="hide"> Hide games I have</label>
+  const options = (pairs) => pairs.map(([value, text]) => `<option dir="auto" value="${esc(value)}">${esc(text)}</option>`).join('');
+  const tools = stores.length ? `  <form class="tools" role="search" data-texts="${esc(JSON.stringify(Object.fromEntries(['count', 'sum', 'none', 'have', 'verySoon', 'local'].map((k) => [k, t[k]]))))}" hidden>
+    <label class="find">${t.search} <input type="search" name="find" placeholder="${esc(t.searchHint)}"></label>
+    <label>${t.sort} <select name="sort">${options([['', t.store], ['end', t.byEnd], ['worth', t.byWorth], ['liked', t.byLiked], ['since', t.byNew]])}</select></label>
+    <label>${t.store} <select name="store"><option value="">${t.all}</option>${options(stores.map(({ s, name }) => [s, name]))}</select></label>
+    <label>${t.genre} <select name="genre"><option value="">${t.all}</option>${options(genres.map((g) => [g, genre(g)]))}</select></label>
+    <label class="tick"><input type="checkbox" name="hide"> ${t.hideMine}</label>
+    <label class="tick"><input type="checkbox" name="noai"> ${t.hideAi}</label>
   </form>
   <p class="count small muted" role="status"></p>
   <ul class="games" id="found" hidden></ul>
 ` : '';
   const ended = (list.ended || []).filter((g) => STORES[g.store]);
   const over = ended.length ? `
-  <details class="ended"><summary>Ended in the last seven days (${ended.length})</summary><ul>${ended.map((g) => `<li>${esc(g.title)} <span class="muted">${g.store === 'other' ? '' : `${STORES[g.store].name}, `}ended ${day(g.until)}</span></li>`).join('')}</ul></details>` : '';
+  <details class="ended"><summary>${put(t.ended, ended.length)}</summary><ul>${ended.map((g) => `<li><bdi>${esc(g.title)}</bdi> <span class="muted">${g.store === 'other' ? '' : `${STORES[g.store].name}, `}${put(t.endedOn, day(g.until))}</span></li>`).join('')}</ul></details>` : '';
   const body = (tools + jump + stores.map(({ s, name, games }) => {
     const ul = (part) => `<ul class="games">${part.map(card(name, s)).join('')}</ul>`;
-    const rest = games.length > 12 ? `<details><summary>Show ${games.length - 9} more from ${name}</summary>${ul(games.slice(9))}</details>` : '';
+    const rest = games.length > 12 ? `<details><summary>${put(t.more, name, games.length - 9)}</summary>${ul(games.slice(9))}</details>` : '';
     return `  <section class="store" id="${s}">\n  <h2>${name}</h2>\n${NOTES[s] ? `  <p class="intro">${NOTES[s]}</p>\n` : ''}  ${ul(rest ? games.slice(0, 9) : games)}${rest}\n  </section>`;
-  }).join('\n') || '  <p>The list is being made. Please look again in a few minutes.</p>') + over;
+  }).join('\n') || `  <p>${t.empty}</p>`) + over;
   const now_ = stores.flatMap((x) => x.games.filter((g) => !g.from).map((g) => ({ ...g, store: x.name })));
+  if (lang === 'en') {
   const feed = [...now_].sort((a, b) => Date.parse(b.since) - Date.parse(a.since)).slice(0, 60);
   fs.writeFileSync(path.join(OUT, 'free-games.json'), JSON.stringify(list));
   fs.writeFileSync(path.join(OUT, 'free-games.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -204,17 +222,39 @@ function freeGames() {
 ${feed.map((g) => `<item><title>${esc(g.title)} (${esc(g.store)})</title><link>${esc(g.url)}</link><guid isPermaLink="false">${esc(`${g.key} ${g.until || ''}`)}</guid><pubDate>${new Date(g.since).toUTCString()}</pubDate><description>${g.until ? `Free until ${when(g.until)} UTC` : 'Free, no end date known'}</description></item>`).join('\n')}
 </channel></rss>
 `);
-  const html = fill(fs.readFileSync(path.join(ROOT, 'site', 'free-games.html'), 'utf8'), { ...vars, list: body, updated: `Updated <time id="made" datetime="${esc(list.updated)}">${when(list.updated)}</time>.` });
-  fs.mkdirSync(path.join(OUT, 'free-games'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'free-games', 'index.html'), page('Free PC games right now: Epic, Steam, GOG and more', 'PC games that are free to keep right now on Epic, Steam, GOG, itch.io and other stores, with the date each offer ends. Updated several times a day.', html, 'free-games/', '../', [{
+  }
+  const html = fill(fs.readFileSync(path.join(ROOT, 'site', 'free-games.html'), 'utf8'), {
+    ...vars,
+    ...t,
+    base,
+    list: body,
+    updated: put(t.updated, `<time id="made" datetime="${esc(list.updated)}">${when(list.updated)}</time>`),
+    chromeButton: button(links.chrome, t.addChrome, ''),
+    firefoxButton: button(links.firefox || `${base}#firefox`, t.addFirefox, 'secondary'),
+    how2: put(t.how2, `<a href="${base}">Loot Magpie</a>`),
+    about3: put(t.about3, '<bdi><a href="https://egdata.app/">egdata.app</a></bdi>', '<bdi><a href="https://www.gamerpower.com/">GamerPower.com</a></bdi>'),
+    langs: LANGS.map((l) => (l === lang ? `<strong lang="${code(l)}">${NAMES[l]}</strong>` : `<a href="${base}${freeDir(l)}" lang="${code(l)}" hreflang="${code(l)}">${NAMES[l]}</a>`)).join(' '),
+    langName: NAMES[lang],
+  });
+  const dir = freeDir(lang);
+  fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  const more = {
+    ...t,
+    lang: code(lang),
+    dir: lang === 'ar' ? 'rtl' : 'ltr',
+    freePage: dir,
+    ...(lang === 'en' ? {} : { footer: `<p>Loot Magpie ${version} · <a href="${REPO}">GitHub</a></p>\n    <p class="muted">${t.disclaimer}</p>` }),
+    head: [...LANGS.map((l) => [code(l), freeDir(l)]), ['x-default', freeDir('en')]].map(([l, d]) => `\n  <link rel="alternate" hreflang="${l}" href="${SITE}${d}">`).join(''),
+  };
+  fs.writeFileSync(path.join(OUT, dir, 'index.html'), page(t.title, t.desc, html, dir, base, [{
     '@type': 'ItemList',
-    name: 'Free PC games right now',
+    name: t.h1,
     itemListElement: now_.slice(0, 30).map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title.replace(/</g, ''), url: g.url.replace(/</g, '%3C') })),
-  }]).replace('</body>', '  <script src="../free-games.js" defer></script>\n</body>'));
+  }], more).replace('</body>', `  <script src="${base}free-games.js" defer></script>\n</body>`));
   fs.copyFileSync(path.join(ROOT, 'site', 'free-games.js'), path.join(OUT, 'free-games.js'));
   return list.updated.slice(0, 10);
 }
-const listDate = freeGames();
+const listDate = LANGS.map(freeGames)[0];
 
 // The changelog page: final versions in full, each one's release candidates folded away,
 // and nothing that isn't released yet.
@@ -263,7 +303,7 @@ const changed = (file) => {
 };
 const urls = Object.entries({ '': 'site/index.html', 'epic-free-games/': 'site/epic.html', 'prime-gaming-games/': 'site/prime.html', 'guide/': 'site/guide.html', 'is-it-safe/': 'site/safety.html', 'privacy/': 'PRIVACY.md', 'changelog/': 'CHANGELOG.md' })
   .map(([dir, file]) => [SITE + dir, changed(file)])
-  .concat([[`${SITE}free-games/`, listDate], [`${SITE}free-game-claimer-alternative/`, changed('site/compare.html')]]);
+  .concat([...LANGS.map((l) => [SITE + freeDir(l), listDate]), [`${SITE}free-game-claimer-alternative/`, changed('site/compare.html')]]);
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([loc, date]) => `  <url><loc>${loc}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
