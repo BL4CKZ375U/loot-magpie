@@ -13,6 +13,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ### Changed
 - Epic: a game with an age check or a parental PIN no longer holds up Epic's other games. They are claimed first, then you're asked, and meanwhile the list says **Needs you** at the game that waits. ([#155](https://github.com/BL4CKZ375U/loot-magpie/issues/155))
 - Store screenshots in 13 languages, and the website's popup pictures, show the popup's new design. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
+- Website and README: the videos, the animation and the whole guide show the popup's new design, and the guide starts with the guided tour. ([#173](https://github.com/BL4CKZ375U/loot-magpie/issues/173))
 
 ### Fixed
 - Settings: the notice with **Allow all** stays in sight while you scroll. Since 2.8.0 it scrolled away, so after switching on a store further down you didn't see it. ([#174](https://github.com/BL4CKZ375U/loot-magpie/issues/174))

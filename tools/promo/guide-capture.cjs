@@ -69,6 +69,12 @@ async function capture() {
   /** A click on something the scene draws (the browser window). */
   const clickScene = (sel) => { move({ sel }); press(); };
   const boxOf = async (sel) => { const b = await page.locator(sel).first().boundingBox(); if (!b) throw new Error(`not visible: ${sel}`); if (b.y < 0 || b.y + b.height > 602) throw new Error(`off screen: ${sel} at ${b.y}`); return b; };
+  /** The same around something longer than the popup: down to its status line. */
+  const markTall = async (sel, s) => {
+    const b = await page.locator(sel).first().boundingBox();
+    tl.marks.push({ a: t, b: t + s, x: b.x, y: b.y, w: b.width, h: Math.min(b.y + b.height, 560) - b.y });
+    hold(s);
+  };
   const set = async (data) => { await sw.evaluate((d) => chrome.storage.local.set(d), data); await page?.waitForTimeout(260); };
   const settings = async (change) => set({ settings: { ...(await sw.evaluate(() => chrome.storage.local.get('settings'))).settings, ...change } });
   const open = async () => {
@@ -144,9 +150,9 @@ async function capture() {
   /* ---- 3. stores ---- */
   chapter('stores', 'Switch on your stores');
   at('page', 'blank');
-  cap('Open the magpie. A short welcome tells you how to start.');
-  await open(); hold(1.7);
-  await click('#banners .banner.info button', 0.2);
+  cap('Open the magpie. A short tour shows you around. Here we do it by hand.');
+  await open(); await mark('#tour .tour', 2.2);
+  await click('#tour .tour button:has-text("Skip")', 0.2);
   await click('.tabs button[data-tab="settings"]', 0.3);
   cap('In Settings, switch on every store you use.');
   await scroll(store('Epic Games'), 150); hold(0.5);
@@ -240,9 +246,10 @@ async function capture() {
   await mark('#settingsRoot .group-box >> nth=0', 1.6);
   await scroll('#settingsRoot h2 >> nth=1', 130);
   await mark('#settingsRoot .group-box >> nth=1', 1.6);
-  cap('Every store has its own options under its switch.');
+  cap('Every store has its own options. Click "Options" under its switch.');
   await scroll(store('Epic Games'), 130);
-  await mark(`${store('Epic Games')} .sub-options`, 2.2);
+  await click(`${store('Epic Games')} .options > summary`, 0.3);
+  await markTall(`${store('Epic Games')} .options`, 2.2);
   cap('Steam is off at first: its rules ban automation, so it warns you before you decide.');
   await scroll(store('Steam'), 150);
   await click(toggleIn('Steam'), 3);
@@ -251,9 +258,10 @@ async function capture() {
   await page.close(); page = await ctx.newPage(); await page.goto(url); await page.waitForTimeout(600); await page.click('.tabs button[data-tab="settings"]');
   await page.waitForTimeout(200);
   await page.locator(store('Steam')).first().evaluate((e) => { let p = e.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; p = p || document.scrollingElement; p.scrollTop += e.getBoundingClientRect().top - 150; });
+  await page.locator(`${store('Steam')} .options > summary`).click(); await page.waitForTimeout(200);
   await shot();
   cap('Its filters skip badly reviewed games, adult content or generative AI.');
-  await mark(`${store('Steam')} .sub-options`, 3);
+  await markTall(`${store('Steam')} .options`, 3);
   cap('"Other stores" adds a list of giveaways elsewhere. Those you claim yourself.');
   await scroll(store('Other stores'), 170);
   await click(toggleIn('Other stores'), 0.2);
