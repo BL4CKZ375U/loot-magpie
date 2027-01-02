@@ -1585,7 +1585,7 @@
     "store: fab",
     "area: translations"
    ],
-   "milestone": "2.8.0",
+   "milestone": "2.9.0",
    "body": "The Fab script knows English labels only. Check first whether Fab shows translated pages at the addresses we open. If it always stays English, close this as not planned.\n\nAn order is never confirmed unless it is known to be free."
   },
   {
