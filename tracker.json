@@ -1877,7 +1877,8 @@
     "enhancement",
     "store: epic"
    ],
-   "body": "While the tab waits up to ten minutes for your date of birth or PIN, no other game is claimed. The others could go first."
+   "body": "While the tab waits up to ten minutes for your date of birth or PIN, no other game is claimed. The others could go first.",
+   "milestone": "2.9.0"
   },
   {
    "id": "fab-choose-which-licence-to-take",
