@@ -197,14 +197,62 @@
   "welcome": {
     "message": "Boas-vindas!"
   },
-  "welcomeText": {
-    "message": "Entre nas suas lojas neste navegador, depois ative-as em Configurações e clique em “Permitir tudo” uma vez. A primeira verificação acontece 10 minutos após a instalação, ou clique em “Verificar”. Primeiro os jogos são apenas listados, e você decide se quer resgatá-los automaticamente."
+  "tourWelcome": {
+    "message": "O Loot Magpie encontra jogos grátis nas suas lojas e pode resgatá-los para você. Quer um tour rápido?"
+  },
+  "tourStart": {
+    "message": "Ver o tour"
+  },
+  "tourSkip": {
+    "message": "Pular"
+  },
+  "tourBack": {
+    "message": "Voltar"
+  },
+  "tourNext": {
+    "message": "Próximo"
+  },
+  "tourDone": {
+    "message": "Concluir"
+  },
+  "tourStep": {
+    "message": "Etapa $1 de $2"
+  },
+  "tourAgain": {
+    "message": "Ver o tour de novo"
+  },
+  "tourStoresTitle": {
+    "message": "Escolha suas lojas"
+  },
+  "tourStores": {
+    "message": "Ative as lojas que você usa. Cada uma tem as próprias opções logo abaixo."
+  },
+  "tourAccessTitle": {
+    "message": "Permitir o acesso"
+  },
+  "tourAccess": {
+    "message": "O navegador pergunta uma vez antes que a extensão possa abrir as páginas das suas lojas. Use o botão destacado. Se esta janela fechar, abra-a de novo e o tour continua."
+  },
+  "tourAccessDone": {
+    "message": "Suas lojas têm todo o acesso de que precisam."
+  },
+  "tourLogin": {
+    "message": "Entre nos sites das próprias lojas, neste navegador. A extensão nunca pede sua senha."
+  },
+  "tourCheck": {
+    "message": "Este botão procura jogos grátis na hora e os mostra na lista de jogos. Cada um tem um botão para resgatar. As próximas verificações acontecem sozinhas enquanto o navegador estiver aberto."
+  },
+  "tourAuto": {
+    "message": "No início, isto fica desativado."
+  },
+  "tourLaterTitle": {
+    "message": "Onde olhar depois"
+  },
+  "tourLater": {
+    "message": "“Resgatados” mostra o que você ganhou, e o registro de atividades, o que aconteceu. Um número no ícone da extensão indica jogos esperando, e um “!” indica que uma loja precisa de você."
   },
   "howTo": {
     "message": "Como usar"
-  },
-  "gotIt": {
-    "message": "Entendi"
   },
   "updatedTo": {
     "message": "Atualizado para a versão $1."

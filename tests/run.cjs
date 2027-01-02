@@ -12,7 +12,7 @@ const node = process.execPath;
 const e2e = path.join(__dirname, 'e2e.cjs');
 const listOnly = process.argv.includes('--list');
 const only = process.argv.slice(2).filter((a) => a !== '--list');
-const EXTRAS = ['security', 'popup', 'languages', 'upgrade'];
+const EXTRAS = ['security', 'popup', 'languages', 'upgrade', 'tour'];
 const all = execFileSync(node, [e2e, '--list'], { encoding: 'utf8' }).trim().split('\n');
 // Every name goes to exactly one part: dealt out in turn, so that a new scenario needs no list.
 // The language tests take about a quarter of the time, so their part gets fewer scenarios.

@@ -230,14 +230,66 @@
   "welcome": {
     "message": "Welcome!"
   },
-  "welcomeText": {
-    "message": "Log in to your stores in this browser, then switch them on in Settings and click \"Allow all\" once. The first check runs 10 minutes after install, or click \"Check now\". Games are listed first, and you choose whether to claim them automatically."
+  "tourWelcome": {
+    "message": "Loot Magpie finds free games in your stores and can claim them for you. Want a quick look around?"
+  },
+  "tourStart": {
+    "message": "Show me around",
+    "description": "Button: starts the guided tour"
+  },
+  "tourSkip": {
+    "message": "Skip",
+    "description": "Button: ends the tour"
+  },
+  "tourBack": {
+    "message": "Back"
+  },
+  "tourNext": {
+    "message": "Next"
+  },
+  "tourDone": {
+    "message": "Done"
+  },
+  "tourStep": {
+    "message": "Step $1 of $2",
+    "description": "$1 and $2 are numbers"
+  },
+  "tourAgain": {
+    "message": "Show the tour again"
+  },
+  "tourStoresTitle": {
+    "message": "Pick your stores"
+  },
+  "tourStores": {
+    "message": "Switch on the stores you use. Each one has its own options underneath."
+  },
+  "tourAccessTitle": {
+    "message": "Allow access"
+  },
+  "tourAccess": {
+    "message": "Your browser asks once before the extension may open your stores' pages. Use the highlighted button. If this window closes, open it again and the tour goes on."
+  },
+  "tourAccessDone": {
+    "message": "Your stores have all the access they need."
+  },
+  "tourLogin": {
+    "message": "Log in on the stores' own sites, in this browser. The extension never asks for your password."
+  },
+  "tourCheck": {
+    "message": "This button looks for free games right away, and lists them under Free Games. Each has a button to claim it. Later checks run by themselves while the browser is open."
+  },
+  "tourAuto": {
+    "message": "This is off at first.",
+    "description": "Follows the text \"autoText\""
+  },
+  "tourLaterTitle": {
+    "message": "Where to look later"
+  },
+  "tourLater": {
+    "message": "Claimed shows what you got, and the activity log shows what happened. A number on the extension's icon means games are waiting, and a \"!\" means a store needs you."
   },
   "howTo": {
     "message": "How to use it"
-  },
-  "gotIt": {
-    "message": "Got it"
   },
   "updatedTo": {
     "message": "Updated to $1.",

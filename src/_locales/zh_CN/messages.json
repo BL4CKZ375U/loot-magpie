@@ -188,14 +188,62 @@
   "welcome": {
     "message": "欢迎！"
   },
-  "welcomeText": {
-    "message": "请先在此浏览器中登录各个商店，然后在“设置”中启用它们，并点击一次“全部允许”。首次检查会在安装 10 分钟后进行，你也可以点击“立即检查”。游戏会先列出来，是否自动领取由你决定。"
+  "tourWelcome": {
+    "message": "Loot Magpie 会在你的商店中查找免费游戏，还可以替你领取。要快速了解一下吗？"
+  },
+  "tourStart": {
+    "message": "带我看看"
+  },
+  "tourSkip": {
+    "message": "跳过"
+  },
+  "tourBack": {
+    "message": "上一步"
+  },
+  "tourNext": {
+    "message": "下一步"
+  },
+  "tourDone": {
+    "message": "完成"
+  },
+  "tourStep": {
+    "message": "第 $1 步，共 $2 步"
+  },
+  "tourAgain": {
+    "message": "再看一次导览"
+  },
+  "tourStoresTitle": {
+    "message": "选择你的商店"
+  },
+  "tourStores": {
+    "message": "启用你使用的商店。每个商店的选项就在它下方。"
+  },
+  "tourAccessTitle": {
+    "message": "允许访问"
+  },
+  "tourAccess": {
+    "message": "浏览器会询问一次，是否允许扩展程序打开这些商店的页面。请点击高亮的按钮。如果此窗口关闭，重新打开即可继续导览。"
+  },
+  "tourAccessDone": {
+    "message": "你的商店已获得所需的全部访问权限。"
+  },
+  "tourLogin": {
+    "message": "请在此浏览器中，到各商店自己的网站登录。扩展程序绝不会询问你的密码。"
+  },
+  "tourCheck": {
+    "message": "点击此按钮会立即查找免费游戏，并显示在游戏列表中。每款游戏都有领取按钮。之后只要浏览器开着，就会自动检查。"
+  },
+  "tourAuto": {
+    "message": "此功能最初是关闭的。"
+  },
+  "tourLaterTitle": {
+    "message": "以后在哪里查看"
+  },
+  "tourLater": {
+    "message": "“已领取”显示你得到的游戏，活动日志显示发生过什么。扩展程序图标上的数字表示有游戏待领取，“!”表示某个商店需要你处理。"
   },
   "howTo": {
     "message": "使用指南"
-  },
-  "gotIt": {
-    "message": "知道了"
   },
   "updatedTo": {
     "message": "已更新到 $1。"

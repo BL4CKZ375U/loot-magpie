@@ -7,6 +7,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.8.0-rc.4] — 2027-01-02
+
+### Added
+- A short guided tour after a fresh install, instead of the long welcome text: your stores, access, logging in, checking, automatic claiming, and where to look later. It marks the real buttons, goes on where it was when the popup closed, and can be skipped. Settings has **Show the tour again**. Updates don't start it. ([#163](https://github.com/BL4CKZ375U/loot-magpie/issues/163))
+
 ## [2.8.0-rc.3] — 2027-01-02
 
 ### Changed

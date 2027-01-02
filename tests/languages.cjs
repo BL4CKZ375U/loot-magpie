@@ -119,6 +119,29 @@ async function testLanguage(lang) {
     const fits = await risk.evaluate((d) => d.getBoundingClientRect().left >= 0 && d.getBoundingClientRect().right <= innerWidth && d.scrollWidth <= d.clientWidth);
     check(`${lang}: the Steam warning`, parts.join('|') === want.join('|') && fits, fits ? parts[0] : 'too wide');
     if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, `${lang}-risk.png`) });
+    // Every step of the tour, in the size of the real popup, with all nine stores on.
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 600 });
+    for (const step of ['welcome', 'stores', 'access', 'login', 'check', 'auto', 'later']) {
+      await sw.evaluate((s) => chrome.storage.local.set({ tour: { step: s }, storeStatus: {}, whatsNew: null }), step);
+      await page.reload();
+      await page.locator('#tour .tour').waitFor();
+      await page.waitForTimeout(250);
+      const bad = await page.evaluate(() => {
+        const out = [];
+        const card = document.querySelector('#tour .tour').getBoundingClientRect();
+        if (card.height > 270) out.push(`card ${Math.round(card.height)} px high`);
+        if (document.querySelector('main').clientHeight < 90) out.push(`list only ${document.querySelector('main').clientHeight} px`);
+        if (document.getElementById('status').getBoundingClientRect().bottom > innerHeight + 1) out.push('longer than the popup');
+        for (const n of document.querySelectorAll('#tour button, #tour h3, #tour small')) {
+          const r = n.getBoundingClientRect();
+          if (r.left < -1 || r.right > innerWidth + 1 || n.scrollWidth > n.clientWidth + 1) out.push(n.textContent);
+        }
+        return out;
+      });
+      if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, `${lang}-tour-${step}.png`) });
+      check(`${lang}: the tour's "${step}" fits`, !bad.length, bad.join(' | '));
+    }
     check(`${lang}: no errors`, !errors.length, errors.join(' | '));
   } finally {
     await ctx.close();

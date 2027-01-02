@@ -52,7 +52,7 @@ src/
   shared/constants.js    stores, site access, intervals, default settings
   content/common.js      helpers for the page scripts (wait, click, captcha detection, handshake)
   content/*.js           one script per store, injected only into tabs the extension opened
-  popup/                 the popup UI
+  popup/                 the popup UI (tour.js: the guided tour for new users)
   types.d.ts             types for the type checker (not part of the built extension)
   icons/
 tests/                   end-to-end scenarios against mocked stores, and the security checks

@@ -22,6 +22,7 @@ import { IS_FIREFOX } from '../background/storage.js';
 import { LANG, joinNames, relative, storedText, storeName, storeShort, t, tn, translatePage } from '../shared/i18n.js';
 import { skipReason } from '../shared/filters.js';
 import { rateCardDue } from './rate.js';
+import { createTour, tourStep } from './tour.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const local = /** @type {FgcStorageArea} */ (api.storage.local);
@@ -102,6 +103,7 @@ async function loadState() {
     autoClaimAsk: s.autoClaimAsk || {},
     whatsNew: s.whatsNew || null,
     rateAsk: s.rateAsk || {},
+    tour: s.tour || null,
     log: s.log || [],
     steamWaitUntil: s.steamWaitUntil || 0,
   };
@@ -138,7 +140,7 @@ function requestAccess(stores) {
 function allowBox(cls) {
   const missing = missingAccess();
   if (!missing.length) return null;
-  return el('div', { class: cls },
+  return el('div', { class: `${cls} access` },
     el('span', { text: tn('accessNeeded', missing.length, joinNames(missing.map(storeShort))) }),
     el('button', {
       text: missing.length > 1 ? t('allowAll') : t('allow'),
@@ -278,6 +280,7 @@ function render() {
   renderGames();
   renderHistory();
   renderStatus();
+  tour.render();
 }
 
 const guideLink = () => el('a', { href: GUIDE_URL, text: t('howTo'), onclick: (e) => { e.preventDefault(); openTab(GUIDE_URL); } });
@@ -285,25 +288,6 @@ const guideLink = () => el('a', { href: GUIDE_URL, text: t('howTo'), onclick: (e
 function renderBanners() {
   const box = $('banners');
   box.replaceChildren();
-  if (!state.settings.welcomeDone) {
-    box.append(
-      el('div', { class: 'banner info' },
-        el('span', {},
-          el('strong', { text: `${t('welcome')} ` }),
-          `${t('welcomeText')} `,
-          guideLink()
-        ),
-        el('button', {
-          text: t('gotIt'),
-          onclick: () => {
-            state.settings.welcomeDone = true;
-            save();
-            renderBanners();
-          },
-        })
-      )
-    );
-  }
   const allow = allowBox('banner');
   if (allow) box.append(allow);
   const ask = autoClaimCard();
@@ -347,11 +331,36 @@ function renderBanners() {
     }
   }
   // Last and least: only when no other card or banner is showing.
-  if (!box.childElementCount) {
+  if (!box.childElementCount && !currentStep()) {
     const rate = rateCard();
     if (rate) box.append(rate);
   }
 }
+
+/* ------------------------------------------------- the guided tour */
+
+const currentStep = () => tourStep({ tour: state.tour, welcomeDone: state.settings.welcomeDone, claimed: state.claimed });
+
+const tour = createTour({
+  box: $('tour'),
+  el,
+  t,
+  guideLink,
+  selectTab,
+  now: () => ({
+    step: currentStep(),
+    missing: missingAccess().length,
+    logins: enabledStores().filter((s) => !STORES[s].notifyOnly).map((s) => ({ name: storeName(s), open: () => openTab(STORES[s].loginUrl) })),
+  }),
+  async go(step) {
+    state.tour = step ? { step } : null;
+    if (step) return local.set({ tour: state.tour });
+    await local.remove('tour');
+    if (state.settings.welcomeDone) return;
+    state.settings.welcomeDone = true;
+    await save();
+  },
+});
 
 function enabledStores() {
   return STORE_ORDER.filter((s) => state.settings.stores[s]);
@@ -878,6 +887,9 @@ function renderSettings() {
     save();
   });
 
+  const autoRow = toggle(t('claimAuto'), t('claimAutoHint'), s.autoClaim, (v) => { s.autoClaim = v; save(); });
+  autoRow.id = 'autoRow';
+
   $('settingsRoot').replaceChildren(
     el('h2', { text: t('schedule') }),
     el('div', { class: 'group-box' },
@@ -887,7 +899,7 @@ function renderSettings() {
       s.interval !== 'manual' && s.interval !== 'startup'
         ? toggle(t('checkOnStart'), null, s.runOnStartup, (v) => { s.runOnStartup = v; save(); })
         : null,
-      toggle(t('claimAuto'), t('claimAutoHint'), s.autoClaim, (v) => { s.autoClaim = v; save(); }),
+      autoRow,
       api.windows && el('label', { class: 'row' }, el('span', {}, t('openPagesIn')), tabMode)
     ),
 
@@ -918,7 +930,7 @@ function renderSettings() {
     ),
 
     el('h2', { text: t('stores') }),
-    el('div', { class: 'group-box' }, ...storeRows),
+    el('div', { class: 'group-box', id: 'storesBox' }, ...storeRows),
 
     el('h2', { text: t('data') }),
     el('div', { class: 'group-box' },
@@ -936,10 +948,12 @@ function renderSettings() {
     el('p', { class: 'fine' },
       t('version', api.runtime.getManifest().version_name || api.runtime.getManifest().version), ' · ',
       ...(installType === 'development' ? [t('loadedByHand'), ' · '] : []),
-      guideLink()
+      guideLink(), ' · ',
+      el('button', { class: 'link', text: t('tourAgain'), onclick: () => local.set({ tour: { step: 'stores' } }).then(async () => { await loadState(); tour.render({ opening: true }); }) })
     ),
     el('p', { class: 'fine', text: t('privacyText') })
   );
+  tour.render(); // its mark was on the old rows
 }
 
 /* --------------------------------------------------- export & diagnostics */
@@ -1031,7 +1045,9 @@ async function followNotification() {
   const { popupTab } = /** @type {{ popupTab?: { tab: string, at: number } }} */ ((await api.storage.session?.get('popupTab')) || {});
   if (!popupTab) return;
   await api.storage.session.remove('popupTab');
-  if (Date.now() - popupTab.at < 30_000) selectTab(popupTab.tab);
+  if (Date.now() - popupTab.at >= 30_000) return;
+  selectTab(popupTab.tab);
+  return true;
 }
 
 $('runBtn').addEventListener('click', async () => {
@@ -1051,12 +1067,13 @@ $('reportBtn').addEventListener('click', reportProblem);
   document.documentElement.classList.toggle('page', new URLSearchParams(location.search).has('page') || !api.windows); // Android shows the popup as a whole page
   translatePage(document);
   bindTabs();
-  await followNotification().catch(() => {});
+  const followed = await followNotification().catch(() => {});
   // Needs no permission. A browser that won't say must not keep the popup from opening.
   installType = (await api.management?.getSelf?.().catch(() => null))?.installType || 'unknown';
   await loadState(); // last: what changes between this and the listener below isn't shown
   render();
   renderSettings();
+  if (!followed) tour.render({ opening: true });
 
   let pendingRender = null;
   let settingsDirty = false; // remembered across the debounce: a later 'log' write must not drop it

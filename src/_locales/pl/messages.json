@@ -215,14 +215,62 @@
   "welcome": {
     "message": "Witaj!"
   },
-  "welcomeText": {
-    "message": "Zaloguj się do swoich sklepów w tej przeglądarce, potem włącz je w zakładce „Ustawienia” i kliknij raz „Zezwól wszystkim”. Pierwsze sprawdzenie nastąpi 10 minut po instalacji; możesz też kliknąć „Sprawdź teraz”. Gry najpierw trafiają na listę, a Ty decydujesz, czy odbierać je automatycznie."
+  "tourWelcome": {
+    "message": "Loot Magpie znajduje darmowe gry w Twoich sklepach i może je za Ciebie odbierać. Pokazać Ci, jak to działa?"
+  },
+  "tourStart": {
+    "message": "Pokaż mi"
+  },
+  "tourSkip": {
+    "message": "Pomiń"
+  },
+  "tourBack": {
+    "message": "Wstecz"
+  },
+  "tourNext": {
+    "message": "Dalej"
+  },
+  "tourDone": {
+    "message": "Gotowe"
+  },
+  "tourStep": {
+    "message": "Krok $1 z $2"
+  },
+  "tourAgain": {
+    "message": "Pokaż przewodnik ponownie"
+  },
+  "tourStoresTitle": {
+    "message": "Wybierz swoje sklepy"
+  },
+  "tourStores": {
+    "message": "Włącz sklepy, z których korzystasz. Pod każdym są jego własne opcje."
+  },
+  "tourAccessTitle": {
+    "message": "Zezwól na dostęp"
+  },
+  "tourAccess": {
+    "message": "Przeglądarka zapyta raz, czy rozszerzenie może otwierać strony Twoich sklepów. Użyj wyróżnionego przycisku. Jeśli to okno się zamknie, otwórz je ponownie, a przewodnik ruszy dalej."
+  },
+  "tourAccessDone": {
+    "message": "Twoje sklepy mają cały potrzebny dostęp."
+  },
+  "tourLogin": {
+    "message": "Zaloguj się na stronach samych sklepów, w tej przeglądarce. Rozszerzenie nigdy nie pyta o hasło."
+  },
+  "tourCheck": {
+    "message": "Ten przycisk od razu szuka darmowych gier i pokazuje je na liście gier. Każda ma przycisk do odebrania. Kolejne sprawdzenia odbywają się same, gdy przeglądarka jest otwarta."
+  },
+  "tourAuto": {
+    "message": "Na początku jest to wyłączone."
+  },
+  "tourLaterTitle": {
+    "message": "Gdzie zaglądać później"
+  },
+  "tourLater": {
+    "message": "„Odebrane” pokazuje, co udało się zdobyć, a dziennik aktywności, co się działo. Liczba na ikonie rozszerzenia oznacza czekające gry, a „!” oznacza, że sklep wymaga Twojej uwagi."
   },
   "howTo": {
     "message": "Jak tego używać"
-  },
-  "gotIt": {
-    "message": "Rozumiem"
   },
   "updatedTo": {
     "message": "Zaktualizowano do wersji $1."

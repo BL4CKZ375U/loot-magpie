@@ -197,14 +197,62 @@
   "welcome": {
     "message": "¡Te damos la bienvenida!"
   },
-  "welcomeText": {
-    "message": "Inicia sesión en tus tiendas en este navegador, actívalas en Ajustes y haz clic una vez en «Permitir todo». La primera búsqueda se hace 10 minutos después de la instalación, o cuando hagas clic en «Buscar ahora». Primero se muestra la lista de juegos, y tú decides si se reclaman automáticamente."
+  "tourWelcome": {
+    "message": "Loot Magpie encuentra juegos gratis en tus tiendas y puede reclamarlos por ti. ¿Quieres un recorrido rápido?"
+  },
+  "tourStart": {
+    "message": "Ver el recorrido"
+  },
+  "tourSkip": {
+    "message": "Omitir"
+  },
+  "tourBack": {
+    "message": "Atrás"
+  },
+  "tourNext": {
+    "message": "Siguiente"
+  },
+  "tourDone": {
+    "message": "Listo"
+  },
+  "tourStep": {
+    "message": "Paso $1 de $2"
+  },
+  "tourAgain": {
+    "message": "Ver el recorrido otra vez"
+  },
+  "tourStoresTitle": {
+    "message": "Elige tus tiendas"
+  },
+  "tourStores": {
+    "message": "Activa las tiendas que usas. Cada una tiene sus propias opciones debajo."
+  },
+  "tourAccessTitle": {
+    "message": "Permitir el acceso"
+  },
+  "tourAccess": {
+    "message": "Tu navegador pregunta una vez antes de que la extensión pueda abrir las páginas de tus tiendas. Usa el botón resaltado. Si esta ventana se cierra, ábrela de nuevo y el recorrido continúa."
+  },
+  "tourAccessDone": {
+    "message": "Tus tiendas tienen todo el acceso que necesitan."
+  },
+  "tourLogin": {
+    "message": "Inicia sesión en las webs de las tiendas, en este navegador. La extensión nunca te pide la contraseña."
+  },
+  "tourCheck": {
+    "message": "Este botón busca juegos gratis al momento y los muestra en la lista de juegos. Cada uno tiene un botón para reclamarlo. Las siguientes búsquedas se hacen solas mientras el navegador está abierto."
+  },
+  "tourAuto": {
+    "message": "Al principio está desactivado."
+  },
+  "tourLaterTitle": {
+    "message": "Dónde mirar después"
+  },
+  "tourLater": {
+    "message": "«Reclamados» muestra lo que has conseguido, y el registro de actividad, lo que ha pasado. Un número en el icono de la extensión indica que hay juegos esperando, y un «!», que una tienda te necesita."
   },
   "howTo": {
     "message": "Cómo se usa"
-  },
-  "gotIt": {
-    "message": "Entendido"
   },
   "updatedTo": {
     "message": "Actualizado a la versión $1."

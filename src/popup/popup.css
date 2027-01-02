@@ -295,6 +295,22 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 .ghost.danger { color: var(--danger); border-color: #5a2a2a; }
 .fine { color: var(--muted); font-size: 11.5px; margin: 12px 2px 0; }
 
+/* ---- guided tour */
+#tour:empty { display: none; }
+.tour { border-top: 1px solid var(--info); background: #12202e; color: #cfe5ff; padding: 10px 14px; }
+.tour h3 { margin: 0 0 3px; font-size: 13.5px; outline: none; }
+.tour p { margin: 0; font-size: 12px; }
+.tour a { color: inherit; }
+.tour-logins { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.tour-nav { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 9px; }
+.tour-nav small { margin-inline-end: auto; opacity: .75; }
+.tour-nav button { border: 0; border-radius: 6px; padding: 5px 11px; font-weight: 650; background: var(--info); color: #04182b; }
+.tour-nav .plain { background: transparent; color: inherit; font-weight: 550; padding: 5px 7px; }
+.tour-here { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 8px; }
+/* Epic is on from the start: its long options would hide the other stores from a new user. */
+#storesBox.tour-here .store-block:first-child .sub-options { display: none; }
+.link { border: 0; padding: 0; background: none; color: inherit; text-decoration: underline; }
+
 /* ---- footer */
 .status {
   border-top: 1px solid var(--line);

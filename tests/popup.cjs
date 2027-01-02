@@ -378,7 +378,7 @@ const check = (name, ok, detail = '') => {
   const rateState = async (extra = {}) => {
     await sw.evaluate(async (s) => {
       const { settings } = await chrome.storage.local.get('settings');
-      await chrome.storage.local.remove(['whatsNew', 'rateAsk']);
+      await chrome.storage.local.remove(['whatsNew', 'rateAsk', 'tour']);
       await chrome.storage.local.set({ settings: { ...settings, autoClaim: true, welcomeDone: true }, ...s });
     }, { claimed: history(5, 8 * DAY), games: { epic: [game('rate-me')] }, attempts: {}, ignored: {}, storeStatus: {}, autoClaimAsk: {}, running: null, ...extra });
     await page.reload();
@@ -423,7 +423,7 @@ const check = (name, ok, detail = '') => {
     ["with the What's new line", { whatsNew: { version: '9.9.9', at: now } }, /Updated to 9\.9\.9/],
     ['with the auto-claim question', { settings: { ...base, autoClaim: false }, autoClaimAsk: { pending: { at: now, count: 1 } } }, /Claim free games automatically/],
     ['with the site access box', { settings: { ...base, stores: { ...base.stores, gog: true } } }, /GOG needs access/],
-    ['with the welcome box', { settings: { ...base, welcomeDone: false } }, /Welcome!/],
+    ['during the tour', { settings: base, tour: { step: 'check' } }],
   ]) {
     await rateState({ settings: base, ...extra });
     const banners = (await page.locator('#banners').textContent()) || '';

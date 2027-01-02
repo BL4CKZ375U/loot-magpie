@@ -197,14 +197,62 @@
   "welcome": {
     "message": "Ti diamo il benvenuto!"
   },
-  "welcomeText": {
-    "message": "Accedi ai tuoi store in questo browser, poi attivali nelle Impostazioni e fai clic una volta su «Consenti tutti». Il primo controllo parte 10 minuti dopo l'installazione, oppure fai clic su «Controlla ora». I giochi vengono prima elencati, e scegli tu se riscattarli automaticamente."
+  "tourWelcome": {
+    "message": "Loot Magpie trova i giochi gratis nei tuoi store e può riscattarli per te. Vuoi un breve tour?"
+  },
+  "tourStart": {
+    "message": "Inizia il tour"
+  },
+  "tourSkip": {
+    "message": "Salta"
+  },
+  "tourBack": {
+    "message": "Indietro"
+  },
+  "tourNext": {
+    "message": "Avanti"
+  },
+  "tourDone": {
+    "message": "Fine"
+  },
+  "tourStep": {
+    "message": "Passo $1 di $2"
+  },
+  "tourAgain": {
+    "message": "Mostra di nuovo il tour"
+  },
+  "tourStoresTitle": {
+    "message": "Scegli i tuoi store"
+  },
+  "tourStores": {
+    "message": "Attiva gli store che usi. Ognuno ha le proprie opzioni subito sotto."
+  },
+  "tourAccessTitle": {
+    "message": "Consenti l'accesso"
+  },
+  "tourAccess": {
+    "message": "Il browser chiede una volta sola se l'estensione può aprire le pagine dei tuoi store. Usa il pulsante evidenziato. Se questa finestra si chiude, riaprila e il tour continua."
+  },
+  "tourAccessDone": {
+    "message": "I tuoi store hanno tutti gli accessi necessari."
+  },
+  "tourLogin": {
+    "message": "Accedi sui siti degli store, in questo browser. L'estensione non chiede mai la tua password."
+  },
+  "tourCheck": {
+    "message": "Questo pulsante cerca subito i giochi gratis e li mostra nell'elenco dei giochi. Ognuno ha un pulsante per riscattarlo. I controlli successivi partono da soli finché il browser è aperto."
+  },
+  "tourAuto": {
+    "message": "All'inizio è disattivato."
+  },
+  "tourLaterTitle": {
+    "message": "Dove guardare dopo"
+  },
+  "tourLater": {
+    "message": "«Riscattati» mostra che cosa hai ottenuto, e il registro attività che cosa è successo. Un numero sull'icona dell'estensione indica giochi in attesa, e un «!» uno store che ha bisogno di te."
   },
   "howTo": {
     "message": "Come si usa"
-  },
-  "gotIt": {
-    "message": "Ho capito"
   },
   "updatedTo": {
     "message": "Aggiornato alla versione $1."

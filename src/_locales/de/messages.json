@@ -197,14 +197,62 @@
   "welcome": {
     "message": "Willkommen!"
   },
-  "welcomeText": {
-    "message": "Melde dich in diesem Browser bei deinen Stores an, schalte sie dann in den Einstellungen ein und klicke einmal auf „Alle zulassen“. Die erste Prüfung läuft 10 Minuten nach der Installation, oder du klickst auf „Jetzt prüfen“. Spiele werden zuerst nur aufgelistet, und du entscheidest, ob sie automatisch abgeholt werden."
+  "tourWelcome": {
+    "message": "Loot Magpie findet Gratisspiele in deinen Stores und kann sie für dich abholen. Möchtest du eine kurze Tour?"
+  },
+  "tourStart": {
+    "message": "Tour starten"
+  },
+  "tourSkip": {
+    "message": "Überspringen"
+  },
+  "tourBack": {
+    "message": "Zurück"
+  },
+  "tourNext": {
+    "message": "Weiter"
+  },
+  "tourDone": {
+    "message": "Fertig"
+  },
+  "tourStep": {
+    "message": "Schritt $1 von $2"
+  },
+  "tourAgain": {
+    "message": "Tour noch einmal zeigen"
+  },
+  "tourStoresTitle": {
+    "message": "Wähle deine Stores"
+  },
+  "tourStores": {
+    "message": "Schalte die Stores ein, die du nutzt. Darunter stehen jeweils die eigenen Optionen."
+  },
+  "tourAccessTitle": {
+    "message": "Zugriff erlauben"
+  },
+  "tourAccess": {
+    "message": "Dein Browser fragt einmal, bevor die Erweiterung die Seiten deiner Stores öffnen darf. Nutze den markierten Button. Schließt sich dieses Fenster, öffne es wieder, und die Tour geht weiter."
+  },
+  "tourAccessDone": {
+    "message": "Deine Stores haben allen nötigen Zugriff."
+  },
+  "tourLogin": {
+    "message": "Melde dich in diesem Browser direkt auf den Seiten der Stores an. Die Erweiterung fragt nie nach deinem Passwort."
+  },
+  "tourCheck": {
+    "message": "Dieser Button sucht sofort nach Gratisspielen und listet sie unter „Gratisspiele“ auf. Jedes hat einen Button zum Abholen. Spätere Prüfungen laufen von selbst, solange der Browser offen ist."
+  },
+  "tourAuto": {
+    "message": "Am Anfang ist das ausgeschaltet."
+  },
+  "tourLaterTitle": {
+    "message": "Wo du später nachsiehst"
+  },
+  "tourLater": {
+    "message": "„Abgeholt“ zeigt, was du bekommen hast, und das Aktivitätsprotokoll, was passiert ist. Eine Zahl auf dem Symbol der Erweiterung heißt, dass Spiele warten, und ein „!“, dass ein Store dich braucht."
   },
   "howTo": {
     "message": "So funktioniert es"
-  },
-  "gotIt": {
-    "message": "Alles klar"
   },
   "updatedTo": {
     "message": "Auf $1 aktualisiert."

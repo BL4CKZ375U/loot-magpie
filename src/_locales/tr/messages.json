@@ -197,14 +197,62 @@
   "welcome": {
     "message": "Hoş geldiniz!"
   },
-  "welcomeText": {
-    "message": "Bu tarayıcıda mağazalarınıza giriş yapın, ardından onları Ayarlar bölümünde açın ve bir kez “Tümüne izin ver” düğmesine tıklayın. İlk kontrol, kurulumdan 10 dakika sonra yapılır; isterseniz “Kontrol et” düğmesine tıklayın. Oyunlar önce yalnızca listelenir; otomatik alınıp alınmayacağına siz karar verirsiniz."
+  "tourWelcome": {
+    "message": "Loot Magpie mağazalarınızdaki ücretsiz oyunları bulur ve sizin için alabilir. Kısa bir tur ister misiniz?"
+  },
+  "tourStart": {
+    "message": "Turu başlat"
+  },
+  "tourSkip": {
+    "message": "Atla"
+  },
+  "tourBack": {
+    "message": "Geri"
+  },
+  "tourNext": {
+    "message": "İleri"
+  },
+  "tourDone": {
+    "message": "Bitti"
+  },
+  "tourStep": {
+    "message": "Adım $1 / $2"
+  },
+  "tourAgain": {
+    "message": "Turu yeniden göster"
+  },
+  "tourStoresTitle": {
+    "message": "Mağazalarınızı seçin"
+  },
+  "tourStores": {
+    "message": "Kullandığınız mağazaları açın. Her birinin kendi seçenekleri hemen altındadır."
+  },
+  "tourAccessTitle": {
+    "message": "Erişime izin verin"
+  },
+  "tourAccess": {
+    "message": "Tarayıcınız, uzantı mağazalarınızın sayfalarını açmadan önce bir kez sorar. Vurgulanan düğmeyi kullanın. Bu pencere kapanırsa yeniden açın; tur kaldığı yerden devam eder."
+  },
+  "tourAccessDone": {
+    "message": "Mağazalarınız gereken tüm erişime sahip."
+  },
+  "tourLogin": {
+    "message": "Bu tarayıcıda mağazaların kendi sitelerinde giriş yapın. Uzantı asla parolanızı istemez."
+  },
+  "tourCheck": {
+    "message": "Bu düğme ücretsiz oyunları hemen arar ve oyun listesinde gösterir. Her birinin almak için bir düğmesi vardır. Sonraki kontroller, tarayıcı açıkken kendiliğinden yapılır."
+  },
+  "tourAuto": {
+    "message": "Başlangıçta kapalıdır."
+  },
+  "tourLaterTitle": {
+    "message": "Sonra nereye bakmalı"
+  },
+  "tourLater": {
+    "message": "“Alınanlar” ne aldığınızı, etkinlik günlüğü ne olduğunu gösterir. Uzantı simgesindeki sayı bekleyen oyunları, “!” ise bir mağazanın sizi beklediğini gösterir."
   },
   "howTo": {
     "message": "Nasıl kullanılır"
-  },
-  "gotIt": {
-    "message": "Anladım"
   },
   "updatedTo": {
     "message": "$1 sürümüne güncellendi."

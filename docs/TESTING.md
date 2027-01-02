@@ -59,6 +59,7 @@ What changed since 2.7.0 and hasn't been seen on the real stores yet. The first 
 - [ ] **Epic add-ons:** with the option on, an add-on at 100% off is listed with its own page, and claimed when you own its game.
 - [ ] **Steam, a day after the last visit:** games you own show as owned, not as free.
 - [ ] **Prime Gaming and IndieGala, switched on for the first time:** every destination and the wheel are ticked. If they were on before the update, nothing changed.
+- [ ] **Guided tour:** on a fresh install the popup offers it. Go through it with a second store switched on: after the browser's question about access, the next popup goes on at the same step.
 - [ ] **No internet:** disconnect, **Check now**, connect again. The popup says the store couldn't be reached, and checks it again after 15 minutes.
 
 ### Epic in another language

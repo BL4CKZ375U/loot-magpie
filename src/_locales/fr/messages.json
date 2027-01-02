@@ -197,14 +197,62 @@
   "welcome": {
     "message": "Bienvenue !"
   },
-  "welcomeText": {
-    "message": "Connectez-vous à vos boutiques dans ce navigateur, puis activez-les dans les Paramètres et cliquez une fois sur « Tout autoriser ». La première vérification a lieu 10 minutes après l'installation, ou dès que vous cliquez sur « Vérifier ». Les jeux sont d'abord listés, et vous choisissez s'ils doivent être récupérés automatiquement."
+  "tourWelcome": {
+    "message": "Loot Magpie trouve les jeux gratuits de vos boutiques et peut les récupérer pour vous. Une petite visite guidée ?"
+  },
+  "tourStart": {
+    "message": "Commencer la visite"
+  },
+  "tourSkip": {
+    "message": "Passer"
+  },
+  "tourBack": {
+    "message": "Retour"
+  },
+  "tourNext": {
+    "message": "Suivant"
+  },
+  "tourDone": {
+    "message": "Terminé"
+  },
+  "tourStep": {
+    "message": "Étape $1 sur $2"
+  },
+  "tourAgain": {
+    "message": "Revoir la visite guidée"
+  },
+  "tourStoresTitle": {
+    "message": "Choisissez vos boutiques"
+  },
+  "tourStores": {
+    "message": "Activez les boutiques que vous utilisez. Chacune a ses propres options juste en dessous."
+  },
+  "tourAccessTitle": {
+    "message": "Autoriser l'accès"
+  },
+  "tourAccess": {
+    "message": "Votre navigateur demande une seule fois si l'extension peut ouvrir les pages de vos boutiques. Utilisez le bouton en surbrillance. Si cette fenêtre se ferme, rouvrez-la et la visite continue."
+  },
+  "tourAccessDone": {
+    "message": "Vos boutiques ont tous les accès nécessaires."
+  },
+  "tourLogin": {
+    "message": "Connectez-vous sur les sites des boutiques, dans ce navigateur. L'extension ne demande jamais votre mot de passe."
+  },
+  "tourCheck": {
+    "message": "Ce bouton cherche tout de suite les jeux gratuits et les affiche dans la liste des jeux. Chacun a un bouton pour le récupérer. Les vérifications suivantes se font toutes seules tant que le navigateur est ouvert."
+  },
+  "tourAuto": {
+    "message": "C'est désactivé au départ."
+  },
+  "tourLaterTitle": {
+    "message": "Où regarder ensuite"
+  },
+  "tourLater": {
+    "message": "« Récupérés » montre ce que vous avez obtenu, et le journal d'activité ce qui s'est passé. Un nombre sur l'icône de l'extension signale des jeux en attente, et un « ! » une boutique qui a besoin de vous."
   },
   "howTo": {
     "message": "Mode d'emploi"
-  },
-  "gotIt": {
-    "message": "Compris"
   },
   "updatedTo": {
     "message": "Mise à jour vers la version $1 effectuée."
