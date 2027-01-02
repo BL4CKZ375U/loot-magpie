@@ -1823,6 +1823,15 @@
    ],
    "milestone": "2.8.0",
    "body": "A folded list of Steam's own tags in the Steam options. Nothing is skipped by default."
+  },
+  {
+   "id": "popup-small-cover-images-and-game-titles-that-page-translati",
+   "title": "Popup: small cover images, and game titles that page translation leaves alone",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "2.8.0",
+   "body": "Epic's covers are loaded at full size (about 500 KB each) for a picture 120 px wide; Epic's image server has small ones (about 12 KB). And the browser's page translation turns game titles into other words."
   }
  ]
 }
