@@ -355,6 +355,33 @@ const check = (name, ok, detail = '') => {
   check('Epic\'s login banner says to tick "Remember me"', /Tick “Remember me”/.test(epicLogin), epicLogin);
   check("…and another store's doesn't", /Log in/.test(steamLogin) && !/Remember me/.test(steamLogin), steamLogin);
   if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, 'login.png') });
+  // A check redraws the notices often: the keyboard's place and the answer to a click must survive that.
+  await redrawn({ running: { startedAt: Date.now(), message: 'Checking…' } });
+  const steamNotice = page.locator('#banners .banner', { hasText: 'not logged in to Steam' });
+  await steamNotice.getByRole('button', { name: 'Log in', exact: true }).focus();
+  await redrawn();
+  const place = await page.evaluate(() => `${document.activeElement.textContent} | ${document.activeElement.closest('.banner')?.textContent || ''}`);
+  check("A redraw keeps the keyboard's place in the notices, at the right store", /^Log in \| .*to Steam/.test(place), place.trim().slice(0, 60));
+  await page.evaluate(() => {
+    const real = chrome.runtime.sendMessage.bind(chrome.runtime);
+    chrome.runtime.sendMessage = (m) => (m.type === 'fgc:loggedIn' ? Promise.resolve({ ok: true, queued: true }) : real(m));
+  });
+  const goOn = (notice) => notice.locator('button').nth(1);
+  await goOn(steamNotice).click();
+  await page.evaluate(() => chrome.storage.local.set({ log: [] })); // the check goes on
+  await page.waitForTimeout(500);
+  check('"Queued" stays while the check runs', /^Queued/.test(await goOn(steamNotice).textContent()) && (await goOn(steamNotice).isDisabled()), await goOn(steamNotice).textContent());
+  check("…and only for that store", await goOn(page.locator('#banners .banner', { hasText: 'not logged in to Epic' })).isEnabled());
+  await redrawn({ running: null });
+  check('After the check it can be clicked again', /continue/.test(await goOn(steamNotice).textContent()) && (await goOn(steamNotice).isEnabled()), await goOn(steamNotice).textContent());
+  await sw.evaluate(() => chrome.storage.local.set({ running: { startedAt: Date.now(), message: 'Checking…' } }));
+  await page.waitForTimeout(500);
+  await goOn(steamNotice).click();
+  await page.waitForTimeout(2100);
+  const stayedOff = await goOn(steamNotice).isDisabled();
+  await sw.evaluate(() => chrome.storage.local.set({ running: null }));
+  await page.waitForTimeout(500);
+  check('…also when the check broke off', stayedOff && (await goOn(steamNotice).isEnabled()));
   await sw.evaluate(() => chrome.storage.local.set({ storeStatus: {} }));
   await page.waitForTimeout(700);
 

@@ -322,17 +322,19 @@ function render() {
 
 const guideLink = () => el('a', { href: GUIDE_URL, text: t('howTo'), onclick: (e) => { e.preventDefault(); openTab(GUIDE_URL); } });
 
+/** What "I've logged in, continue" answered, per store: shown until the check it started is over. */
+const loginAsked = new Map();
+
 function renderBanners() {
-  const box = $('banners');
-  box.replaceChildren();
+  const box = [];
   const allow = allowBox('banner');
-  if (allow) box.append(allow);
+  if (allow) box.push(allow);
   const ask = autoClaimCard();
-  if (ask) box.append(ask);
+  if (ask) box.push(ask);
   else if (state.whatsNew?.version) {
     // One card at a time: "What's new" waits while the auto-claim question is showing.
-    box.append(
-      el('div', { class: 'banner info' },
+    box.push(
+      el('div', { class: 'banner info', 'data-key': 'new' },
         el('span', { text: t('updatedTo', state.whatsNew.version) }),
         el('button', { text: t('whatsNew'), onclick: () => { openTab(`${SITE_URL}changelog/`); send({ type: 'fgc:dismissWhatsNew' }); } }),
         el('button', { class: 'ghosty', text: t('dismiss'), 'aria-label': t('dismissWhatsNew'), onclick: () => send({ type: 'fgc:dismissWhatsNew' }) })
@@ -343,19 +345,30 @@ function renderBanners() {
     if (!state.settings.stores[s] || !access[s]) continue;
     const st = state.storeStatus[s]?.status;
     if (st === 'notLoggedIn') {
-      box.append(
-        el('div', { class: 'banner login' },
+      let asked = loginAsked.get(s);
+      // Over: a check ended since, or none is running (it broke off) although it had time to begin.
+      if (asked && (state.lastRun?.at >= asked.at || (!state.running && Date.now() - asked.at > 2000))) {
+        loginAsked.delete(s);
+        asked = null;
+      }
+      box.push(
+        el('div', { class: 'banner login', 'data-key': s },
           el('span', { text: t('notLoggedInTo', storeName(s)) }),
           el('button', { text: t('logIn'), onclick: () => openTab(STORES[s].loginUrl) }),
           el('button', {
             class: 'ghosty',
-            text: t('loggedInContinue'),
+            text: asked ? asked.text : t('loggedInContinue'),
             title: t('loggedInTitle', storeName(s)),
+            disabled: !!asked,
             onclick: async (e) => {
               const b = e.currentTarget;
               b.disabled = true;
+              const at = Date.now();
               const r = await send({ type: 'fgc:loggedIn', store: s });
               b.textContent = r?.queued ? t('queued') : r?.ok ? t('checking') : t('couldNotStart');
+              if (!r?.ok) return;
+              loginAsked.set(s, { text: b.textContent, at });
+              renderBanners(); // a redraw meanwhile has put another button there
             },
           }),
           // Signed out after claims worked: the option for that, without looking for it.
@@ -365,14 +378,15 @@ function renderBanners() {
         )
       );
     } else if (st === 'noPrime') {
-      box.append(el('div', { class: 'banner' }, el('span', { text: t('noPrimeText') })));
+      box.push(el('div', { class: 'banner' }, el('span', { text: t('noPrimeText') })));
     }
   }
   // Last and least: only when no other card or banner is showing.
-  if (!box.childElementCount && !currentStep()) {
+  if (!box.length && !currentStep()) {
     const rate = rateCard();
-    if (rate) box.append(rate);
+    if (rate) box.push(rate);
   }
+  redraw($('banners'), ...box);
 }
 
 /* ------------------------------------------------- the guided tour */
