@@ -26,14 +26,14 @@
     "shared": "0b6078e0a136cb77"
   },
   "fab": {
-    "version": "2.5.0-rc.2",
-    "date": "2026-12-31",
+    "version": "2.8.0-rc.4",
+    "date": "2027-01-02",
     "browser": "Chrome",
     "games": [
       "Animals - Low Poly Animated Pack"
     ],
     "inLibrary": true,
-    "code": "5f4340606871ce04",
-    "shared": "0b6078e0a136cb77"
+    "code": "3c143016c86200a7",
+    "shared": "974f759747a29b99"
   }
 }
