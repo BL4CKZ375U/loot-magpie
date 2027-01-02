@@ -1832,6 +1832,14 @@
    ],
    "milestone": "2.8.0",
    "body": "Epic's covers are loaded at full size (about 500 KB each) for a picture 120 px wide; Epic's image server has small ones (about 12 KB). And the browser's page translation turns game titles into other words."
+  },
+  {
+   "id": "website-a-list-of-the-games-that-are-free-right-now-with-an",
+   "title": "Website: a list of the games that are free right now, with an RSS feed",
+   "labels": [
+    "enhancement"
+   ],
+   "body": "A page that gives people a reason to come back: games that are free to keep now, until when, and where. Made on GitHub a few times a day, so visitors' browsers ask nobody but our own page. No list may ever be published empty because a source failed, and ended games never show."
   }
  ]
 }
