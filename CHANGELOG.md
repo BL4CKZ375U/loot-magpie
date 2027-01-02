@@ -7,6 +7,8 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.8.0-rc.5] — 2027-01-02
+
 ### Added
 - Four more languages for the popup and notifications: Ukrainian, Traditional Chinese, Vietnamese and Czech (17 in all). They are machine-assisted and still need a native speaker; corrections are welcome. ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
 

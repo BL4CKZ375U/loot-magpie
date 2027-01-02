@@ -51,8 +51,9 @@ For each store, click **Claim now** on one game:
 
 What changed since 2.7.0 and hasn't been seen on the real stores yet. The first two decide whether it can be released (`npm run release-proof`); the rest can follow.
 
-- [ ] **Epic:** claim a free game with an account that doesn't own it. The log ends with "checked: in your library".
-- [ ] **Fab:** claim a free asset, signed in on fab.com itself. Best with Fab set to another language, and from the EU, where it asks about the 14-day right of withdrawal.
+- [x] **Epic:** claim a free game with an account that doesn't own it. The log ends with "checked: in your library".
+- [x] **Fab:** claim a free asset, signed in on fab.com itself. Best with Fab set to another language, and from the EU, where it asks about the 14-day right of withdrawal.
+- [ ] **New popup (rc.5):** all three tabs, a store off and on again, one claim; in light and in dark mode.
 - [ ] **Notification:** minimize the browser, click a "claimed" notification. The window comes back with the popup open at **Claimed**.
 - [ ] **Several accounts:** switch the account in a store, click **I switched accounts** in Settings. Its games are claimed again and the history keeps the old ones.
 - [ ] **Epic signs you out:** with **Use the account Epic remembers** on, a claim while signed out clicks the account and goes on. Epic may show a security check first.
