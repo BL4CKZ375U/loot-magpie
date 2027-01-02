@@ -7,6 +7,50 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.8.0] — 2027-01-02
+
+### Added
+- A short guided tour after a fresh install, instead of the long welcome text. It marks the real buttons, goes on where it was when the popup closed, and can be skipped. Updates don't start it; Settings has **Show the tour again**. ([#163](https://github.com/BL4CKZ375U/loot-magpie/issues/163))
+- Four more languages for the popup and notifications: Ukrainian, Traditional Chinese, Vietnamese and Czech (17 in all). They are machine-assisted and still need a native speaker; corrections are welcome. ([#154](https://github.com/BL4CKZ375U/loot-magpie/issues/154))
+- **I switched accounts**, under each store in Settings: its games are checked afresh for the new account, and your history stays. ([#157](https://github.com/BL4CKZ375U/loot-magpie/issues/157))
+- A reminder, once, when a game that's still unclaimed is in its last free day. It's part of "New free games" notifications. ([#129](https://github.com/BL4CKZ375U/loot-magpie/issues/129))
+- The Claimed tab says what your claimed games normally cost in total, for those with a known price, and the CSV has a column for it. ([#126](https://github.com/BL4CKZ375U/loot-magpie/issues/126))
+- Under the list: which of your stores have nothing free right now, and a store that couldn't be read says why, with a **Retry** button. ([#128](https://github.com/BL4CKZ375U/loot-magpie/issues/128), [#147](https://github.com/BL4CKZ375U/loot-magpie/issues/147))
+- Epic: an option to also claim add-ons that are 100% off. Off at first. ([#130](https://github.com/BL4CKZ375U/loot-magpie/issues/130))
+- Epic: an option to use the account Epic's sign-in page still offers when you were signed out. Off at first. It never enters a password. Tested on a copy of that page; not yet seen on the real one. ([#132](https://github.com/BL4CKZ375U/loot-magpie/issues/132))
+- Steam: skip games by tag, such as Horror, Anime or VR. ([#149](https://github.com/BL4CKZ375U/loot-magpie/issues/149))
+- Website: [what's free right now](https://bl4ckz375u.github.io/loot-magpie/free-games/), in 17 languages and made eight times a day: pictures, normal prices, end dates in your own time zone, search, filters, Steam's review scores, and an RSS feed. ([#151](https://github.com/BL4CKZ375U/loot-magpie/issues/151), [#166](https://github.com/BL4CKZ375U/loot-magpie/issues/166), [#167](https://github.com/BL4CKZ375U/loot-magpie/issues/167), [#168](https://github.com/BL4CKZ375U/loot-magpie/issues/168), [#170](https://github.com/BL4CKZ375U/loot-magpie/issues/170))
+- Website: a comparison with the extension that is called Free Game Claimer. ([#152](https://github.com/BL4CKZ375U/loot-magpie/issues/152))
+- SECURITY.md: how to report a security problem, and what we never ask for. ([#153](https://github.com/BL4CKZ375U/loot-magpie/issues/153))
+- For maintainers: releases can also go to Microsoft Edge Add-ons, `--epic-lang` makes a test build that opens Epic in another language, and notes on Safari. ([#135](https://github.com/BL4CKZ375U/loot-magpie/issues/135), [#142](https://github.com/BL4CKZ375U/loot-magpie/issues/142), [#162](https://github.com/BL4CKZ375U/loot-magpie/issues/162))
+
+### Changed
+- Popup: a light look when the browser's theme is light, and a calmer design in both. States no longer look like buttons, borders are easy to see, text and buttons are bigger, and a store's options are folded until you need them. Notices scroll away with the list. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
+- Prime Gaming: every destination is ticked from the start, not just the Amazon Games app. If you already use Prime Gaming, your choice stays. ([#164](https://github.com/BL4CKZ375U/loot-magpie/issues/164))
+- IndieGala: the daily Wheel of Fortune is on as soon as you switch IndieGala on. Automatic checks only spin it when IndieGala's games are claimed automatically too; **Check now** always does. If you already use IndieGala, your choice stays. ([#165](https://github.com/BL4CKZ375U/loot-magpie/issues/165))
+- "Claimed" and wheel notifications open the popup at **Claimed**, the others at **Free Games**. ([#143](https://github.com/BL4CKZ375U/loot-magpie/issues/143))
+- Games that aren't sold in your region are in a group of their own. ([#158](https://github.com/BL4CKZ375U/loot-magpie/issues/158))
+- Epic's cover images load in a small size (about 12 KB instead of 500), and the browser's page translation leaves game titles alone. ([#150](https://github.com/BL4CKZ375U/loot-magpie/issues/150))
+- Website: a new design that follows your system's light or dark theme, a note for phones, and links to other websites open in a new tab. ([#152](https://github.com/BL4CKZ375U/loot-magpie/issues/152), [#168](https://github.com/BL4CKZ375U/loot-magpie/issues/168), [#171](https://github.com/BL4CKZ375U/loot-magpie/issues/171))
+- README: shorter at the top, with a table of permissions, and it says that on a free order the extension accepts giving up the EU's right of withdrawal, on Epic and Fab. Store texts: STOVE is listed, and the line about pauses no longer promises what stores will do. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123), [#153](https://github.com/BL4CKZ375U/loot-magpie/issues/153))
+- For maintainers: the checks run side by side, nothing is published unless all pass, and a test that fails on the first try says why. ([#141](https://github.com/BL4CKZ375U/loot-magpie/issues/141), [#145](https://github.com/BL4CKZ375U/loot-magpie/issues/145))
+
+### Fixed
+- Clicking a notification opens the real popup again when the browser is behind other windows or minimized. Before, the popup's page opened in a tab, squeezed into a corner. Where the browser doesn't allow it, the popup gets a small window of its own. ([#143](https://github.com/BL4CKZ375U/loot-magpie/issues/143))
+- Popup: every game can be opened with the keyboard, the arrow keys go through the tabs, and a redraw during a check no longer loses the keyboard's place or closes a group you opened. ([#172](https://github.com/BL4CKZ375U/loot-magpie/issues/172))
+- A game that was "not free" or "not available" once is claimed when the store gives it away again. Before, it stayed skipped until you clicked **Claim now**. ([#146](https://github.com/BL4CKZ375U/loot-magpie/issues/146))
+- When a store can't be reached, it's checked again after 15 minutes instead of at the next scheduled check. ([#147](https://github.com/BL4CKZ375U/loot-magpie/issues/147))
+- Fab in the EU: after a free order, the checkout can ask you to give up the 14-day right of withdrawal. The extension now presses "I accept" there, as it already did on Epic. Only on an order that costs nothing, and only when the text names that right. Tested on copies; not yet seen on a real order. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
+- Fab: when its checkout closes without an order, that is reported after half a minute and the next asset gets its turn, instead of waiting 4 minutes. ([#124](https://github.com/BL4CKZ375U/loot-magpie/issues/124))
+- Fab: its pages open in English, which the extension knows, whatever your account's language is. Your setting on Fab stays as it is. ([#125](https://github.com/BL4CKZ375U/loot-magpie/issues/125))
+- Fab: prices written as "20 US$" or with a code such as "20 PLN" count as prices in the checkout. ([#123](https://github.com/BL4CKZ375U/loot-magpie/issues/123))
+- Epic: a checkout that shows the normal price or "Pay Now" for a moment is given time for the discount to arrive. Nothing is pressed meanwhile. ([#148](https://github.com/BL4CKZ375U/loot-magpie/issues/148))
+- Epic: an error page in front of a game is loaded once more before it counts as an age check that needs you. ([#148](https://github.com/BL4CKZ375U/loot-magpie/issues/148))
+- Epic: an answer without a list of games is an error, and the last list stays. Text that a page's scripts hold no longer counts as shown, which could have looked like a finished order. ([#159](https://github.com/BL4CKZ375U/loot-magpie/issues/159))
+- Steam: games you own could show as free when Steam's sign-in had lapsed after a day. One game page is opened for a few seconds to renew it, at most once a day. ([#131](https://github.com/BL4CKZ375U/loot-magpie/issues/131))
+- Steam: after it refuses a check, automatic checks leave it alone for a day. ([#127](https://github.com/BL4CKZ375U/loot-magpie/issues/127))
+- Firefox for Android: the popup fills the screen, and the option to claim in a window isn't shown, since there are none. Nobody has tried claiming on a phone yet. ([#133](https://github.com/BL4CKZ375U/loot-magpie/issues/133))
+
 ## [2.8.0-rc.5] — 2027-01-02
 
 ### Added
