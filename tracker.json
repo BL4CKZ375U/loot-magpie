@@ -1865,6 +1865,15 @@
     "help wanted"
    ],
    "body": "Similar tools have them. They need a native speaker to check them first, like the 13 there are now."
+  },
+  {
+   "id": "an-epic-age-check-shouldn-t-hold-up-the-other-games",
+   "title": "An Epic age check shouldn't hold up the other games",
+   "labels": [
+    "enhancement",
+    "store: epic"
+   ],
+   "body": "While the tab waits up to ten minutes for your date of birth or PIN, no other game is claimed. The others could go first."
   }
  ]
 }
