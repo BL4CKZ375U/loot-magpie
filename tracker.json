@@ -1840,6 +1840,14 @@
     "enhancement"
    ],
    "body": "A page that gives people a reason to come back: games that are free to keep now, until when, and where. Made on GitHub a few times a day, so visitors' browsers ask nobody but our own page. No list may ever be published empty because a source failed, and ended games never show."
+  },
+  {
+   "id": "website-say-on-phones-that-it-s-for-a-computer-and-fix-what",
+   "title": "Website: say on phones that it's for a computer, and fix what a new visitor trips over",
+   "labels": [
+    "enhancement"
+   ],
+   "body": "From a fresh look on a phone and a computer: phones offer \"Add to Chrome\" although Chrome there can't install extensions; the first screen names the old name, which is now another project's; the Epic page leaves out the EU's right-of-withdrawal question; the changelog page shows versions nobody can install yet; all videos load at once; \"Is it safe?\" is missing from the menu; permissions aren't explained one by one."
   }
  ]
 }
