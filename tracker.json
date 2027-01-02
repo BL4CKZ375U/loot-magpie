@@ -1903,6 +1903,16 @@
    ],
    "milestone": "2.8.0",
    "body": "They are skipped, but stay at the end of Free now, where they look like something to do."
+  },
+  {
+   "id": "an-answer-without-a-list-counts-as-nothing-free-and-hidden-p",
+   "title": "An answer without a list counts as \"nothing free\", and hidden page scripts can count as text",
+   "labels": [
+    "bug",
+    "store: epic"
+   ],
+   "milestone": "2.8.0",
+   "body": "Two ways to believe something wrong, found by comparing with failures of other tools. When Epic answers without its list, the games disappear from the popup; the last list should stay, with an error. And while a page's styles are still loading, its \"text\" includes its scripts, which hold every message the store knows, also \"thanks for your order\"."
   }
  ]
 }
