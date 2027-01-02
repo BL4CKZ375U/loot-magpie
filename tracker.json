@@ -1913,6 +1913,16 @@
    ],
    "milestone": "2.8.0",
    "body": "Two ways to believe something wrong, found by comparing with failures of other tools. When Epic answers without its list, the games disappear from the popup; the last list should stay, with an error. And while a page's styles are still loading, its \"text\" includes its scripts, which hold every message the store knows, also \"thanks for your order\"."
+  },
+  {
+   "id": "gog-a-code-can-be-marked-redeemed-because-another-game-arriv",
+   "title": "GOG: a code can be marked redeemed because another game arrived",
+   "labels": [
+    "bug",
+    "store: gog",
+    "needs real claim"
+   ],
+   "body": "When redeeming a Prime code on GOG, any new game in the library counts as success, so a game added in another tab at that moment can hide a refused code. Only GOG's own success message should count. Changing that file means a release needs a real code redeemed first, so it waits for the next Prime code for GOG."
   }
  ]
 }
