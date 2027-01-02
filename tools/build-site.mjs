@@ -141,15 +141,28 @@ function freeGames() {
   const stores = Object.entries(list.stores)
     .map(([s, { games }]) => ({ s, name: HEADINGS[s] || STORES[s].name, games: games.filter((g) => !g.until || Date.parse(g.until) > now).sort((a, b) => (Date.parse(a.until) || Infinity) - (Date.parse(b.until) || Infinity)) }))
     .filter((x) => x.games.length);
-  const line = (g) => `<li><a href="${esc(g.url)}" rel="nofollow noopener">${esc(g.title)}</a> <span>${[
-    g.where && esc(g.where),
-    g.worth && `normally $${g.worth.toFixed(2)}`,
-    g.from ? `free from ${when(g.from)}` : g.until ? `until <time datetime="${esc(g.until)}">${when(g.until)}</time>` : 'no end date known',
-  ].filter(Boolean).join(' · ')}</span></li>`;
-  const body = stores.map(({ name, games }) => {
-    const ul = (part) => `<ul class="free">${part.map(line).join('')}</ul>`;
-    const rest = games.length > 12 ? `<details><summary>${games.length - 10} more</summary>${ul(games.slice(10))}</details>` : '';
-    return `  <h2>${name}</h2>\n  ${ul(rest ? games.slice(0, 10) : games)}${rest}`;
+  const PICTURES = path.join(ROOT, '.free-games-img');
+  const day = (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+  // GamerPower gives a day, not a time.
+  const end = (g) => (/T23:59:00/.test(g.until) ? day(g.until) : when(g.until));
+  const picture = (g, name) => {
+    if (!/^[0-9a-f]{16}\.\w+$/.test(g.picture || '') || !fs.existsSync(path.join(PICTURES, g.picture))) return `<span class="noart">${name}</span>`;
+    fs.mkdirSync(path.join(OUT, 'free-games', 'img'), { recursive: true });
+    fs.copyFileSync(path.join(PICTURES, g.picture), path.join(OUT, 'free-games', 'img', g.picture));
+    return `<img src="img/${g.picture}" alt="" width="360" height="203" loading="lazy">`;
+  };
+  const card = (name) => (g) => `<li class="game">
+      <div class="art">${picture(g, name)}</div>
+      <h3><a href="${esc(g.url)}" rel="nofollow noopener">${esc(g.title)}</a></h3>
+      ${g.about ? `<p class="about">${esc(g.about)}</p>` : ''}
+      <p class="price">${g.worth ? `<s aria-label="normally $${g.worth.toFixed(2)}">$${g.worth.toFixed(2)}</s> ` : ''}<strong>${g.from ? 'Free soon' : 'Free'}</strong>${g.kind && !['Free', 'Coming up'].includes(g.kind) ? ` <span class="kind">${esc(g.kind)}</span>` : ''}${[g.where && esc(g.where), g.liked && `${Number(g.liked)}% like it`].filter(Boolean).map((x) => ` · ${x}`).join('')}</p>
+      <p class="end">${g.from ? `From ${when(g.from)}` : g.until ? `Until <time datetime="${esc(g.until)}">${end(g)}</time>` : 'No end date known'}</p>
+    </li>`;
+  const jump = stores.length > 1 ? `  <nav class="toc" aria-label="Stores">${stores.map(({ s, name, games }) => `<a href="#${s}">${name} <small>${games.length}</small></a>`).join('')}</nav>\n` : '';
+  const body = jump + stores.map(({ s, name, games }) => {
+    const ul = (part) => `<ul class="games">${part.map(card(name)).join('')}</ul>`;
+    const rest = games.length > 12 ? `<details><summary>Show ${games.length - 9} more from ${name}</summary>${ul(games.slice(9))}</details>` : '';
+    return `  <h2 id="${s}">${name}</h2>\n  ${ul(rest ? games.slice(0, 9) : games)}${rest}`;
   }).join('\n') || '  <p>The list is being made. Please look again in a few minutes.</p>';
   const now_ = stores.flatMap((x) => x.games.filter((g) => !g.from).map((g) => ({ ...g, store: x.name })));
   const feed = [...now_].sort((a, b) => Date.parse(b.since) - Date.parse(a.since)).slice(0, 60);

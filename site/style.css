@@ -114,10 +114,31 @@ details p { max-width: 46em; color: #c4ccd6; }
 
 .phone { display: none; }
 @media (hover: none) and (pointer: coarse) { .phone { display: block; } }
-.free { list-style: none; padding: 0; margin: 0; }
-.free li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--line); }
-.free li:first-child { border-top: 0; }
-.free span { color: var(--muted); font-size: 15px; }
+/* The page with what's free right now. */
+.freebies { padding: 8px 0 32px; }
+.freebies h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; margin: 24px 0 14px; }
+.freebies > p { max-width: 46em; }
+.freebies h2 { font-size: 26px; margin: 44px 0 16px; scroll-margin-top: 12px; }
+.toc small { color: var(--muted); }
+.games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+.game { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.game:hover, .game:focus-within { border-color: var(--accent); }
+.art { position: relative; aspect-ratio: 16 / 9; background: #1f1746; }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.noart { display: grid; place-items: center; height: 100%; color: #dcd7f3; font-weight: 650; }
+.kind { margin-inline-start: 6px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); font-size: 13px; }
+.game h3 { margin: 12px 14px 4px; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.game h3 a { color: var(--text); text-decoration: none; }
+.game h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.game h3 a:focus-visible { outline: none; }
+.game:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.game p { margin: 0 14px 4px; font-size: 14px; color: var(--muted); }
+.game .about { color: #b4bdc9; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.game .price { margin-top: auto; padding-top: 6px; }
+.game .price strong { color: var(--accent); }
+.game .end { margin-bottom: 14px; color: var(--text); }
+.freebies details { margin-top: 20px; }
+.freebies details .games { margin-top: 14px; }
 
 @media (max-width: 960px) {
   .stores { grid-template-columns: repeat(2, minmax(0, 1fr)); }

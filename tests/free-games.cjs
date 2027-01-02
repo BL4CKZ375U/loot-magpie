@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const { entries, leftOver } = await import('../tools/free-games.mjs');
+  const { entries, epicSales, leftOver } = await import('../tools/free-games.mjs');
   const now = Date.parse('2027-01-02T12:00:00Z');
   const item = (key, more) => ({ key, store: 'epic', title: key, url: `https://store.epicgames.com/en-US/p/${key}`, status: 'available', endDate: '2027-01-07T16:00:00.000Z', ...more });
   const list = entries([
@@ -17,6 +17,25 @@ const assert = require('node:assert/strict');
   assert.equal(list[0].since, '2026-12-31T16:00:00.000Z', 'the same giveaway is not new again');
   assert.equal(list[1].since, '2027-01-02T12:00:00.000Z', 'another end date is a new giveaway');
   assert.equal(list[1].from, '2027-01-07T16:00:00.000Z');
+
+  // Epic's 100%-off sales, as GamerPower's feed gives them.
+  const gp = (id, title, more) => ({ id, title, type: 'Game', status: 'Active', worth: '$4.99', platforms: 'PC, Epic Games Store', end_date: '2027-01-09 23:59:00', thumbnail: 'https://www.gamerpower.com/a.jpg', open_giveaway_url: `https://www.gamerpower.com/open/${id}`, ...more });
+  const weekly = [item('big-heist', { title: 'BIG HEIST 3', kind: 'weekly' })];
+  const sales = epicSales([
+    gp(1, 'Big Heist 3 (Epic Games) Giveaway', { worth: '$29.99' }),
+    gp(2, 'Small Sale (Epic Games) Giveaway'),
+    gp(3, 'Phone Game (Mobile) Giveaway', { platforms: 'Epic Games Store, iOS, Android' }),
+    gp(4, 'Extras (Epic Games) Giveaway', { type: 'DLC' }),
+    gp(5, 'Other (Steam) Giveaway', { platforms: 'PC, Steam' }),
+    gp(6, 'Bad Link (Epic Games) Giveaway', { open_giveaway_url: 'javascript:alert(1)' }),
+    gp(7, 'No End (Epic Games) Giveaway', { end_date: 'N/A', worth: 'N/A' }),
+  ], weekly);
+  assert.deepEqual(sales.map((g) => [g.title, g.worth || null, g.endDate]), [['Small Sale', 4.99, '2027-01-09T23:59:00.000Z'], ['No End', null, null]]);
+  assert.equal(weekly[0].worth, 29.99, 'the weekly game is not listed twice, and gets its price');
+  const shown = entries([...weekly, ...sales], [], now);
+  assert.deepEqual(shown.map((g) => g.kind), ['Free this week', '100% off', '100% off']);
+  assert.equal(shown[1].image, 'https://www.gamerpower.com/a.jpg');
+  assert.ok(!('image' in entries([item('x', { image: 'javascript:alert(1)' })], [], now)[0]));
 
   const old = { at: '2027-01-01T12:00:00Z', games: [{ key: 'a', until: '2027-01-02T11:00:00Z' }, { key: 'b', until: '2027-01-03T11:00:00Z' }, { key: 'c', until: null }] };
   assert.deepEqual(leftOver(old, now).map((g) => g.key), ['b', 'c'], 'a store that cannot be read keeps what has not ended');
