@@ -2001,6 +2001,15 @@
     "area: website"
    ],
    "body": "Compared with the free-games page of another claimer on 2 January. Ideas only, no code or text copied.\n\nIt has and ours lacks: search, sorting, filters, Steam's review scores, genres, free add-ons, Epic's phone games, and a list of what ended recently.\n\nOurs also gets what it lacks: times in the visitor's own time zone with a countdown, and a mark for games already claimed (kept only in the visitor's browser).\n\nLinks to other websites open in a new tab, on every page."
+  },
+  {
+   "id": "website-epic-s-100-off-sales-from-egdata-which-github-can-re",
+   "title": "Website: Epic's 100%-off sales from egdata, which GitHub can read",
+   "labels": [
+    "enhancement",
+    "area: website"
+   ],
+   "body": "Epic's store search asks servers for a browser check, so new sales on the free-games page come from GamerPower, which only tells the last day.\n\negdata.app tracks Epic's store and has an API with a free key (repository secret EGDATA_API_KEY; it can only read free games and search).\n\n1. Compare its answer with the page's list on GitHub, without using it.\n2. If it's right and has end times, use it first and GamerPower as the fallback."
   }
  ]
 }
