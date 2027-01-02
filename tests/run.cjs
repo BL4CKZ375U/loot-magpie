@@ -2,7 +2,9 @@
 // Usage: npm test [-- <scenario> ...]   (FGC_TEST_JOBS=n to change parallelism; 1 = one at a time)
 // Needs a build first (npm run build) and Playwright's Chromium.
 const { spawn, execFileSync } = require('child_process');
+const fs = require('fs');
 const path = require('path');
+const { WORK } = require('./helpers.cjs');
 
 const node = process.execPath;
 const e2e = path.join(__dirname, 'e2e.cjs');
@@ -11,6 +13,25 @@ const all = execFileSync(node, [e2e, '--list'], { encoding: 'utf8' }).trim().spl
 const scenarios = only.length ? all.filter((s) => only.includes(s)) : all;
 const jobs = Math.max(1, Number(process.env.FGC_TEST_JOBS) || 3);
 const TIMEOUT_MS = 5 * 60_000;
+// The log of every failed try is kept here, also when the scenario passes the second time.
+const KEPT = path.join(WORK, 'failed');
+// Chromium's own messages are part of each log: they can say why a page's process crashed.
+const env = { ...process.env, DEBUG: [process.env.DEBUG, 'pw:browser'].filter(Boolean).join() };
+
+function keep(r) {
+  fs.mkdirSync(KEPT, { recursive: true });
+  const file = path.join(KEPT, `${new Date().toISOString().replace(/[:.]/g, '-')}-${r.name}.log`);
+  fs.writeFileSync(file, r.out);
+  return file;
+}
+
+/** In a few words, why a try failed. */
+function reason(r) {
+  const page = r.out.match(/CRASHED (.*)/)?.[1];
+  if (page || /Error: Target crashed|Service worker restarted/.test(r.out)) return `the browser crashed${page ? ` (${page})` : ''}`;
+  if (r.killed) return `no end after ${TIMEOUT_MS / 60_000} minutes`;
+  return r.out.includes(`[${r.name}] FAIL`) ? 'a check failed' : 'the test script stopped with an error';
+}
 
 // One browser launch at a time: each scenario starts its browser only once the previous
 // one has printed "fgc:launched" (or exited). Launching several at once loads the machine
@@ -23,7 +44,7 @@ function run(name, file, args) {
   launchLock = new Promise((r) => (release = r));
   return previous.then(() => new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(node, [file, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(node, [file, ...args], { stdio: ['ignore', 'pipe', 'pipe'], env });
     let out = '';
     const launchTimer = setTimeout(release, 30_000);
     child.stdout.on('data', (d) => {
@@ -31,13 +52,14 @@ function run(name, file, args) {
       if (out.includes('fgc:launched')) setTimeout(release, 1000);
     });
     child.stderr.on('data', (d) => (out += d));
-    const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS);
+    let killed = false;
+    const timer = setTimeout(() => { killed = true; child.kill('SIGKILL'); }, TIMEOUT_MS);
     child.on('close', (code) => {
       clearTimeout(timer);
       clearTimeout(launchTimer);
       release();
       const secs = Math.round((Date.now() - started) / 1000);
-      resolve({ name, ok: code === 0, secs, out });
+      resolve({ name, ok: code === 0, secs, out, killed });
     });
   }));
 }
@@ -51,6 +73,7 @@ function run(name, file, args) {
       const r = await run(name, e2e, [name]);
       console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${name.padEnd(14)} ${String(r.secs).padStart(3)} s`);
       // Always shown, so a scenario that then passes alone still leaves its evidence.
+      if (!r.ok) r.file = keep(r);
       if (!r.ok) console.log(`\n===== first run of ${name} (failed) =====\n${r.out}\n===== end of ${name} =====\n`);
       results.push(r);
     }
@@ -65,14 +88,16 @@ function run(name, file, args) {
   if (jobs > 1) {
     for (const r of results.filter((x) => !x.ok)) {
       let again = await run(r.name, e2e, [r.name]);
+      if (!again.ok) keep(again);
       console.log(`${again.ok ? 'PASS' : 'FAIL'}  ${r.name.padEnd(14)} ${String(again.secs).padStart(3)} s  (run again, alone)`);
       // Chromium itself crashing ("Target crashed", thrown inside Playwright) says nothing
       // about the extension: one more try, only for that. A failed check still fails.
       if (!again.ok && /Error: Target crashed/.test(again.out)) {
         again = await run(r.name, e2e, [r.name]);
+        if (!again.ok) keep(again);
         console.log(`${again.ok ? 'PASS' : 'FAIL'}  ${r.name.padEnd(14)} ${String(again.secs).padStart(3)} s  (browser crashed; run once more)`);
       }
-      if (again.ok) retried.push(r.name);
+      if (again.ok) retried.push(r);
       results[results.indexOf(r)] = again;
     }
   }
@@ -88,6 +113,9 @@ function run(name, file, args) {
   const failed = results.filter((r) => !r.ok);
   for (const r of failed) console.log(`\n----- ${r.name} -----\n${r.out}`);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
-  if (retried.length) console.log(`passed only when run again alone: ${retried.join(', ')}`);
+  if (retried.length) {
+    console.log(`passed only when run again alone: ${retried.map((r) => r.name).join(', ')}`);
+    for (const r of retried) console.log(`  ${r.name}, first try: ${reason(r)}; log: ${r.file}`);
+  }
   process.exit(failed.length ? 1 : 0);
 })();

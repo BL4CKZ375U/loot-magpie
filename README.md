@@ -184,7 +184,7 @@ Node 22. `npm ci` installs the dev tools: ESLint, TypeScript (type checking only
 | `npm run canary` | Checks the live stores still answer the way the extension expects (Epic, Steam, GOG, IndieGala, other stores). Runs four times a day on GitHub as **Store check**; a failed run emails you |
 
 The first time, Playwright needs its Chromium: `npx playwright install chromium`.
-Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). A scenario that fails while others run gets one more run, alone, and the summary names it, so flakiness is never hidden.
+Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). A scenario that fails while others run gets one more run, alone, and the summary names it with the reason, so flakiness is never hidden. The log of each failed try is kept in `fgc-tests/failed` in the temp folder (or in `FGC_TEST_DIR`).
 GitHub Actions runs `npm run check` steps on every push and pull request.
 
 ## Website

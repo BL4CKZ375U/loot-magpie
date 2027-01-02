@@ -1790,6 +1790,60 @@ if (scenario === '--list') {
   process.exit(0);
 }
 
+// What the browser's pages do, written down as it happens (tests/run.cjs shows it when the try fails).
+// When a page's process crashes, Playwright may throw "Target crashed" from its own message handler,
+// which says neither which page it was nor when; or nothing at all, and the scenario waits for minutes.
+const started = Date.now();
+const note = (what) => console.log(`${((Date.now() - started) / 1000).toFixed(1)} s  page ${what}`);
+let stopped = false;
+function fail(e) {
+  if (stopped) return;
+  stopped = true;
+  console.error(e);
+  setTimeout(() => process.exit(1), 300); // the line that names the crashed page can come just after the error
+}
+function watchPages(ctx) {
+  const watch = (p) => {
+    const url = () => p.url().slice(0, 100);
+    note(`opened ${url()}`);
+    p.on('framenavigated', (f) => { if (f === p.mainFrame()) note(`at ${url()}`); });
+    p.on('close', () => note(`closed ${url()}`));
+    p.on('crash', () => { note(`CRASHED ${url()}`); fail(new Error('Target crashed')); });
+  };
+  ctx.pages().forEach(watch);
+  ctx.on('page', watch);
+}
+process.on('uncaughtException', fail); // a rejection nobody handles ends up here too
+
+/**
+ * Claim tabs are created blank and sent to the store at once. With Playwright attached, about one in
+ * a hundred then stays blank; when the extension sends it again after 8 seconds, Playwright calls the
+ * page crashed and the scenario is lost (#141). Without Playwright that didn't happen in 1,241 tabs.
+ * So here the extension gets its new tab once the blank page is there. What it does when a tab does
+ * stay blank is tested by the scenario "blanktab".
+ */
+const settleBlankTabs = (sw) => sw.evaluate(() => {
+  const settled = async (tabId) => {
+    for (let i = 0; i < 80; i++) {
+      const t = await chrome.tabs.get(tabId).catch(() => null);
+      if (!t || t.status === 'complete') return;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+  };
+  const { create } = chrome.tabs;
+  chrome.tabs.create = async (o) => {
+    const tab = await create.call(chrome.tabs, o);
+    if (o.url === 'about:blank') await settled(tab.id);
+    return tab;
+  };
+  const createWindow = chrome.windows.create;
+  chrome.windows.create = async (o) => {
+    const win = await createWindow.call(chrome.windows, o);
+    if (o.url === 'about:blank' && win?.tabs?.[0]) await settled(win.tabs[0].id);
+    return win;
+  };
+});
+
 (async () => {
   const sc = scenarios[scenario];
   if (!sc) throw new Error(`unknown scenario "${scenario}" (see --list)`);
@@ -1797,6 +1851,7 @@ if (scenario === '--list') {
   const profile = path.join(WORK, `profile-${scenario}`);
   fs.rmSync(profile, { recursive: true, force: true });
   const ctx = await chromium.launchPersistentContext(profile, launchOptions(ext));
+  watchPages(ctx);
   const st = { hits: [] };
   await ctx.route(/\.(invalid)\/|^https:\/\/x\//, (r) => r.fulfill({ status: 404, body: '' }));
   await sc.routes(ctx, st);
@@ -1832,6 +1887,8 @@ if (scenario === '--list') {
     await chrome.storage.local.set({ settings });
     await chrome.alarms.clear('fgc-soon');
   }, { stores: sc.stores, extra: sc.settings || {}, newDefaults: !!sc.newDefaults });
+
+  await settleBlankTabs(sw);
 
   // Tell tests/run.cjs the browser is up, so it can launch the next one.
   console.log('fgc:launched');
@@ -1879,5 +1936,5 @@ if (scenario === '--list') {
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   fs.rmSync(ext, { recursive: true, force: true });
-  process.exit(ok ? 0 : 2);
-})().catch((e) => { console.error(e); process.exit(1); });
+  process.exit(stopped ? 1 : ok ? 0 : 2);
+})().catch(fail);

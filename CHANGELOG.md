@@ -7,6 +7,12 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Fixed
+- Tests: one cause of scenarios that now and then failed on the first try. A claim tab is created blank and then sent to the store; with the test tool attached, it sometimes stayed blank, and the tool then reported a crashed page. The tests now wait for the blank page first. The extension itself is unchanged. ([#141](https://github.com/BL4CKZ375U/loot-magpie/issues/141))
+
+### Changed
+- Tests: when a scenario fails on the first try, its log is kept and the summary says why. A crashed browser page is named, and ends the try at once instead of after minutes of waiting. The README says where the logs are. ([#141](https://github.com/BL4CKZ375U/loot-magpie/issues/141))
+
 ## [2.8.0-rc.1] — 2027-01-02
 
 ### Fixed
